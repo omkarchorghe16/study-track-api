@@ -144,9 +144,13 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - Public API docs: OpenAPI annotations, `docs/API_ENDPOINTS.md`, `README.md` and
   `postman/StudyTrack-API.postman_collection.json` (environment
   `postman/StudyTrack-Local.postman_environment.json`).
-- Docker Compose (`docker compose up --build -d`, reads `.env`) runs only the app, which connects
-  to PostgreSQL on the host through `host.docker.internal:5432`. `k8s/` and
-  `scripts/deploy-local-k8s.sh` are optional, Docker Desktop only.
+- Docker Compose (`docker compose up --build -d`, reads `.env`) runs only the API, which connects to PostgreSQL on the host
+  through `host.docker.internal:5432`. `compose.stack.yaml` runs PostgreSQL, the API and the UI (built from the sibling
+  `../study-track-ui`). `k8s/` (namespace `dev`: PostgreSQL StatefulSet, media volume, API deployment and service),
+  `scripts/deploy-local-k8s.sh` and `scripts/deploy-local-stack.sh` are for Docker Desktop only and refuse any other
+  `kubectl` context. The UI image's nginx serves the app and forwards `/api`, so the API is not exposed by its own
+  ingress; keep `FRONTEND_ORIGIN` equal to the address people open (Compose and `k8s/deployment.yaml` set it). Keep the API at
+  one replica (media volume, in-memory explanation queue). Never put real values in `application-k8s.env.example`.
 - Secrets come from environment variables or the git-ignored `.env` (copy `.env.example`).
 
 ## Before finishing

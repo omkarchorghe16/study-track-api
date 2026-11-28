@@ -1,0 +1,78 @@
+# The whole app in Docker: PostgreSQL, the API and the UI. Open http://localhost:8080 (API docs: /swagger-ui.html).
+#   mvn -DskipTests package
+#   docker compose -f compose.stack.yaml up --build -d
+# The UI image is built from the sibling folder ../study-track-ui (change it with UI_CONTEXT in .env).
+# compose.yaml, next to this file, runs only the API against a PostgreSQL on your Mac instead.
+name: study-track
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-study_track}
+      POSTGRES_USER: ${POSTGRES_USER:-study_track}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  study-track-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: study-track-api:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      SERVER_PORT: 8083
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-study_track}
+      POSTGRES_USER: ${POSTGRES_USER:-study_track}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # The address people open in the browser; the UI forwards /api here.
+      FRONTEND_ORIGIN: http://localhost:${UI_PORT:-8080}
+      APP_CURRENT_USER_ID: ${APP_CURRENT_USER_ID:-1}
+      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-America/Chicago}
+      MEDIA_STORAGE_DIR: /app/data/media
+      MEDIA_MAX_IMAGE_BYTES: ${MEDIA_MAX_IMAGE_BYTES:-5242880}
+      MEDIA_CLEANUP_CRON: ${MEDIA_CLEANUP_CRON:-0 30 3 * * *}
+      MEDIA_CLEANUP_GRACE: ${MEDIA_CLEANUP_GRACE:-P7D}
+      IMPORT_MAX_FILE_BYTES: ${IMPORT_MAX_FILE_BYTES:-20971520}
+      CATALOG_SEED_ON_STARTUP: ${CATALOG_SEED_ON_STARTUP:-true}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ANTHROPIC}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - media:/app/data/media
+
+  study-track-ui:
+    build:
+      context: ${UI_CONTEXT:-../study-track-ui}
+      dockerfile: Dockerfile
+    image: study-track-ui:local
+    restart: unless-stopped
+    depends_on:
+      - study-track-api
+    ports:
+      - "127.0.0.1:${UI_PORT:-8080}:80"
+    environment:
+      API_UPSTREAM: http://study-track-api:8083
+
+volumes:
+  pgdata:
+  media:

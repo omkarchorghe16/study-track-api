@@ -1,0 +1,12 @@
+# Uploaded images (question editor, imports) survive API restarts here.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: study-track-media
+  namespace: dev
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

@@ -55,8 +55,11 @@ kubectl create secret generic study-track-secrets \
   --output yaml | kubectl apply -f -
 
 kubectl apply \
-  -f "${repo_root}/k8s/service.yaml" \
-  -f "${repo_root}/k8s/ingress.yaml"
+  -f "${repo_root}/k8s/postgres.yaml" \
+  -f "${repo_root}/k8s/media-pvc.yaml" \
+  -f "${repo_root}/k8s/service.yaml"
+
+kubectl rollout status --namespace dev --timeout=300s statefulset/study-track-postgres
 
 sed "s|study-track-api:REPLACE_WITH_LOCAL_TAG|${image}|" "$deployment_file" \
   | kubectl apply -f -

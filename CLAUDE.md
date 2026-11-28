@@ -43,7 +43,9 @@ Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`, Ope
 mvn test                                         # H2 in-memory; Flyway is off in tests
 bash scripts/create-local-db.sh                  # once: create the study_track role and database
 mvn spring-boot:run                              # http://localhost:8083/swagger-ui.html
-docker compose up --build -d                     # app only (PostgreSQL on the host), reads .env
+docker compose up --build -d                     # API only (PostgreSQL on the host), reads .env
+docker compose -f compose.stack.yaml up --build -d   # PostgreSQL + API + UI in Docker (UI at :8080)
+bash scripts/deploy-local-stack.sh dev-1         # both apps + PostgreSQL to Docker Desktop Kubernetes (namespace dev)
 ```
 
 ## Things to know

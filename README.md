@@ -120,29 +120,65 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 Imports log the provider, model and token counts per job. Document text, prompts, LLM answers and API
 keys are never logged.
 
-## Docker Compose
+## Docker and Kubernetes (Mac)
 
-Compose runs only the API; it connects to PostgreSQL on the host through `host.docker.internal`.
+One UI and one API, on your Mac in Docker or in the local Docker Desktop Kubernetes (the `dev` namespace). In every setup the
+UI container serves the app and forwards `/api` (and the API docs) to the API, so people use **one address** and there is no
+CORS to configure. The UI repository (`study-track-ui`) must sit next to this one.
+
+### Docker Compose
+
+| File | Runs | Open |
+|---|---|---|
+| `compose.stack.yaml` | PostgreSQL, the API **and the UI**, everything in Docker | http://localhost:8080 (API docs: `/swagger-ui.html`) |
+| `compose.yaml` | only the API, against a PostgreSQL on your Mac (`host.docker.internal`) | http://localhost:8083 |
 
 ```bash
-cp .env.example .env                 # set POSTGRES_PASSWORD to a local-only value
-mvn -DskipTests package
-docker compose up --build -d
-docker compose logs -f study-track-api
+cp .env.example .env                 # set POSTGRES_PASSWORD to a local-only value (and GROQ_API_KEY if you use Groq)
+mvn -DskipTests package              # the API image copies this jar
+docker compose -f compose.stack.yaml up --build -d
+docker compose -f compose.stack.yaml logs -f study-track-api
+docker compose -f compose.stack.yaml down        # add -v to also delete the database and uploaded images
 ```
 
-## Optional Docker Desktop Kubernetes
+`UI_PORT` (default 8080) and `UI_CONTEXT` (default `../study-track-ui`) are read from `.env`.
+
+### Kubernetes (Docker Desktop, namespace `dev`)
+
+What gets deployed: PostgreSQL (a StatefulSet with a 2 Gi volume), the API (one replica, a 1 Gi volume for uploaded
+images) and, from the UI repository, the UI and an ingress for `http://study-track.localhost`.
+
+One-time setup:
+
+1. Docker Desktop, Settings, Kubernetes: turn it on, and select the `docker-desktop` context
+   (`kubectl config use-context docker-desktop`).
+2. Install the ingress controller (Docker Desktop has none): follow the current install steps for Docker Desktop at
+   https://kubernetes.github.io/ingress-nginx/deploy/ . Skip this if you use the port-forward below.
+3. `cp application-k8s.env.example application-k8s.env` (git-ignored) and set `POSTGRES_PASSWORD`; add `GROQ_API_KEY`
+   if you use Groq. It becomes the `study-track-secrets` Secret.
+
+Deploy, and redeploy after a change (one tag per build):
 
 ```bash
-mvn -DskipTests package
-docker build -t study-track-api:dev-1 .
-# Put POSTGRES_URL, POSTGRES_USER, POSTGRES_PASSWORD and FRONTEND_ORIGIN in
-# application-k8s.env (KEY=value, one per line); this file is ignored by git.
-bash scripts/deploy-local-k8s.sh dev-1
+bash scripts/deploy-local-stack.sh dev-1
 ```
 
-The script refuses any context other than `docker-desktop` and runs a readiness smoke test on
-`http://127.0.0.1:18083`.
+It builds both images (`mvn package`, then `docker build` here and in `../study-track-ui`), applies PostgreSQL, the API and the
+UI, waits for each rollout and smoke-tests them. It refuses any `kubectl` context other than `docker-desktop`.
+`bash scripts/deploy-local-k8s.sh <tag>` deploys only the API and PostgreSQL from an image you built yourself.
+
+Open http://study-track.localhost (with the ingress controller), or without it:
+
+```bash
+kubectl port-forward --namespace dev service/study-track-ui 8080:80      # http://localhost:8080
+kubectl get pods --namespace dev                                         # status
+kubectl logs --namespace dev deployment/study-track-api --follow         # API logs
+kubectl delete namespace dev                                             # removes everything, data included
+```
+
+Notes: the database is the one inside the cluster, not the PostgreSQL on your Mac. Its data and the uploaded images live in
+volumes and survive pod restarts and redeploys; deleting the namespace deletes them. The API runs one replica on purpose
+(uploaded images are on a volume only one pod can use, and the AI explanation queue is in memory).
 
 ## Engineering conventions
 
