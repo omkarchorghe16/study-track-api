@@ -126,7 +126,38 @@ One UI and one API, on your Mac in Docker or in the local Docker Desktop Kuberne
 UI container serves the app and forwards `/api` (and the API docs) to the API, so people use **one address** and there is no
 CORS to configure. The UI repository (`study-track-ui`) must sit next to this one.
 
-### Docker Compose
+### One-click start
+
+Pick one; each starts PostgreSQL, the API and the UI and opens the app in your browser.
+
+| How | Kubernetes (Docker Desktop) | Docker Compose |
+|---|---|---|
+| **Finder**: double-click a file in this folder | `Start-StudyTrack-Kubernetes.command` | `Start-StudyTrack-Docker.command` |
+| **IntelliJ**: pick a run configuration in the toolbar and press Run (needs the bundled Shell Script plugin) | `StudyTrack: start in Kubernetes` | `StudyTrack: start in Docker` |
+| **Terminal** | `bash scripts/start-local.sh k8s` | `bash scripts/start-local.sh docker` |
+
+Stop it (your data is kept) with `Stop-StudyTrack.command`, the `StudyTrack: stop` run configuration, or
+`bash scripts/start-local.sh stop`. `bash scripts/start-local.sh status` shows what is running.
+
+Before the first start: install and open **Docker Desktop**; for the Kubernetes start also turn on Kubernetes (Docker Desktop,
+Settings, Kubernetes, Enable Kubernetes, and wait until it is running). Java and Maven are not needed: the API is built in a
+Maven container when there is no `mvn`. If macOS refuses a `.command` file, right-click it, choose Open, then Open.
+
+What the first run does: it creates the secrets file (`application-k8s.env` or `.env`, git-ignored, with a random database
+password), asks once for your **Groq API key** (optional, free at https://console.groq.com; press Enter to skip, or put
+`GROQ_API_KEY` in the environment), builds both images (a few minutes the first time), deploys, waits until everything is
+healthy and opens the app. The Kubernetes start shows the app at `http://localhost:8080` through a port-forward: leave that
+window open (closing it closes only the address, the app keeps running). If you installed the ingress-nginx controller
+(see below) it uses `http://study-track.localhost` instead and needs no open window.
+
+Starting again later without building: `bash scripts/start-local.sh k8s --no-build` (or the `... (no build)` run configuration).
+
+**Docker Desktop's own buttons.** The Docker start creates a Compose project named `study-track`. In Docker Desktop, open
+Containers: `study-track` appears as one group with a start and a stop button, so after the first start you can stop and start
+it from there (the data stays in volumes). Docker Desktop has no buttons for Kubernetes workloads; for those use the launchers
+above. Do not run both at once: they both use port 8080 for the UI.
+
+### Docker Compose (by hand)
 
 | File | Runs | Open |
 |---|---|---|
@@ -143,7 +174,7 @@ docker compose -f compose.stack.yaml down        # add -v to also delete the dat
 
 `UI_PORT` (default 8080) and `UI_CONTEXT` (default `../study-track-ui`) are read from `.env`.
 
-### Kubernetes (Docker Desktop, namespace `dev`)
+### Kubernetes (Docker Desktop, namespace `dev`, by hand)
 
 What gets deployed: PostgreSQL (a StatefulSet with a 2 Gi volume), the API (one replica, a 1 Gi volume for uploaded
 images) and, from the UI repository, the UI and an ingress for `http://study-track.localhost`.

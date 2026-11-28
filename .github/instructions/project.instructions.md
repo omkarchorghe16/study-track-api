@@ -150,7 +150,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `scripts/deploy-local-k8s.sh` and `scripts/deploy-local-stack.sh` are for Docker Desktop only and refuse any other
   `kubectl` context. The UI image's nginx serves the app and forwards `/api`, so the API is not exposed by its own
   ingress; keep `FRONTEND_ORIGIN` equal to the address people open (Compose and `k8s/deployment.yaml` set it). Keep the API at
-  one replica (media volume, in-memory explanation queue). Never put real values in `application-k8s.env.example`.
+  one replica (media volume, in-memory explanation queue). `scripts/start-local.sh` (k8s, docker, stop, status) is the one-click entry
+  point behind the `Start-StudyTrack-*.command` files and the IntelliJ run configurations in `.run/`; keep them in step with it. It must
+  stay non-destructive (stop keeps data), never overwrite an existing secrets file, and never print or log a key. Never put real values in `application-k8s.env.example`.
 - Secrets come from environment variables or the git-ignored `.env` (copy `.env.example`).
 
 ## Before finishing

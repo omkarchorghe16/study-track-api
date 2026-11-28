@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the API and the UI images and deploys both, with PostgreSQL, to the local Docker Desktop Kubernetes (namespace dev).
 # Usage: bash scripts/deploy-local-stack.sh <local-image-tag>
-# Needs the UI repository next to this one (../study-track-ui, or set UI_REPO), mvn, docker, kubectl and curl.
+# Needs the UI repository next to this one (../study-track-ui, or set UI_REPO), docker, kubectl and curl.
+# (Maven is not needed on the machine: scripts/build-api-jar.sh falls back to a Maven container.)
 set -euo pipefail
 
 if [[ $# -ne 1 || ! $1 =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
@@ -9,7 +10,7 @@ if [[ $# -ne 1 || ! $1 =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
   exit 2
 fi
 
-for command_name in mvn docker kubectl curl; do
+for command_name in docker kubectl curl; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     printf '%s is required.\n' "$command_name" >&2
     exit 1
@@ -32,7 +33,7 @@ if [[ "$current_context" != "docker-desktop" ]]; then
 fi
 
 printf '== Building the API image (study-track-api:%s)\n' "$tag"
-(cd "$repo_root" && mvn -q -DskipTests package)
+bash "${repo_root}/scripts/build-api-jar.sh"
 docker build -t "study-track-api:${tag}" "$repo_root"
 
 printf '== Building the UI image (study-track-ui:%s)\n' "$tag"
