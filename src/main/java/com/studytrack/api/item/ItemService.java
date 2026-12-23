@@ -115,6 +115,14 @@ public class ItemService {
         return toResponse(item, subtopicService.findOwnedSubtopic(item.getSubtopicId()));
     }
 
+    /** Ids of the topic's questions, limited to {@code subtopicIds} unless that is empty. */
+    @Transactional(readOnly = true)
+    public List<Long> findPracticeItemIds(Long topicId, Collection<Long> subtopicIds, Difficulty difficulty) {
+        boolean any = subtopicIds.isEmpty();
+        return studyItemRepository.findPracticeIds(currentUser.getUserId(), topicId, any,
+                any ? List.of(-1L) : subtopicIds, difficulty);
+    }
+
     /** Adds HTML at the end of the question's notes. */
     @Transactional
     public void appendNotes(Long itemId, String html) {

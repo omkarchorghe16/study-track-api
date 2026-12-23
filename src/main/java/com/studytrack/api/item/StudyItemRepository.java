@@ -107,6 +107,17 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
         String getSubtopicName();
     }
 
+    /** Questions of a topic to practise; an empty {@code subtopicIds} is replaced by {@code anySubtopic}. */
+    @Query("""
+            select i.id from StudyItemEntity i
+            where i.userId = :userId and i.topicId = :topicId
+              and i.itemType = com.studytrack.api.item.ItemType.QUESTION
+              and (:difficulty is null or i.difficulty = :difficulty)
+              and (:anySubtopic = true or i.subtopicId in :subtopicIds)
+            """)
+    List<Long> findPracticeIds(Long userId, Long topicId, boolean anySubtopic, Collection<Long> subtopicIds,
+                               Difficulty difficulty);
+
     /** The user's progress rows for these items (items without a row are NOT_STARTED). */
     @Query("""
             select p.itemId as itemId, p.status as status, p.confidence as confidence, p.bookmarked as bookmarked,

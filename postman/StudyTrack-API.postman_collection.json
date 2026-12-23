@@ -1932,6 +1932,69 @@
           }
         }
       ]
+    },
+    {
+      "name": "Practice",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/practice"
+          }
+        },
+        {
+          "name": "Start",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/practice",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"topicId\": 1, \"subtopicIds\": [], \"count\": 10, \"minutes\": 15}"
+            }
+          }
+        },
+        {
+          "name": "Get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/practice/1"
+          }
+        },
+        {
+          "name": "Mark",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/practice/1/answers/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"result\": \"CORRECT\"}"
+            }
+          }
+        },
+        {
+          "name": "Finish",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/practice/1/finish"
+          }
+        }
+      ]
     }
   ],
   "variable": [
