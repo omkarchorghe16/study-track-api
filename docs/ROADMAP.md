@@ -7,15 +7,12 @@ later. Size: S, M or L (relative).
 
 - [x] 1. Subtopic study page: one question at a time (M). Done.
 - [ ] 2. Easy, medium and hard progress; search inside a topic; saved questions (S). Built, waiting for your test.
-- [ ] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Built, waiting for your test. Login is still open (P0).
+- [ ] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Built, waiting for your test. There is no login (see Long term).
 - [ ] 4. Practice test with a timer, score and history (M). Built, waiting for your test. AI grading is not included.
 - [ ] 5. Weak areas, study goal and daily plan (M). Built, waiting for your test.
 
 ## P0: identity and safety
 
-- [ ] Login (L). There is none: everyone is user 1, who is an admin, and the Kubernetes port may be reachable from your
-      network. Decide: reuse `folio-accounts-api` (it already issues tokens that Folio Pro checks) or build it into
-      StudyTrack (Phase 7 in the build plan). Recommended: reuse.
 - [ ] Roles (M): learner, content editor, admin. Today it is one `is_admin` flag.
 - [ ] Rate limits and daily budgets on AI calls (M), per user.
 - [ ] Real secrets (S): the database password is `admin`; keys sit in env files.
@@ -69,6 +66,10 @@ Done: show or hide catalog tracks and topics.
 ## Questions to decide
 
 1. Only for you, for a small group, or a product for companies?
-2. Login: reuse `folio-accounts-api`, or separate?
-3. Who reviews AI-written content?
-4. Stay on free AI keys, or set a budget?
+2. Who reviews AI-written content?
+3. Stay on free AI keys, or set a budget?
+
+## Long term (lowest priority)
+
+- [ ] Login and registration (L). Not wanted for now; possibly as a separate API, to be decided then. Until then everyone
+  is user 1, an admin, so do not expose the app beyond your own machine.
