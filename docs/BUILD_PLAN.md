@@ -1,7 +1,12 @@
 # StudyTrack – Build Plan for Claude Code
 
-> **Status (2026-11-25):** Phases 1 to 6 are built. Phase 7 (accounts and deployment) is deferred and not to be
-> started until it is asked for. Copied from the original Word plan; the copy here is the one to keep up to date.
+> **Status (2026-12-22):** Phases 1 to 6 are built. Phase 7 (accounts and deployment) is deferred and not to be
+> started until it is asked for; Docker and local Kubernetes already exist.
+>
+> Added since the plan: CSV import, the Groq provider, a shared catalog with starter questions, shared AI
+> explanations and read-aloud. Changed: imports save questions at once, without the review step in sections 5 and 6.
+> The sections below are the original design; `code-map.md` and the API reference describe what exists.
+> Copied from the original Word plan; the copy here is the one to keep up to date.
 
 A study tracker where anyone (students, engineers, interview candidates) keeps their notes as subjects, topics and Q&A items with rich content and images, marks topics complete, resumes where they left off, and imports Word/PDF notes that an LLM turns into questions and answers.
 

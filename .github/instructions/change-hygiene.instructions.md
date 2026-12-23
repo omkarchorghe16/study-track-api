@@ -30,8 +30,9 @@ For every new or changed behavior:
 1. Review every skill in `.github/skills/`, not only the one used for the task. Update each skill
    whose instructions, examples or workflow the change affects. Do not make wording-only edits to
    unaffected skills.
-2. Update `README.md` when features, setup, configuration, API usage, architecture or contributor
-   workflows change.
+2. Update the documentation the change touches: `docs/INDEX.md` says which file, `docs/code-map.md` lists every
+   route, service, controller, table and migration, and `README.md` holds the quick start (see the
+   documentation-layout rules). Run `scripts/check-docs.sh` where the repository has it.
 3. Update directly related documentation (API docs, OpenAPI annotations, Postman collections,
    configuration examples, deployment notes) when their behavior or contract changes.
 4. In the final handoff, name any relevant documentation you deliberately left unchanged and why.
@@ -51,3 +52,11 @@ For every new or changed behavior:
 - Run the smallest relevant build or test command after a change.
 - Do not claim that tests or builds passed unless they were actually run. Report failures with
   their output.
+
+## Pull requests and branches
+
+- Once a pull request is merged, its branch is deleted. A branch that is not merged is never deleted this way.
+- Each repository does this with `.github/workflows/delete-merged-branches.yml`; keep that file when changing the
+  pipeline, and add it to a new repository.
+- Delete the local copy too (`git switch main && git pull && git branch -d <branch>`), and start the next change from
+  an up-to-date `main`, not from a merged branch.

@@ -32,6 +32,16 @@ repository's current boundaries (packages, shared database, deployment) are desc
 - Do not introduce another datasource, production H2 mirror, migration framework, security
   mechanism or architecture pattern without confirming the trade-off with the owner.
 
+## Adding or moving packages
+
+- A new class goes in its feature's package; only code that several features share goes in
+  `common/`.
+- Moving classes also means checking every place that names a package or class as text: AOP
+  pointcuts, `logging.level.*`, JPQL and reflection strings, scan annotations, resource paths, CI and
+  container files, and docs.
+- Move with `git mv`, restore imports that Javadoc links need, move tests with their classes, and
+  compare what the logging aspect logs before and after.
+
 ## Implementation sequence
 
 1. Trace the end-to-end flow through the affected controllers, services, clients, configuration,
@@ -47,7 +57,7 @@ repository's current boundaries (packages, shared database, deployment) are desc
 
 ## Review checklist
 
-- Responsibilities and package placement match the existing layers.
+- Responsibilities match the layers, and classes are in their feature package.
 - Configuration is typed and safe by default.
 - Schema and transaction semantics are explicit; PostgreSQL remains authoritative.
 - Network failures, quotas and external side effects have defined behavior.

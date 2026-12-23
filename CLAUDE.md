@@ -5,7 +5,9 @@ and Q&A items with progress tracking and LLM-assisted imports of Word/PDF notes.
 `study_track` PostgreSQL database. The Angular app (`../study-track-ui`, port 4201) calls its
 `/api/v1/*` endpoints through its dev proxy.
 
-The build plan (phases, schema, endpoints) is in `docs/BUILD_PLAN.md`. Work one phase at a time.
+`README.md` holds the quick start and known gaps. Read `docs/INDEX.md` to find the one file that answers a
+question (`docs/code-map.md` maps controllers and migrations). The build plan is in `docs/BUILD_PLAN.md`.
+Work one phase at a time.
 
 ## Rules
 
@@ -41,6 +43,7 @@ Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`, Ope
 
 ```bash
 mvn test                                         # H2 in-memory; Flyway is off in tests
+bash scripts/check-docs.sh                       # docs match the code
 bash scripts/create-local-db.sh                  # once: create the study_track role and database
 mvn spring-boot:run                              # http://localhost:8083/swagger-ui.html
 docker compose up --build -d                     # API only (PostgreSQL on the host), reads .env

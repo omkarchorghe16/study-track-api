@@ -32,11 +32,14 @@ collection path are listed in `.github/instructions/project.instructions.md`.
 3. Add or update the mapping and its OpenAPI documentation.
 4. Add `@WebMvcTest`/MockMvc tests for status, body, headers, validation failures and service
    delegation. Mock the service, not its repositories.
-5. Update the Postman collection (use variables such as `{{url}}`, no secrets) and the README for
+5. If the repository has `docs/openapi.json` (a committed copy of the generated OpenAPI document, kept equal to the code by
+   `OpenApiSnapshotTest`), refresh it with `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true`, then run
+   `python3 scripts/openapi-to-md.py` for `docs/api-reference.md`. Commit both with the code change.
+6. Update the Postman collection (use variables such as `{{url}}`, no secrets) and the README for
    public contract changes.
-6. Run the affected controller tests, then a Maven package/compile if the change reaches beyond the
+7. Run the affected controller tests, then a Maven package/compile if the change reaches beyond the
    test slice.
-7. Review every `.github/skills/*/SKILL.md` and update the affected ones. If a frontend calls the
+8. Review every `.github/skills/*/SKILL.md` and update the affected ones. If a frontend calls the
    endpoint, check and update its client code too.
 
 ## Verification checklist
@@ -47,3 +50,8 @@ collection path are listed in `.github/instructions/project.instructions.md`.
 - OpenAPI, Postman and README describe the actual DTO fields and constraints.
 - Tests do not call live databases or external providers.
 - No credentials or sensitive values are added to logs or fixtures.
+
+## Observability
+
+Follow `observability.instructions.md`: decide how this would fail, and add or update the metric and dashboard panel that
+shows it, or state why none is needed.

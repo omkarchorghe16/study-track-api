@@ -51,3 +51,8 @@ repository already integrates, and their specific behavior, are described in
 - Rate limits and caching match the provider plan and survive restarts when meant to be durable.
 - Failures are actionable and do not expose upstream payloads or credentials.
 - Tests verify mapping and error cases without network access.
+
+## Observability
+
+Follow `observability.instructions.md`: decide how this would fail, and add or update the metric and dashboard panel that
+shows it, or state why none is needed.

@@ -19,6 +19,7 @@ These rules decide how new and changed code is named and laid out. They compleme
 - When a class starts serving a second resource or provider, split it before adding more code.
 - A focused sub-use-case may get its own service named after it: `WatchlistImportService`.
 - Provider-specific code lives in its own package once it has several classes.
+- A DTO holder class belongs to one feature: `WatchlistDtos`, not `ApiDtos`.
 - A controller's class-level `@RequestMapping` holds the resource path (`/api/v1/portfolios`), so
   method mappings stay short.
 

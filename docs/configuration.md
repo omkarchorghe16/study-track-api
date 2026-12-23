@@ -1,0 +1,36 @@
+# Configuration
+
+
+Local runs (IDE or `mvn spring-boot:run`) also read `KEY=value` lines from a git-ignored `.env` in the
+project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there and restart the API.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `POSTGRES_URL` | `jdbc:postgresql://localhost:5432/study_track` | JDBC URL |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | `study_track` / `admin` | Database login (local only) |
+| `SERVER_PORT` | `8083` | HTTP port |
+| `FRONTEND_ORIGIN` | `http://localhost:4201` | Allowed CORS origin for `/api/**` |
+| `APP_CURRENT_USER_ID` | `1` | User every request acts as until login exists |
+| `APP_LOG_LEVEL` | `INFO` | Log level for `com.studytrack.api` |
+| `APP_TIME_ZONE` | `America/Chicago` | Zone that decides "today" for due flashcards, streaks and the activity chart (blank = the server's zone) |
+| `MEDIA_STORAGE_DIR` | `./data/media` (`/app/data/media` in Docker) | Where uploaded images are stored (git-ignored) |
+| `MEDIA_MAX_IMAGE_BYTES` | `5242880` | Largest accepted image (5 MB) |
+| `MEDIA_CLEANUP_CRON` / `MEDIA_CLEANUP_GRACE` | `0 30 3 * * *` / `P7D` | When unused images are deleted (`-` = never) and how old they must be |
+| `IMPORT_MAX_FILE_BYTES` | `20971520` | Largest document an import accepts (20 MB) |
+| `CATALOG_SEED_ON_STARTUP` | `true` | Fills an empty catalog from `src/main/resources/catalog/*.csv` at startup (once) |
+| `EXPLANATION_PREFILL_PAUSE` | `PT4S` | Wait after each question of the admin's catalog explanation pre-fill (free keys allow few requests per minute) |
+| `EXPLANATION_PREFILL_FAILURE_PAUSE` | `PT30S` | Wait after a failed question |
+| `EXPLANATION_MAX_CONSECUTIVE_FAILURES` | `5` | The pre-fill stops after this many failures in a row |
+| `IMPORT_WORKER_THREADS` | `2` | Imports processed at the same time |
+| `LLM_PROVIDER` | `ANTHROPIC` | Default provider until a user saves settings (`ANTHROPIC`, `OPENAI`, `GROQ`, `OLLAMA`) |
+| `ANTHROPIC_API_KEY` | (none) | Claude API key. **Environment or `.env` only; never commit it.** |
+| `ANTHROPIC_MODEL` / `ANTHROPIC_EFFORT` | `claude-opus-5-5` / `medium` | Default Claude model and `output_config.effort` |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | (none) / `gpt-4o-mini` | OpenAI key and default model |
+| `GROQ_API_KEY` / `GROQ_MODEL` | (none) / `openai/gpt-oss-120b` | Groq key (free tier at console.groq.com/keys) and default model; the model must support strict JSON Schema output |
+| `GROQ_MAX_CHUNK_TOKENS` / `GROQ_MAX_OUTPUT_TOKENS` | `1500` / `4000` | Groq chunk size and output cap, sized for the free tier's ~8,000 tokens per minute; raise them on a paid tier |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | `http://localhost:11434` / `llama3.1` | Local Ollama server and default model |
+| `LLM_TIMEOUT` | `PT5M` | Read timeout of one LLM call |
+| `LLM_MAX_CHUNK_TOKENS` / `LLM_MAX_CHUNKS_PER_JOB` | `6000` / `200` | Chunk size and the most LLM calls one import may make |
+
+Imports log the provider, model and token counts per job. Document text, prompts, LLM answers and API
+keys are never logged.

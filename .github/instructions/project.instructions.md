@@ -141,7 +141,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Docs, API contract and deployment
 
-- Public API docs: OpenAPI annotations, `docs/API_ENDPOINTS.md`, `README.md` and
+- Public API docs: OpenAPI annotations, `docs/API_ENDPOINTS.md`, `docs/API_ENDPOINTS_IMPORTS_AND_AI.md` and
   `postman/StudyTrack-API.postman_collection.json` (environment
   `postman/StudyTrack-Local.postman_environment.json`).
 - Docker Compose (`docker compose up --build -d`, reads `.env`) runs only the API, which connects to PostgreSQL on the host
@@ -159,5 +159,6 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - [ ] `mvn test` passes.
 - [ ] Flyway migration mirrored in `test-schema.sql`.
+- [ ] `docs/code-map.md` matches the code; `bash scripts/check-docs.sh` passes.
 - [ ] If an endpoint contract changed, `docs/API_ENDPOINTS.md`, the Postman collection and the
       Angular app (`../study-track-ui`, `src/app/core/services/`) are updated.

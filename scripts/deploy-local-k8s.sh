@@ -43,7 +43,7 @@ if [[ "$current_context" != "docker-desktop" ]]; then
 fi
 
 if ! docker image inspect "$image" >/dev/null 2>&1; then
-  printf 'Local image %s was not found. Build it using the README instructions first.\n' "$image" >&2
+  printf 'Local image %s was not found. Build it using docs/running-and-deploying.md first.\n' "$image" >&2
   exit 1
 fi
 

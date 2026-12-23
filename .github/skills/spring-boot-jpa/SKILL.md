@@ -15,8 +15,8 @@ any shared-database rules are in `.github/instructions/project.instructions.md`.
 
 - PostgreSQL is the application datasource (`src/main/resources/application.yml`); H2 is for tests
   only.
-- Entities live in the `model` package, Spring Data repositories in `repository`, and transaction
-  boundaries in services.
+- Entities and their Spring Data repositories live in the package of the feature that owns the data;
+  transaction boundaries are in services.
 - Flyway projects: every schema change is a new `V<n>__<description>.sql`; never edit an applied
   migration, never rely on Hibernate schema creation, and mirror the change in the H2 test schema
   if the project keeps one.

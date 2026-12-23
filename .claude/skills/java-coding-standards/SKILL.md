@@ -17,7 +17,8 @@ Read these before writing code:
 - `.github/copilot-instructions.md`: repository overview and rules.
 - Every `.github/instructions/*.instructions.md` file whose `applyTo` matches the files you will
   change. For Java that is at least `change-hygiene`, `coding-standards`,
-  `naming-and-readability`, `architecture`, `spring-boot`, `logging` and `project`.
+  `naming-and-readability`, `architecture`, `spring-boot`, `logging`, `api-contract-and-resilience`,
+  `build-persistence-and-checks` and `project`.
   `project.instructions.md` holds this repository's packages, reference classes and exceptions,
   and wins where it is more specific.
 
@@ -57,5 +58,6 @@ classes in `project.instructions.md`) and match them.
 - [ ] README, OpenAPI, Postman and config examples updated when the API or behavior changed.
 - [ ] Every affected `.github/skills/*` file updated.
 - [ ] The project-specific checks in `project.instructions.md` are done.
+- [ ] Metrics and dashboard panels added or updated (`observability.instructions.md`), or the reason none were needed stated.
 - [ ] Shared files (marked `Managed by dev-standards`) were not edited here; shared rule changes go
       to the `dev-standards` repository.

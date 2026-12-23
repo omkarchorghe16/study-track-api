@@ -1,0 +1,50 @@
+# Code map
+
+Keep this file in step with the code: when a controller, endpoint, table or migration is added, moved or removed, change
+it here in the same commit (`scripts/check-docs.sh` checks controllers and migrations). Packages are under
+`com.studytrack.api`, endpoints under `/api/v1`, tables in the `study_track` schema.
+
+## Controllers
+
+| Controller | Package | Endpoints | Tables |
+|---|---|---|---|
+| `CatalogAdminController` | `catalog` | `/admin/catalog/import` | catalog_* |
+| `CatalogController` | `catalog` | `/catalog/*` | catalog_*, subjects, topics, questions |
+| `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
+| `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
+| `ImportController` | `importer` | `/imports/*` | import_jobs, import_drafts, media_files |
+| `ItemController` | `item` | `/items`, `/topics/{id}/items`, `/subjects/{id}/items` | questions, tags, question_tags |
+| `LlmSettingsController` | `llm` | `/settings/llm` | llm_settings |
+| `MediaController` | `media` | `/media` | media_files |
+| `ProgressController` | `progress` | `/items/{id}/progress`, `/topics/{id}/complete`, `/reviews`, `/sessions` | question_progress, topic_progress, flashcard_reviews, resume_points |
+| `SearchController` | `search` | `/items/search` | questions |
+| `StatsController` | `stats` | `/stats/overview` | read only, through other services |
+| `StatusController` | `status` | `/status` | users |
+| `SubjectController` | `subject` | `/subjects` | subjects |
+| `TopicController` | `topic` | `/topics`, `/subjects/{id}/topics` | topics |
+| `UserController` | `user` | `/users/me` | users |
+
+Each package holds its service, repository, entity and DTO classes. Without a controller: `llm` also holds the provider
+clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception` the shared code.
+
+## Migrations (`src/main/resources/db/migration`)
+
+| Migration | Purpose |
+|---|---|
+| `V1__create_users.sql` | Users, seeds user 1 |
+| `V2__create_subjects_topics.sql` | Subjects and topic tree |
+| `V3__create_items.sql` | Items and tags |
+| `V4__create_media.sql` | Uploaded media |
+| `V5__create_progress.sql` | Progress, reviews, resume point |
+| `V6__create_import.sql` | Import jobs and candidates |
+| `V7__create_llm_settings.sql` | LLM settings |
+| `V8__add_item_search.sql` | Full-text search |
+| `V9__add_groq_provider.sql` | Groq provider |
+| `V10__move_to_study_track_schema.sql` | Move tables to the `study_track` schema and rename them |
+| `V11__allow_csv_imports.sql` | CSV imports |
+| `V12__link_questions_to_subject_and_user.sql` | Subject and user on questions |
+| `V13__import_drafts_duplicate_status.sql` | `DUPLICATE` draft status |
+| `V14__create_catalog.sql` | Shared catalog and admin flag |
+| `V15__create_catalog_questions.sql` | Catalog starter questions |
+| `V16__create_question_explanations.sql` | Per-user explanations (replaced by V17) |
+| `V17__share_explanations.sql` | Shared explanations |

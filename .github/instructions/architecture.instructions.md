@@ -6,9 +6,13 @@ applyTo: "**/*.java"
 
 # Architecture standards
 
-- Keep the application layered: `controller` handles HTTP; `service` (or a feature package)
-  coordinates use cases and transactions; provider clients call external APIs; `model` and
-  `repository` own JPA entities and database access.
+- Package by feature: one package per feature (for example `watchlist`, `portfolio`, `ipo`) holding
+  its controllers, services, entities, repositories, DTOs and settings. Shared infrastructure goes
+  in `common/` (`config`, `logging`, `exception`). Do not add application-wide `controller`,
+  `service`, `dto` or `model` packages.
+- Keep the layers inside a feature: controllers handle HTTP; services coordinate use cases and
+  transactions; provider clients call external APIs; entities and repositories own database access.
+- Resources a feature reads are grouped by kind (for example `prompts/`, `schemas/`).
 - Controllers must not call repositories or provider clients directly; delegate through a service.
 - Keep dependencies one-way: controllers -> services -> clients/repositories. Avoid cycles between
   web, service, client and persistence layers.
