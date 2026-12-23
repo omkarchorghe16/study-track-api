@@ -11,6 +11,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/topics/{id}` | catalog_* |
 | `StudyGoalController` | `goal` | `/study-goal` |
 | `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
+| `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` |
 | `PracticeController` | `practice` | `/practice`, `/practice/{id}`, `/answers/{itemId}`, `/finish` |
 | `DiscussionController` | `discussion` | `/discussions`, `/discussions/messages/{id}/notes` |
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |

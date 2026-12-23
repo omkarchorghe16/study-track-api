@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 78 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 80 endpoints. `*` marks a required parameter.
 
 ## Catalog
 
@@ -121,6 +121,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/sessions/resume` | Where to continue | topicId (query) |  | 204 |
 | POST | `/api/v1/subtopics/{subtopicId}/complete` | Mark a subtopic complete | subtopicId* (path) |  | 200 |
 | DELETE | `/api/v1/subtopics/{subtopicId}/complete` | Unmark a subtopic complete | subtopicId* (path) |  | 200 |
+
+## Question bank
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/admin/catalog/questions/import` | Import questions as drafts |  | BankQuestion[] | 200 |
+| GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/import-prompt` | Prompt asking an AI chat for a topic's missing questions | catalogTopicId* (path) |  | 200 |
 
 ## Search
 

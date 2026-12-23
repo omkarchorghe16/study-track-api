@@ -1,0 +1,230 @@
+package com.studytrack.api.catalog;
+
+import com.studytrack.api.catalog.QuestionBankDtos.BankImportResponse;
+import com.studytrack.api.catalog.QuestionBankDtos.BankQuestion;
+import com.studytrack.api.catalog.QuestionBankDtos.ImportPromptResponse;
+import com.studytrack.api.item.Difficulty;
+import com.studytrack.api.user.CurrentUser;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
+
+/**
+ * Takes questions written outside the app. Admin only. They arrive as drafts, only under subtopics that exist (a
+ * misspelt name must not create a track that cannot be deleted), and a question a subtopic already has is skipped.
+ */
+@Service
+public class QuestionBankService {
+    static final int MAX_QUESTIONS = 500;
+    private static final int PROMPT_SUBTOPICS = 15;
+    private static final int ENOUGH_QUESTIONS = 3;
+    private static final String SOURCE = "imported";
+
+    private final CatalogTrackRepository catalogTrackRepository;
+    private final CatalogTopicRepository catalogTopicRepository;
+    private final CatalogSubtopicRepository catalogSubtopicRepository;
+    private final CatalogQuestionRepository catalogQuestionRepository;
+    private final CurrentUser currentUser;
+
+    public QuestionBankService(CatalogTrackRepository catalogTrackRepository,
+                               CatalogTopicRepository catalogTopicRepository,
+                               CatalogSubtopicRepository catalogSubtopicRepository,
+                               CatalogQuestionRepository catalogQuestionRepository, CurrentUser currentUser) {
+        this.catalogTrackRepository = catalogTrackRepository;
+        this.catalogTopicRepository = catalogTopicRepository;
+        this.catalogSubtopicRepository = catalogSubtopicRepository;
+        this.catalogQuestionRepository = catalogQuestionRepository;
+        this.currentUser = currentUser;
+    }
+
+    @Transactional
+    public BankImportResponse importQuestions(List<BankQuestion> questions) {
+        currentUser.requireAdmin();
+        if (questions.size() > MAX_QUESTIONS) {
+            throw new IllegalArgumentException("Import at most " + MAX_QUESTIONS + " questions at a time");
+        }
+        Map<String, Long> subtopics = new HashMap<>();
+        Map<Long, List<String>> asked = new HashMap<>();
+        List<String> rejected = new ArrayList<>();
+        int added = 0;
+        int duplicates = 0;
+        for (int i = 0; i < questions.size(); i++) {
+            BankQuestion each = questions.get(i);
+            String problem = each == null ? "is empty" : findProblem(each);
+            Long subtopicId = problem == null ? findSubtopic(each, subtopics) : null;
+            if (problem == null && subtopicId == null) {
+                problem = "no such track, topic and subtopic: " + each.track() + " / " + each.topic() + " / "
+                        + each.subtopic();
+            }
+            if (problem != null) {
+                rejected.add("Question " + (i + 1) + ": " + problem);
+                continue;
+            }
+            List<String> existing = asked.computeIfAbsent(subtopicId, id -> catalogQuestionRepository
+                    .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(id).stream()
+                    .map(question -> normalise(question.getQuestion()))
+                    .collect(Collectors.toCollection(ArrayList::new)));
+            String text = questionText(each);
+            if (existing.contains(normalise(text))) {
+                duplicates++;
+                continue;
+            }
+            catalogQuestionRepository.save(toDraft(subtopicId, each, text, existing.size()));
+            existing.add(normalise(text));
+            added++;
+        }
+        return new BankImportResponse(questions.size(), added, duplicates, rejected);
+    }
+
+    /** A prompt for the topic's lowest-level subtopics that have fewest questions. */
+    @Transactional(readOnly = true)
+    public ImportPromptResponse writePrompt(Long catalogTopicId) {
+        currentUser.requireAdmin();
+        CatalogTopicEntity topic = catalogTopicRepository.findById(catalogTopicId)
+                .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"));
+        String track = catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName();
+        List<CatalogSubtopicEntity> all = catalogSubtopicRepository
+                .findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId);
+        Map<Long, String> paths = paths(all);
+        all.forEach(each -> paths.remove(each.getParentId()));
+        Map<Long, List<CatalogQuestionEntity>> questions = paths.isEmpty() ? Map.of()
+                : catalogQuestionRepository.findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(paths.keySet()).stream()
+                .collect(Collectors.groupingBy(CatalogQuestionEntity::getCatalogSubtopicId));
+        List<QuestionBankPrompt.Wanted> wanted = paths.entrySet().stream()
+                .filter(leaf -> questions.getOrDefault(leaf.getKey(), List.of()).size() < ENOUGH_QUESTIONS)
+                .sorted((a, b) -> Integer.compare(questions.getOrDefault(a.getKey(), List.of()).size(),
+                        questions.getOrDefault(b.getKey(), List.of()).size()))
+                .limit(PROMPT_SUBTOPICS)
+                .map(leaf -> new QuestionBankPrompt.Wanted(leaf.getValue(), questions
+                        .getOrDefault(leaf.getKey(), List.of()).stream().map(CatalogQuestionEntity::getQuestion).toList()))
+                .toList();
+        String prompt = wanted.isEmpty() ? "" : QuestionBankPrompt.write(track, topic.getName(), wanted);
+        return new ImportPromptResponse(prompt, wanted.size());
+    }
+
+    private static Map<Long, String> paths(List<CatalogSubtopicEntity> subtopics) {
+        Map<Long, CatalogSubtopicEntity> byId = subtopics.stream()
+                .collect(Collectors.toMap(CatalogSubtopicEntity::getId, each -> each));
+        Map<Long, String> paths = new LinkedHashMap<>();
+        for (CatalogSubtopicEntity each : subtopics) {
+            String path = each.getName();
+            for (Long parent = each.getParentId(); parent != null; parent = byId.get(parent).getParentId()) {
+                path = byId.get(parent).getName() + " > " + path;
+            }
+            paths.put(each.getId(), path);
+        }
+        return paths;
+    }
+
+    /** The subtopic the question names, ignoring case and the spacing around "&gt;", or null. */
+    private Long findSubtopic(BankQuestion each, Map<String, Long> found) {
+        String wanted = key(each.track(), each.topic(), each.subtopic());
+        if (!found.containsKey(wanted)) {
+            catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
+                    .filter(track -> track.getName().equalsIgnoreCase(each.track().strip()))
+                    .flatMap(track -> catalogTopicRepository
+                            .findByTrackIdOrderBySortOrderAscNameAsc(track.getId()).stream())
+                    .filter(topic -> topic.getName().equalsIgnoreCase(each.topic().strip()))
+                    .findFirst()
+                    .ifPresent(topic -> paths(catalogSubtopicRepository
+                            .findByCatalogTopicIdOrderBySortOrderAscIdAsc(topic.getId()))
+                            .forEach((id, path) -> found.put(key(each.track(), each.topic(), path), id)));
+        }
+        return found.get(wanted);
+    }
+
+    private static String key(String track, String topic, String path) {
+        return (track.strip() + "\n" + topic.strip() + "\n" + path.replaceAll("\\s*[>›]\\s*", ">").strip())
+                .toLowerCase(Locale.ROOT);
+    }
+
+    private static String findProblem(BankQuestion each) {
+        if (isBlank(each.track()) || isBlank(each.topic()) || isBlank(each.subtopic())) {
+            return "needs a track, a topic and a subtopic";
+        }
+        if (isBlank(each.question()) || isBlank(each.answer())) {
+            return "needs a question and an answer";
+        }
+        if (parse(Difficulty.class, each.difficulty()) == null) {
+            return "difficulty must be EASY, MEDIUM or HARD";
+        }
+        QuestionType type = parse(QuestionType.class, each.type());
+        if (type == null) {
+            return "type must be THEORY, MULTIPLE_CHOICE, CODE_OUTPUT, CODING or SCENARIO";
+        }
+        if (questionText(each).length() > 4000 || tooLong(each.answer()) || tooLong(each.explanation())
+                || tooLong(each.code())) {
+            return "a text is too long";
+        }
+        if (type == QuestionType.MULTIPLE_CHOICE) {
+            List<String> options = each.options();
+            if (options == null || options.size() < 2 || options.size() > 6
+                    || options.stream().anyMatch(QuestionBankService::isBlank)) {
+                return "multiple choice needs 2 to 6 options";
+            }
+            if (each.correctOption() == null || each.correctOption() < 0 || each.correctOption() >= options.size()) {
+                return "correctOption must be the position of an option, counting from 0";
+            }
+        }
+        return null;
+    }
+
+    /** A "what does this print" question keeps its code in the question, wherever the writer put it. */
+    private static boolean codeBelongsToQuestion(BankQuestion each) {
+        return parse(QuestionType.class, each.type()) == QuestionType.CODE_OUTPUT && !isBlank(each.code())
+                && !each.question().contains("```");
+    }
+
+    private static String questionText(BankQuestion each) {
+        String text = each.question().strip();
+        return codeBelongsToQuestion(each) ? text + "\n\n```\n" + each.code().strip() + "\n```" : text;
+    }
+
+    private static CatalogQuestionEntity toDraft(Long subtopicId, BankQuestion each, String text, int sortOrder) {
+        CatalogQuestionEntity draft = new CatalogQuestionEntity(subtopicId, text, each.answer().strip(),
+                parse(Difficulty.class, each.difficulty()), sortOrder);
+        QuestionType type = parse(QuestionType.class, each.type());
+        boolean choice = type == QuestionType.MULTIPLE_CHOICE;
+        draft.describeDraft(type, blankToNull(each.explanation()),
+                codeBelongsToQuestion(each) ? null : blankToNull(each.code()),
+                choice ? each.options().stream().map(option -> option.replaceAll("\\s+", " ").strip())
+                        .collect(Collectors.joining("\n")) : null,
+                choice ? each.correctOption() : null, SOURCE);
+        return draft;
+    }
+
+    private static <E extends Enum<E>> E parse(Class<E> type, String text) {
+        if (text == null) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, text.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
+    private static String normalise(String text) {
+        return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").strip();
+    }
+
+    private static boolean tooLong(String text) {
+        return text != null && text.length() > 20000;
+    }
+
+    private static boolean isBlank(String text) {
+        return text == null || text.isBlank();
+    }
+
+    private static String blankToNull(String text) {
+        return isBlank(text) ? null : text.strip();
+    }
+}

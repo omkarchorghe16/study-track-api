@@ -46,3 +46,5 @@ Rate limit: AI calls and file imports are limited to `APP_RATE_LIMIT_PER_MINUTE`
 Errors are RFC 9457 `application/problem+json` with `message`, `details` and `timestamp`. Every response carries `X-Request-ID`, which also appears in the log lines. Metrics: `/actuator/prometheus`.
 
 Quality gates in `mvn verify`: tests (the PostgreSQL migration test needs Docker and is skipped without it), 88% line coverage, SpotBugs with FindSecBugs (`spotbugs-exclude.xml`), architecture rules and the API contract snapshot.
+
+Question bank import (Admin → Question drafts): a JSON array of up to 500 objects with `track`, `topic`, `subtopic` (path with `>`), `type`, `difficulty`, `question`, `options`, `correctOption` (from 0), `answer`, `explanation`, `code`. The subtopic must exist; everything arrives as a draft; a question already there is skipped.

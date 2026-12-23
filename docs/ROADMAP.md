@@ -95,7 +95,7 @@ Done: show or hide catalog tracks and topics.
 - [x] More roles: Software Architect, Engineering Manager, Scrum Master, Product Owner, Business Analyst,
       Project Manager, Security Engineer, Mobile Developer (288 questions, waiting for approval).
 - [ ] More questions at every level for the older roles (about half their subtopics have none).
-- [ ] Import question banks written outside the app (format to be agreed).
+- [x] Import question banks written outside the app (JSON, as drafts), with a ready-made prompt.
 
 ## Long term (lowest priority)
 

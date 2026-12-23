@@ -134,6 +134,71 @@
         },
         "type" : "object"
       },
+      "BankImportResponse" : {
+        "properties" : {
+          "added" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "duplicates" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "received" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejected" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "BankQuestion" : {
+        "properties" : {
+          "answer" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "options" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "subtopic" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
+          },
+          "track" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "CandidateCounts" : {
         "properties" : {
           "approved" : {
@@ -858,6 +923,18 @@
           "updatedAt" : {
             "format" : "date-time",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ImportPromptResponse" : {
+        "properties" : {
+          "prompt" : {
+            "type" : "string"
+          },
+          "subtopics" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2260,6 +2337,39 @@
         "tags" : [ "Catalog admin" ]
       }
     },
+    "/api/v1/admin/catalog/questions/import" : {
+      "post" : {
+        "description" : "A JSON array of up to 500 questions.",
+        "operationId" : "importQuestions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "items" : {
+                  "$ref" : "#/components/schemas/BankQuestion"
+                },
+                "type" : "array"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BankImportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Import questions as drafts",
+        "tags" : [ "Question bank" ]
+      }
+    },
     "/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts" : {
       "post" : {
         "operationId" : "generate",
@@ -2382,6 +2492,34 @@
         },
         "summary" : "Drafts of a catalog topic",
         "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/import-prompt" : {
+      "get" : {
+        "operationId" : "writePrompt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportPromptResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prompt asking an AI chat for a topic's missing questions",
+        "tags" : [ "Question bank" ]
       }
     },
     "/api/v1/admin/catalog/tracks/{trackId}" : {
@@ -4691,6 +4829,9 @@
   }, {
     "description" : "Images used in item HTML",
     "name" : "Media"
+  }, {
+    "description" : "Import questions written outside the app (admin only)",
+    "name" : "Question bank"
   }, {
     "description" : "Dashboard numbers",
     "name" : "Stats"
