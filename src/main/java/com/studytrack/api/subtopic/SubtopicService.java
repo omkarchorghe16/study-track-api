@@ -42,6 +42,22 @@ public class SubtopicService {
         this.currentUser = currentUser;
     }
 
+    /** The id of the topic's subtopic with these names from the top down, or null. */
+    @Transactional(readOnly = true)
+    public Long findIdByPath(Long topicId, List<String> names) {
+        List<SubtopicNodeResponse> level = listSubtopicTree(topicId);
+        Long id = null;
+        for (String name : names) {
+            SubtopicNodeResponse match = level.stream().filter(each -> each.name().equals(name)).findFirst().orElse(null);
+            if (match == null) {
+                return null;
+            }
+            id = match.id();
+            level = match.children();
+        }
+        return id;
+    }
+
     /** Returns the topic's subtopics as a tree; siblings are ordered by sort order, then id. */
     @Transactional(readOnly = true)
     public List<SubtopicNodeResponse> listSubtopicTree(Long topicId) {

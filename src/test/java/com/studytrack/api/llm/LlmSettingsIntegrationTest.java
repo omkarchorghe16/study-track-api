@@ -47,7 +47,7 @@ class LlmSettingsIntegrationTest {
                 .andExpect(jsonPath("$.baseUrl").value("https://api.anthropic.com"))
                 .andExpect(jsonPath("$.enabled").value(true))
                 .andExpect(jsonPath("$.saved").value(false))
-                .andExpect(jsonPath("$.providers.length()").value(4))
+                .andExpect(jsonPath("$.providers.length()").value(5))
                 .andExpect(jsonPath("$.providers[0].provider").value("ANTHROPIC"))
                 .andExpect(jsonPath("$.providers[0].apiKeyConfigured").value(true))
                 .andExpect(jsonPath("$.providers[1].apiKeyConfigured").value(false))
@@ -83,7 +83,7 @@ class LlmSettingsIntegrationTest {
                     .andExpect(status().isBadRequest());
         }
         mvc.perform(put("/api/v1/settings/llm").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"provider\":\"GEMINI\",\"model\":\"m\"}"))
+                        .content("{\"provider\":\"MISTRAL\",\"model\":\"m\"}"))
                 .andExpect(status().isBadRequest());
         mvc.perform(put("/api/v1/settings/llm").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"provider\":\"OLLAMA\"}"))

@@ -13,6 +13,8 @@ spring:
       mode: always
       schema-locations: classpath:test-schema.sql
 app:
+  cache:
+    enabled: false
   explanation:
     prefill-pause: PT0S
     prefill-failure-pause: PT0S

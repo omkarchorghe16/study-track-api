@@ -5,7 +5,8 @@ public enum LlmProvider {
     ANTHROPIC(true),
     OPENAI(true),
     GROQ(true),
-    OLLAMA(false);
+    OLLAMA(false),
+    GEMINI(true);
 
     private final boolean apiKeyRequired;
 

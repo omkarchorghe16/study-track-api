@@ -36,3 +36,7 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 
 Imports log the provider, model and token counts per job. Document text, prompts, LLM answers and API
 keys are never logged.
+
+Google Gemini: `GEMINI_API_KEY` in `.env`, then choose it on the Settings page. `GEMINI_MODEL` (default `gemini-3.6-flash`) and `GEMINI_BASE_URL` override the defaults. It is used for imports, chat and question drafts.
+
+Caching: catalog tracks and subtopic trees are kept in memory (Caffeine) for 10 minutes and cleared by admin changes; catalog answers carry an ETag. `APP_CACHE_ENABLED=false` switches the memory cache off.

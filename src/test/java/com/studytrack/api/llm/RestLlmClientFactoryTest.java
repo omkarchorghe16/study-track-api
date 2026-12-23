@@ -53,6 +53,7 @@ class RestLlmClientFactoryTest {
                 new LlmProperties.Anthropic("https://api.anthropic.com", "claude-opus-5-5", anthropicKey, "medium"),
                 new LlmProperties.OpenAi("https://api.openai.com", "gpt-4o-mini", null),
                 new LlmProperties.Groq("https://api.groq.com/openai", "openai/gpt-oss-120b", groqKey, 1500, 4000),
-                new LlmProperties.Ollama("http://localhost:11434", "llama3.1", 16384));
+                new LlmProperties.Ollama("http://localhost:11434", "llama3.1", 16384),
+                new LlmProperties.Gemini("https://generativelanguage.googleapis.com/v1beta", "gemini-3.6-flash", null));
     }
 }

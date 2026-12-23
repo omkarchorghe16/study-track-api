@@ -50,6 +50,8 @@ public class RestLlmClientFactory implements LlmClientFactory {
                     settings.model(), llmProperties.maxOutputTokens(provider));
             case OLLAMA -> new OllamaLlmClient(builder.build(), settings.model(),
                     llmProperties.ollama().contextTokens());
+            case GEMINI -> new GeminiLlmClient(builder.defaultHeader("x-goog-api-key", apiKey).build(),
+                    settings.model(), llmProperties.maxOutputTokens());
         };
     }
 
@@ -59,6 +61,7 @@ public class RestLlmClientFactory implements LlmClientFactory {
             case OPENAI -> "OPENAI_API_KEY";
             case GROQ -> "GROQ_API_KEY";
             case OLLAMA -> "(none)";
+            case GEMINI -> "GEMINI_API_KEY";
         };
     }
 

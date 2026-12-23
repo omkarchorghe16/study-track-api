@@ -2062,6 +2062,60 @@
           }
         }
       ]
+    },
+    {
+      "name": "Question drafts",
+      "item": [
+        {
+          "name": "Coverage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1/coverage"
+          }
+        },
+        {
+          "name": "Generate",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/subtopics/1/drafts"
+          }
+        },
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1/drafts"
+          }
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/drafts/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ids\": [1]}"
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/drafts/1"
+          }
+        }
+      ]
     }
   ],
   "variable": [

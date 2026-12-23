@@ -5,11 +5,12 @@ import com.studytrack.api.catalog.CatalogDtos.CatalogSubtopicNodeResponse;
 import com.studytrack.api.catalog.CatalogDtos.CatalogTrackResponse;
 import com.studytrack.api.item.ItemContent;
 import com.studytrack.api.item.ItemService;
-import com.studytrack.api.item.ItemService.CatalogQuestionTemplate;
 import com.studytrack.api.topic.TopicDtos.TopicResponse;
 import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.subtopic.SubtopicService.SubtopicTemplate;
+import com.studytrack.api.config.CacheConfig;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +24,6 @@ import java.util.stream.Collectors;
 /** Browsing the shared catalog and copying one of its topics into the current user's topics. */
 @Service
 public class CatalogService {
-    private static final int MAX_TITLE_LENGTH = 300;
 
     private final CatalogTrackRepository catalogTrackRepository;
     private final CatalogTopicRepository catalogTopicRepository;
@@ -65,6 +65,7 @@ public class CatalogService {
         Map<Long, Integer> trackOrderById = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
                 .collect(Collectors.toMap(CatalogTrackEntity::getId, CatalogTrackEntity::getSortOrder));
         return catalogQuestionRepository.findAll().stream()
+                .filter(question -> question.getStatus() == QuestionStatus.PUBLISHED)
                 .sorted(java.util.Comparator
                         .comparing((CatalogQuestionEntity question) -> trackOrderOf(question, subtopicsById, topicsById, trackOrderById))
                         .thenComparing(question -> topicsById.get(subtopicsById.get(question.getCatalogSubtopicId()).getCatalogTopicId()).getSortOrder())
@@ -90,6 +91,7 @@ public class CatalogService {
         return new CatalogQuestionRef(topic.getName(), subtopic.getName(), text != null ? text : question.getQuestion());
     }
 
+    @Cacheable(CacheConfig.CATALOG_TRACKS)
     @Transactional(readOnly = true)
     public List<CatalogTrackResponse> listTracks() {
         List<CatalogTrackEntity> tracks = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
@@ -135,6 +137,7 @@ public class CatalogService {
     }
 
     /** Returns the topic's subtopics as a tree; siblings are ordered by sort order, then id. */
+    @Cacheable(CacheConfig.CATALOG_SUBTOPICS)
     @Transactional(readOnly = true)
     public List<CatalogSubtopicNodeResponse> listTopicSubtopics(Long catalogTopicId) {
         findVisibleTopic(catalogTopicId);
@@ -167,17 +170,10 @@ public class CatalogService {
                 .findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(
                         catalogSubtopics.stream().map(CatalogSubtopicEntity::getId).toList())
                 .stream()
+                .filter(question -> question.getStatus() == QuestionStatus.PUBLISHED)
                 .collect(Collectors.groupingBy(CatalogQuestionEntity::getCatalogSubtopicId));
         questionsBySubtopicId.forEach((catalogSubtopicId, questions) -> itemService.createCatalogQuestions(
-                subtopicIdsByCatalogSubtopicId.get(catalogSubtopicId), questions.stream().map(this::toQuestionTemplate).toList()));
-    }
-
-    private CatalogQuestionTemplate toQuestionTemplate(CatalogQuestionEntity question) {
-        String title = question.getQuestion().length() > MAX_TITLE_LENGTH
-                ? question.getQuestion().substring(0, MAX_TITLE_LENGTH)
-                : question.getQuestion();
-        return new CatalogQuestionTemplate(title, CatalogAnswerFormatter.formatToHtml(question.getQuestion()),
-                CatalogAnswerFormatter.formatToHtml(question.getAnswer()), question.getDifficulty());
+                subtopicIdsByCatalogSubtopicId.get(catalogSubtopicId), questions.stream().map(CatalogQuestionContent::toTemplate).toList()));
     }
 
     /** A hidden topic, or a topic of a hidden track, is reported as not found. */

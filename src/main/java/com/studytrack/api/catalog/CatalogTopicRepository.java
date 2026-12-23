@@ -24,7 +24,7 @@ public interface CatalogTopicRepository extends JpaRepository<CatalogTopicEntity
     @Query(value = """
             SELECT t.catalog_topic_id AS catalogTopicId, COUNT(*) AS questionCount
             FROM study_track.catalog_questions q JOIN study_track.catalog_subtopics t ON t.id = q.catalog_subtopic_id
-            WHERE t.catalog_topic_id IN (:catalogTopicIds) GROUP BY t.catalog_topic_id
+            WHERE t.catalog_topic_id IN (:catalogTopicIds) AND q.status = 'PUBLISHED' GROUP BY t.catalog_topic_id
             """, nativeQuery = true)
     List<TopicQuestionCount> countQuestionsByTopic(Collection<Long> catalogTopicIds);
 

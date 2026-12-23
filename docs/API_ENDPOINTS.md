@@ -34,6 +34,11 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET, PUT, DELETE | `/api/v1/study-goal` | `{targetDate}`; returns `{targetDate, daysLeft, questionsLeft, questionsPerDay}`, `204` when none, `400` for a past date |
 | GET | `/api/v1/items/notes?page&size` | Items with notes, by topic and subtopic (same shape as `/items/saved`) |
 | GET | `/api/v1/stats/activity?days=84` | Flashcard reviews per day: `[{date, reviewCount}]`, `400` outside 1 to 366 |
+| GET | `/api/v1/admin/catalog/topics/{id}/coverage` | Published and draft questions per lowest-level subtopic (admin) |
+| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Draft an easy, medium and hard question with AI (`409` AI off or no key, `424` AI failed) |
+| GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Drafts waiting for approval |
+| PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft |
+| POST | `/api/v1/admin/catalog/drafts/approve` | `{ids}`; publishes and adds them to your own copy of the topic |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
 | GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades) |
 | GET | `/api/v1/topics/{id}/subtopics` | The topic's subtopic tree with item counts |
@@ -71,7 +76,7 @@ Import `postman/StudyTrack-API.postman_collection.json` and the environment
 
 ## 1. Database overview
 
-Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V22). Since V10 every table lives in the
+Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V23). Since V10 every table lives in the
 PostgreSQL schema **`study_track`** (Flyway's `flyway_schema_history` stays in `public`), and every table and
 column has a `COMMENT` (see `\d+ study_track.questions` in psql or the IDE's database view). Hibernate runs
 with `ddl-auto: validate` and `hibernate.default_schema: study_track`; native SQL writes `study_track.<table>`.

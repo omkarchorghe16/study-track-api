@@ -1,0 +1,89 @@
+package com.studytrack.api.catalog;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.studytrack.api.llm.FakeLlmClientFactory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class CatalogDraftIntegrationTest {
+    private static final String ANSWER = """
+            {"questions":[
+              {"type":"MULTIPLE_CHOICE","difficulty":"EASY","question":"Which is a map?","shortAnswer":"HashMap.",
+               "explanation":"It stores keys.","codeExample":"new HashMap<>();","options":["ArrayList","HashMap"],"correctOption":1},
+              {"type":"MULTIPLE_CHOICE","difficulty":"HARD","question":"Broken","shortAnswer":"x","explanation":"",
+               "codeExample":"","options":[],"correctOption":-1}
+            ]}""";
+
+    @Autowired
+    private MockMvc mvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private FakeLlmClientFactory fakeLlm;
+
+    @BeforeEach
+    void resetData() {
+        jdbcTemplate.update("DELETE FROM study_track.topics");
+        jdbcTemplate.update("DELETE FROM study_track.catalog_tracks");
+        jdbcTemplate.update("DELETE FROM study_track.llm_settings");
+        jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
+        fakeLlm.reset();
+        fakeLlm.answerWith(request -> ANSWER);
+    }
+
+    @Test
+    void draftsStayHiddenUntilApprovedAndThenReachTheAddedTopic() throws Exception {
+        String csv = "track,topic,subtopic_path\nJava,Core Java,Collections > HashMap\n";
+        mvc.perform(multipart("/api/v1/admin/catalog/import")
+                .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isOk());
+        long topicId = id("SELECT id FROM study_track.catalog_topics");
+        long leafId = id("SELECT id FROM study_track.catalog_subtopics WHERE name = 'HashMap'");
+        mvc.perform(post("/api/v1/catalog/topics/" + topicId + "/enroll")).andExpect(status().is2xxSuccessful());
+
+        mvc.perform(post("/api/v1/admin/catalog/subtopics/" + leafId + "/drafts"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].path").value("Collections › HashMap"));
+        mvc.perform(get("/api/v1/admin/catalog/topics/" + topicId + "/coverage"))
+                .andExpect(jsonPath("$[0].published").value(0))
+                .andExpect(jsonPath("$[0].drafts").value(1));
+        assertEquals(0, id("SELECT COUNT(*) FROM study_track.questions"));
+
+        long draftId = id("SELECT id FROM study_track.catalog_questions");
+        mvc.perform(post("/api/v1/admin/catalog/drafts/approve").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[" + draftId + "]}"))
+                .andExpect(jsonPath("$.approved").value(1))
+                .andExpect(jsonPath("$.addedToMyTopics").value(1));
+        String answer = jdbcTemplate.queryForObject("SELECT answer_html FROM study_track.questions", String.class);
+        assertTrue(answer.contains("Correct answer: B) HashMap"));
+        mvc.perform(get("/api/v1/admin/catalog/topics/" + topicId + "/drafts")).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private long id(String sql) {
+        return jdbcTemplate.queryForObject(sql, Long.class);
+    }
+}

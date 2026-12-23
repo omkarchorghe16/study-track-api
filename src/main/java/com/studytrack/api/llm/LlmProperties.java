@@ -34,7 +34,8 @@ public record LlmProperties(
         @Valid @NotNull Anthropic anthropic,
         @Valid @NotNull OpenAi openai,
         @Valid @NotNull Groq groq,
-        @Valid @NotNull Ollama ollama) {
+        @Valid @NotNull Ollama ollama,
+        @Valid @NotNull Gemini gemini) {
 
     /**
      * @param effort {@code output_config.effort} sent with each call (low, medium, high, ...); blank omits it
@@ -60,12 +61,16 @@ public record LlmProperties(
     public record Ollama(@NotBlank String baseUrl, @NotBlank String model, @PositiveOrZero int contextTokens) {
     }
 
+    public record Gemini(@NotBlank String baseUrl, @NotBlank String model, String apiKey) {
+    }
+
     public String defaultModel(LlmProvider llmProvider) {
         return switch (llmProvider) {
             case ANTHROPIC -> anthropic.model();
             case OPENAI -> openai.model();
             case GROQ -> groq.model();
             case OLLAMA -> ollama.model();
+            case GEMINI -> gemini.model();
         };
     }
 
@@ -75,6 +80,7 @@ public record LlmProperties(
             case OPENAI -> openai.baseUrl();
             case GROQ -> groq.baseUrl();
             case OLLAMA -> ollama.baseUrl();
+            case GEMINI -> gemini.baseUrl();
         };
     }
 
@@ -85,6 +91,7 @@ public record LlmProperties(
             case OPENAI -> openai.apiKey();
             case GROQ -> groq.apiKey();
             case OLLAMA -> null;
+            case GEMINI -> gemini.apiKey();
         };
         return apiKey == null || apiKey.isBlank() ? null : apiKey.strip();
     }

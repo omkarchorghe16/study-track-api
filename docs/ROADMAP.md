@@ -76,6 +76,14 @@ Done: show or hide catalog tracks and topics.
 2. Who reviews AI-written content?
 3. Stay on free AI keys, or set a budget?
 
+## Agreed next (in this order)
+
+- [ ] 1. Question bank: types, drafts and approval, Gemini; fill Core Java first (L). Built; drafts waiting for review.
+- [x] 2. Caching with Caffeine for the catalog, plus browser caching (S). Done.
+- [ ] 3. Folio Pro's approach in the API: standard errors, request logging, metrics, rate limits, architecture and coverage checks, PostgreSQL migration test, API snapshot (M).
+- [ ] 4. Folio Pro's approach in Angular: shared UI components, HTTP interceptor, lint and format, browser tests (M).
+- [ ] 5. Easier to use: role picker on first visit, Today list, layered answers, auto-scored multiple choice and mock interview, filters, chat follow-ups (L).
+
 ## Long term (lowest priority)
 
 - [ ] Login and registration (L). Not wanted for now; possibly as a separate API, to be decided then. Until then everyone

@@ -10,6 +10,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.util.List;
+
 /** A starter question with its answer under a catalog subtopic; both are plain text. */
 @Entity
 @Table(name = "catalog_questions")
@@ -21,8 +23,31 @@ public class CatalogQuestionEntity {
     @Column(name = "catalog_subtopic_id", nullable = false, updatable = false)
     private Long catalogSubtopicId;
 
-    @Column(nullable = false, length = 1000)
+    @Column(nullable = false, length = 4000)
     private String question;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "question_type", nullable = false, length = 20)
+    private QuestionType type = QuestionType.THEORY;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private QuestionStatus status = QuestionStatus.PUBLISHED;
+
+    @Column
+    private String explanation;
+
+    @Column(name = "code_example")
+    private String codeExample;
+
+    @Column
+    private String options;
+
+    @Column(name = "correct_option")
+    private Integer correctOption;
+
+    @Column(name = "ai_model", length = 100)
+    private String aiModel;
 
     @Column
     private String answer;
@@ -68,5 +93,57 @@ public class CatalogQuestionEntity {
 
     public int getSortOrder() {
         return sortOrder;
+    }
+
+    public QuestionType getType() {
+        return type;
+    }
+
+    public QuestionStatus getStatus() {
+        return status;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public String getCodeExample() {
+        return codeExample;
+    }
+
+    public Integer getCorrectOption() {
+        return correctOption;
+    }
+
+    public String getAiModel() {
+        return aiModel;
+    }
+
+    public List<String> optionList() {
+        return options == null ? List.of() : options.lines().toList();
+    }
+
+    /** Marks a freshly generated question as a draft with everything the model gave. */
+    void describeDraft(QuestionType type, String explanation, String codeExample, String options, Integer correctOption,
+                       String aiModel) {
+        this.status = QuestionStatus.DRAFT;
+        this.type = type;
+        this.explanation = explanation;
+        this.codeExample = codeExample;
+        this.options = options;
+        this.correctOption = correctOption;
+        this.aiModel = aiModel;
+    }
+
+    void revise(Difficulty difficulty, String question, String answer, String explanation, String codeExample) {
+        this.difficulty = difficulty;
+        this.question = question;
+        this.answer = answer;
+        this.explanation = explanation;
+        this.codeExample = codeExample;
+    }
+
+    void publish() {
+        status = QuestionStatus.PUBLISHED;
     }
 }

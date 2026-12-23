@@ -153,7 +153,7 @@ public class ItemService {
 
     /** A question copied from the shared catalog; the HTML is cleaned like every other item. */
     public record CatalogQuestionTemplate(String title, String questionHtml, String answerHtml,
-                                          Difficulty difficulty) {
+                                          Difficulty difficulty, List<String> tags) {
     }
 
     /** Creates the questions in the subtopic after its existing items, source CATALOG; returns how many were created. */
@@ -161,7 +161,7 @@ public class ItemService {
     public int createCatalogQuestions(Long subtopicId, List<CatalogQuestionTemplate> questions) {
         for (CatalogQuestionTemplate question : questions) {
             ItemRequest request = new ItemRequest(subtopicId, ItemType.QUESTION, question.title(),
-                    question.questionHtml(), question.answerHtml(), null, question.difficulty(), List.of(), null);
+                    question.questionHtml(), question.answerHtml(), null, question.difficulty(), question.tags(), null);
             createItem(request, new StudyItemEntity(ItemSource.CATALOG));
         }
         return questions.size();

@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import com.studytrack.api.catalog.CatalogDtos.CatalogImportResponse;
 import com.studytrack.api.user.CurrentUser;
+import com.studytrack.api.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 /** Catalog changes that only an admin may make. */
@@ -29,6 +31,7 @@ public class CatalogAdminService {
         this.currentUser = currentUser;
     }
 
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
     public CatalogImportResponse importCatalogCsv(byte[] content) {
         currentUser.requireAdmin();
         return catalogImportService.importCatalogCsv(content);
@@ -43,6 +46,7 @@ public class CatalogAdminService {
                 .toList();
     }
 
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
     @Transactional
     public void setTrackVisible(Long trackId, boolean visible) {
         currentUser.requireAdmin();
@@ -51,6 +55,7 @@ public class CatalogAdminService {
                 .setVisible(visible);
     }
 
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
     @Transactional
     public void setTopicVisible(Long catalogTopicId, boolean visible) {
         currentUser.requireAdmin();
