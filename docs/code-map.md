@@ -59,3 +59,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V21__create_practice.sql` | Practice tests and their answers |
 | `V22__create_study_goals.sql` | Study goal per user |
 | `V23__add_question_types_and_drafts.sql` | Question types, drafts, Gemini provider |
+| `V24__add_question_choices_and_explanation.sql` | Multiple choice options and the longer explanation on questions |

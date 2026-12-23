@@ -85,8 +85,9 @@ Done: show or hide catalog tracks and topics.
 - [ ] 5. Easier to use: role picker on first visit, Today list, layered answers, auto-scored multiple choice and mock interview, filters, chat follow-ups (L).
   - [x] Role picker on a first visit ("Who are you?") that adds that role's topics.
   - [x] Dashboard "Today" list.
-  - [ ] Short answer first, then "explain more" and the example.
-  - [ ] Multiple choice scored automatically, and a mock interview mode.
+  - [x] Short answer first, then "explain more" and the example.
+  - [x] Multiple choice scored automatically (flashcards, subtopic study and practice tests).
+  - [ ] A mock interview mode.
   - [ ] Filter by type and difficulty in Search and Saved.
   - [ ] Suggested follow-up questions in the AI chat.
 

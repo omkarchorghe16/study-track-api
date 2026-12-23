@@ -5,6 +5,7 @@ import com.studytrack.api.item.ItemDtos.ItemProgressResponse;
 import com.studytrack.api.item.ItemService;
 import com.studytrack.api.item.ItemStatus;
 import com.studytrack.api.item.StudyItemEntity;
+import com.studytrack.api.item.StudyItemEntity;
 import com.studytrack.api.progress.ProgressDtos.DueItemResponse;
 import com.studytrack.api.progress.ProgressDtos.DueItemsResponse;
 import com.studytrack.api.progress.ProgressDtos.ResumeResponse;
@@ -243,6 +244,7 @@ public class ProgressService {
         int reviewCount = row.getReviewCount() == null ? 0 : row.getReviewCount();
         return new DueItemResponse(row.getId(), row.getSubtopicId(), row.getSubtopicName(), row.getItemType(),
                 row.getTitle(), row.getQuestionHtml(), row.getAnswerHtml(), row.getNotesHtml(), row.getDifficulty(),
-                status, reviewCount, row.getNextReviewAt());
+                status, reviewCount, row.getNextReviewAt(), StudyItemEntity.splitChoices(row.getChoiceOptions()),
+                row.getCorrectOption() == null ? null : row.getCorrectOption().intValue(), row.getExplanationHtml());
     }
 }

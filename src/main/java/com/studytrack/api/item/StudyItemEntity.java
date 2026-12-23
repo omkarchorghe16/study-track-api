@@ -15,6 +15,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -54,6 +55,15 @@ public class StudyItemEntity {
 
     @Column(name = "answer_plain_text")
     private String answerPlain;
+
+    @Column(name = "choice_options")
+    private String choiceOptions;
+
+    @Column(name = "correct_option")
+    private Short correctOption;
+
+    @Column(name = "explanation_html")
+    private String explanationHtml;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -178,6 +188,32 @@ public class StudyItemEntity {
 
     public void setAnswerPlain(String answerPlain) {
         this.answerPlain = answerPlain;
+    }
+
+    /** Options one per line, the right one's position from 0; both null unless multiple choice. */
+    public void describeChoices(String choiceOptions, Integer correctOption) {
+        this.choiceOptions = choiceOptions;
+        this.correctOption = correctOption == null ? null : correctOption.shortValue();
+    }
+
+    public List<String> getChoices() {
+        return splitChoices(choiceOptions);
+    }
+
+    public static List<String> splitChoices(String choiceOptions) {
+        return choiceOptions == null ? List.of() : List.of(choiceOptions.split("\n"));
+    }
+
+    public Integer getCorrectOption() {
+        return correctOption == null ? null : correctOption.intValue();
+    }
+
+    public String getExplanationHtml() {
+        return explanationHtml;
+    }
+
+    public void setExplanationHtml(String explanationHtml) {
+        this.explanationHtml = explanationHtml;
     }
 
     public Difficulty getDifficulty() {

@@ -154,6 +154,7 @@ public class ItemService {
 
     /** A question copied from the shared catalog; the HTML is cleaned like every other item. */
     public record CatalogQuestionTemplate(String title, String questionHtml, String answerHtml,
+                                          String explanationHtml, List<String> choices, Integer correctOption,
                                           Difficulty difficulty, List<String> tags) {
     }
 
@@ -163,7 +164,11 @@ public class ItemService {
         for (CatalogQuestionTemplate question : questions) {
             ItemRequest request = new ItemRequest(subtopicId, ItemType.QUESTION, question.title(),
                     question.questionHtml(), question.answerHtml(), null, question.difficulty(), question.tags(), null);
-            createItem(request, new StudyItemEntity(ItemSource.CATALOG));
+            StudyItemEntity item = new StudyItemEntity(ItemSource.CATALOG);
+            item.setExplanationHtml(htmlSanitizer.sanitizeHtml(question.explanationHtml()));
+            item.describeChoices(question.choices().isEmpty() ? null : String.join("\n", question.choices()),
+                    question.correctOption());
+            createItem(request, item);
         }
         return questions.size();
     }
@@ -269,7 +274,9 @@ public class ItemService {
         item.setQuestionHtml(questionHtml);
         item.setAnswerHtml(answerHtml);
         item.setNotesHtml(htmlSanitizer.sanitizeHtml(request.notesHtml()));
-        item.setAnswerPlain(ItemContent.toPlainText(answerHtml));
+        // Search covers the explanation as well as the short answer.
+        item.setAnswerPlain(ItemContent.toPlainText(Objects.requireNonNullElse(answerHtml, "")
+                + Objects.requireNonNullElse(item.getExplanationHtml(), "")));
         item.setDifficulty(request.difficulty() != null ? request.difficulty() : Difficulty.MEDIUM);
         item.setContentHash(ItemContent.computeContentHash(title, questionHtml));
         item.replaceTags(resolveTags(request.tags()));
@@ -341,6 +348,7 @@ public class ItemService {
         return new ItemResponse(item.getId(), subtopic.getId(), subtopic.getTopicId(), item.getItemType(),
                 item.getTitle(), item.getQuestionHtml(), item.getAnswerHtml(), item.getNotesHtml(),
                 item.getDifficulty(), item.getSource(), sortedTagNames(item), item.getSortOrder(),
-                previousItemId, nextItemId, progress, item.getCreatedAt(), item.getUpdatedAt());
+                previousItemId, nextItemId, progress, item.getCreatedAt(), item.getUpdatedAt(),
+                item.getChoices(), item.getCorrectOption(), item.getExplanationHtml());
     }
 }

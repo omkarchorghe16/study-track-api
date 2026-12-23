@@ -47,7 +47,10 @@ public final class ItemDtos {
             Long nextItemId,
             ItemProgressResponse progress,
             Instant createdAt,
-            Instant updatedAt) {
+            Instant updatedAt,
+            List<String> choices,
+            Integer correctOption,
+            String explanationHtml) {
     }
 
     /**

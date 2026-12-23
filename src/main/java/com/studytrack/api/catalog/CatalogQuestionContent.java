@@ -31,28 +31,31 @@ final class CatalogQuestionContent {
             title = title.substring(0, MAX_TITLE_LENGTH);
         }
         List<String> options = question.optionList();
-        StringBuilder asked = new StringBuilder(text);
         List<String> answer = new ArrayList<>();
         if (!options.isEmpty()) {
-            asked.append('\n');
-            for (int i = 0; i < options.size(); i++) {
-                asked.append("\n- ").append((char) ('A' + i)).append(") ").append(options.get(i));
-            }
             int right = question.getCorrectOption();
             answer.add("Correct answer: " + (char) ('A' + right) + ") " + options.get(right));
         }
         if (question.getAnswer() != null) {
             answer.add(question.getAnswer());
         }
+        // The short answer comes first; the rest waits until the learner asks for it.
+        List<String> more = new ArrayList<>();
         if (question.getExplanation() != null) {
-            answer.add(question.getExplanation());
+            more.add(question.getExplanation());
         }
         if (question.getCodeExample() != null) {
-            answer.add("```\n" + question.getCodeExample() + "\n```");
+            more.add("```\n" + question.getCodeExample() + "\n```");
+        }
+        if (answer.isEmpty()) {
+            answer.addAll(more);
+            more.clear();
         }
         List<String> tags = question.getType() == QuestionType.THEORY ? List.of()
                 : List.of(question.getType().name().toLowerCase(Locale.ROOT).replace('_', '-'));
-        return new CatalogQuestionTemplate(title, CatalogAnswerFormatter.formatToHtml(asked.toString()),
-                CatalogAnswerFormatter.formatToHtml(String.join("\n\n", answer)), question.getDifficulty(), tags);
+        return new CatalogQuestionTemplate(title, CatalogAnswerFormatter.formatToHtml(text),
+                CatalogAnswerFormatter.formatToHtml(String.join("\n\n", answer)),
+                CatalogAnswerFormatter.formatToHtml(String.join("\n\n", more)), options,
+                options.isEmpty() ? null : question.getCorrectOption(), question.getDifficulty(), tags);
     }
 }

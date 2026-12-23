@@ -49,7 +49,10 @@ public final class ProgressDtos {
             Difficulty difficulty,
             ItemStatus status,
             int reviewCount,
-            Instant nextReviewAt) {
+            Instant nextReviewAt,
+            List<String> choices,
+            Integer correctOption,
+            String explanationHtml) {
     }
 
     /**

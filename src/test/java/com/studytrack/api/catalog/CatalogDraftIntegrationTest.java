@@ -80,6 +80,9 @@ class CatalogDraftIntegrationTest {
                 .andExpect(jsonPath("$.addedToMyTopics").value(1));
         String answer = jdbcTemplate.queryForObject("SELECT answer_html FROM study_track.questions", String.class);
         assertTrue(answer.contains("Correct answer: B) HashMap"));
+        mvc.perform(get("/api/v1/items/" + id("SELECT id FROM study_track.questions")))
+                .andExpect(jsonPath("$.choices[1]").value("HashMap"))
+                .andExpect(jsonPath("$.correctOption").value(1));
         mvc.perform(get("/api/v1/admin/catalog/topics/" + topicId + "/drafts")).andExpect(jsonPath("$.length()").value(0));
     }
 

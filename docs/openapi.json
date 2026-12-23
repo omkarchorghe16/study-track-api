@@ -677,8 +677,21 @@
           "answerHtml" : {
             "type" : "string"
           },
+          "choices" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "difficulty" : {
             "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "explanationHtml" : {
             "type" : "string"
           },
           "id" : {
@@ -1052,12 +1065,25 @@
           "answerHtml" : {
             "type" : "string"
           },
+          "choices" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
           },
           "difficulty" : {
             "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "explanationHtml" : {
             "type" : "string"
           },
           "id" : {
