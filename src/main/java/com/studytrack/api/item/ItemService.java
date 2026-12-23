@@ -16,6 +16,7 @@ import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.subtopic.SubtopicEntity;
 import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.user.CurrentUser;
+import java.util.Objects;
 import java.util.HashMap;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -190,7 +191,7 @@ public class ItemService {
         SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(request.subtopicId());
         String contentHash = ItemContent.computeContentHash(request.title(),
                 htmlSanitizer.sanitizeHtml(request.questionHtml()));
-        Long excludedItemId = request.itemId() == null ? -1L : request.itemId();
+        Long excludedItemId = Objects.requireNonNullElse(request.itemId(), -1L);
         return studyItemRepository.findDuplicates(subtopic.getTopicId(), contentHash, excludedItemId,
                         PageRequest.of(0, MAX_DUPLICATES)).stream()
                 .map(row -> new DuplicateItemResponse(row.getId(), row.getTitle(), row.getSubtopicId(), row.getSubtopicName()))

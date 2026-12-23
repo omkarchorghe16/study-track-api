@@ -1,0 +1,4698 @@
+{
+  "components" : {
+    "schemas" : {
+      "AdminCatalogTopicResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AdminCatalogTrackResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminCatalogTopicResponse"
+            },
+            "type" : "array"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "AnswerRequest" : {
+        "properties" : {
+          "result" : {
+            "enum" : [ "CORRECT", "PARTLY", "WRONG" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "result" ],
+        "type" : "object"
+      },
+      "ApproveRequest" : {
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "ids" ],
+        "type" : "object"
+      },
+      "ApproveResponse" : {
+        "properties" : {
+          "approvedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "createdItemIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "createdSubtopicCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "job" : {
+            "$ref" : "#/components/schemas/ImportJobResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "AttemptResponse" : {
+        "properties" : {
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PracticeQuestionResponse"
+            },
+            "type" : "array"
+          },
+          "scorePercent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "secondsLeft" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CandidateCounts" : {
+        "properties" : {
+          "approved" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "duplicates" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "open" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rejected" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CandidateRequest" : {
+        "properties" : {
+          "answerHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "notesHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "questionHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subtopicPath" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tags" : {
+            "items" : {
+              "maxLength" : 50,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "targetSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "itemType", "title" ],
+        "type" : "object"
+      },
+      "CandidateResponse" : {
+        "properties" : {
+          "answerHtml" : {
+            "type" : "string"
+          },
+          "chunkIndex" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "confidence" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "createdItemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "duplicateItemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "duplicateOfCandidateId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "imageIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "notesHtml" : {
+            "type" : "string"
+          },
+          "questionHtml" : {
+            "type" : "string"
+          },
+          "questionStatus" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED", "EDITED", "DUPLICATE" ],
+            "type" : "string"
+          },
+          "suggestedSubtopicPath" : {
+            "type" : "string"
+          },
+          "tags" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "targetSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CandidateSelectionRequest" : {
+        "properties" : {
+          "all" : {
+            "type" : "boolean"
+          },
+          "candidateIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "CatalogImportResponse" : {
+        "properties" : {
+          "questionsAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejectedRowCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejectedRows" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rowsRead" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subtopicsAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "topicsAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tracksAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CatalogSubtopicNodeResponse" : {
+        "properties" : {
+          "children" : {
+            "items" : { },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CatalogTopicResponse" : {
+        "properties" : {
+          "copiedTopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "trackId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CatalogTrackResponse" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "topicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CodeExample" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CreateSubtopicRequest" : {
+        "properties" : {
+          "descriptionHtml" : {
+            "maxLength" : 200000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "parentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name", "topicId" ],
+        "type" : "object"
+      },
+      "CurrentUserResponse" : {
+        "properties" : {
+          "admin" : {
+            "type" : "boolean"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DailyReviewCount" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reviewCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DifficultyCounts" : {
+        "properties" : {
+          "easy" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "easyDone" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "hard" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "hardDone" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "medium" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "mediumDone" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DiscussionResponse" : {
+        "properties" : {
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MessageResponse"
+            },
+            "type" : "array"
+          },
+          "remainingToday" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DraftResponse" : {
+        "properties" : {
+          "aiModel" : {
+            "type" : "string"
+          },
+          "answer" : {
+            "type" : "string"
+          },
+          "catalogSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "codeExample" : {
+            "type" : "string"
+          },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "options" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "THEORY", "MULTIPLE_CHOICE", "CODE_OUTPUT", "CODING", "SCENARIO" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DraftUpdateRequest" : {
+        "properties" : {
+          "answer" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "codeExample" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "explanation" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "question" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "answer", "difficulty", "question" ],
+        "type" : "object"
+      },
+      "DueItemResponse" : {
+        "properties" : {
+          "answerHtml" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "nextReviewAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "notesHtml" : {
+            "type" : "string"
+          },
+          "questionHtml" : {
+            "type" : "string"
+          },
+          "reviewCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DueItemsResponse" : {
+        "properties" : {
+          "dueCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DueItemResponse"
+            },
+            "type" : "array"
+          },
+          "newCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DuplicateCheckRequest" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "questionHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "subtopicId", "title" ],
+        "type" : "object"
+      },
+      "DuplicateItemResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExplanationContent" : {
+        "properties" : {
+          "analogy" : {
+            "type" : "string"
+          },
+          "commonMistakes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "example" : {
+            "$ref" : "#/components/schemas/CodeExample"
+          },
+          "howItWorks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExplanationStep"
+            },
+            "type" : "array"
+          },
+          "interviewTip" : {
+            "type" : "string"
+          },
+          "keyPoints" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "realWorldExample" : {
+            "$ref" : "#/components/schemas/RealWorldExample"
+          },
+          "summary" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExplanationResponse" : {
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/ExplanationContent"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          },
+          "questionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExplanationStep" : {
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ImportJobResponse" : {
+        "properties" : {
+          "candidates" : {
+            "$ref" : "#/components/schemas/CandidateCounts"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "errorMessage" : {
+            "type" : "string"
+          },
+          "failedChunks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "fileType" : {
+            "enum" : [ "DOCX", "PDF", "MD", "TXT", "CSV" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "inputTokens" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "llmModel" : {
+            "type" : "string"
+          },
+          "llmProvider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          },
+          "outputTokens" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "percentComplete" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "processedChunks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "UPLOADED", "PARSING", "EXTRACTING", "READY_FOR_REVIEW", "COMPLETED", "FAILED" ],
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalChunks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ItemPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ItemProgressResponse" : {
+        "properties" : {
+          "bookmarked" : {
+            "type" : "boolean"
+          },
+          "confidence" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastReviewedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "nextReviewAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reviewCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ItemRequest" : {
+        "properties" : {
+          "answerHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "notesHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "questionHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "tags" : {
+            "items" : {
+              "maxLength" : 50,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "title" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "itemType", "subtopicId", "title" ],
+        "type" : "object"
+      },
+      "ItemResponse" : {
+        "properties" : {
+          "answerHtml" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "nextItemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "notesHtml" : {
+            "type" : "string"
+          },
+          "previousItemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/ItemProgressResponse"
+          },
+          "questionHtml" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "source" : {
+            "enum" : [ "MANUAL", "IMPORT", "CATALOG" ],
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "tags" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ItemSummaryResponse" : {
+        "properties" : {
+          "bookmarked" : {
+            "type" : "boolean"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "hasAnswer" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "tags" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LlmConnectionTestResponse" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "ok" : {
+            "type" : "boolean"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LlmProviderResponse" : {
+        "properties" : {
+          "apiKeyConfigured" : {
+            "type" : "boolean"
+          },
+          "apiKeyRequired" : {
+            "type" : "boolean"
+          },
+          "defaultBaseUrl" : {
+            "type" : "string"
+          },
+          "defaultModel" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LlmSettingsRequest" : {
+        "properties" : {
+          "baseUrl" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "model", "provider" ],
+        "type" : "object"
+      },
+      "LlmSettingsResponse" : {
+        "properties" : {
+          "baseUrl" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LlmProviderResponse"
+            },
+            "type" : "array"
+          },
+          "saved" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "MediaResponse" : {
+        "properties" : {
+          "altText" : {
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "height" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "originalName" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "width" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "MessageResponse" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MoveSubtopicRequest" : {
+        "properties" : {
+          "parentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "sortOrder" ],
+        "type" : "object"
+      },
+      "PracticeQuestionResponse" : {
+        "properties" : {
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "result" : {
+            "enum" : [ "CORRECT", "PARTLY", "WRONG" ],
+            "type" : "string"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PrefillStatusResponse" : {
+        "properties" : {
+          "completed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "failed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "missing" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "questions" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RealWorldExample" : {
+        "properties" : {
+          "howItApplies" : {
+            "type" : "string"
+          },
+          "scenario" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RejectResponse" : {
+        "properties" : {
+          "job" : {
+            "$ref" : "#/components/schemas/ImportJobResponse"
+          },
+          "rejectedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ReplaceSubtopicRequest" : {
+        "properties" : {
+          "descriptionHtml" : {
+            "maxLength" : 200000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "ResumeResponse" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemTitle" : {
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "topicIcon" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicName" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReviewRequest" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "result" : {
+            "enum" : [ "AGAIN", "HARD", "GOOD", "EASY" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "itemId", "result" ],
+        "type" : "object"
+      },
+      "ReviewResponse" : {
+        "properties" : {
+          "intervalDays" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/ItemProgressResponse"
+          },
+          "result" : {
+            "enum" : [ "AGAIN", "HARD", "GOOD", "EASY" ],
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SaveSessionRequest" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "topicId" ],
+        "type" : "object"
+      },
+      "SavedItemResponse" : {
+        "properties" : {
+          "bookmarked" : {
+            "type" : "boolean"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "notesHtml" : {
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SavedPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SavedItemResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SearchPageResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SearchResultResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "query" : {
+            "type" : "string"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SearchResultResponse" : {
+        "properties" : {
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemType" : {
+            "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "snippet" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SnippetPart"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SendMessageRequest" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "message" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "message" ],
+        "type" : "object"
+      },
+      "SnippetPart" : {
+        "properties" : {
+          "match" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StartPracticeRequest" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "maximum" : 180,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "subtopicIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "topicId" ],
+        "type" : "object"
+      },
+      "StatsOverviewResponse" : {
+        "properties" : {
+          "completedSubtopics" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "currentStreakDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "doneItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "dueToday" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "learningItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "longestStreakDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "newItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "notStartedItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "percentDone" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reviewsPerDay" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DailyReviewCount"
+            },
+            "type" : "array"
+          },
+          "reviewsToday" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicProgressResponse"
+            },
+            "type" : "array"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalSubtopics" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "StatusResponse" : {
+        "properties" : {
+          "apiVersion" : {
+            "type" : "string"
+          },
+          "currentUserId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "service" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StudyGoalRequest" : {
+        "properties" : {
+          "targetDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "targetDate" ],
+        "type" : "object"
+      },
+      "StudyGoalResponse" : {
+        "properties" : {
+          "daysLeft" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "questionsLeft" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "questionsPerDay" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "targetDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SubtopicCompletionResponse" : {
+        "properties" : {
+          "completed" : {
+            "type" : "boolean"
+          },
+          "completedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SubtopicCoverage" : {
+        "properties" : {
+          "catalogSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "drafts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "published" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SubtopicNodeResponse" : {
+        "properties" : {
+          "allItemsDone" : {
+            "type" : "boolean"
+          },
+          "children" : {
+            "items" : { },
+            "type" : "array"
+          },
+          "completed" : {
+            "type" : "boolean"
+          },
+          "descriptionHtml" : {
+            "type" : "string"
+          },
+          "difficultyCounts" : {
+            "$ref" : "#/components/schemas/DifficultyCounts"
+          },
+          "doneCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "percentDone" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalDoneCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalItemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SubtopicResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "descriptionHtml" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TopicProgressResponse" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "completedSubtopicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "doneItemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "dueCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "learningItemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "newCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "percentDone" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subtopicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "TopicRequest" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "icon" : {
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "TopicResponse" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "completedSubtopicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "doneItemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "learningItemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "percentDone" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "subtopicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UpdateItemProgressRequest" : {
+        "properties" : {
+          "bookmarked" : {
+            "type" : "boolean"
+          },
+          "confidence" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "VisibilityRequest" : {
+        "properties" : {
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "visible" ],
+        "type" : "object"
+      },
+      "WeakAreaResponse" : {
+        "properties" : {
+          "signalCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtopicName" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicName" : {
+            "type" : "string"
+          },
+          "weakness" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "description" : "REST API for StudyTrack: topics, subtopics, study items, progress and LLM-assisted imports.\nAuthentication is not implemented yet and every request acts as the configured user;\ndo not expose this development API publicly.\n",
+    "title" : "StudyTrack API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/admin/catalog/drafts/approve" : {
+      "post" : {
+        "operationId" : "approve",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApproveResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Publish drafts",
+        "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/drafts/{id}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Throw a draft away",
+        "tags" : [ "Catalog drafts" ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DraftUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Edit a draft",
+        "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/explanations/prefill" : {
+      "post" : {
+        "description" : "Admin only. Runs in the background, one question at a time and paced for a free API key; only questions without a saved explanation are written, so it can be started again after a stop. Returns at once; follow it with GET /admin/catalog/explanations/status.",
+        "operationId" : "startPrefill",
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrefillStatusResponse"
+                }
+              }
+            },
+            "description" : "Started, or already running"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrefillStatusResponse"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          }
+        },
+        "summary" : "Write the missing explanations of the catalog's questions with the AI",
+        "tags" : [ "Catalog explanations (admin)" ]
+      }
+    },
+    "/api/v1/admin/catalog/explanations/status" : {
+      "get" : {
+        "description" : "Admin only. state is IDLE, RUNNING, COMPLETED or FAILED (stopped: see message); missing counts catalog questions without a saved explanation, questions the number of catalog questions.",
+        "operationId" : "getPrefillStatus",
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrefillStatusResponse"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          }
+        },
+        "summary" : "Progress of the catalog pre-fill",
+        "tags" : [ "Catalog explanations (admin)" ]
+      }
+    },
+    "/api/v1/admin/catalog/import" : {
+      "post" : {
+        "description" : "Columns: track, topic, optional subtopic_path, and optional question, answer, difficulty (a starter question under that subtopic). Adds what is missing; existing rows and user data are never changed or deleted. Rows without a track or topic are reported, not imported.",
+        "operationId" : "importCatalogCsv",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogImportResponse"
+                }
+              }
+            },
+            "description" : "Not a readable CSV (for example an unclosed quote)"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogImportResponse"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          }
+        },
+        "summary" : "Import tracks, topics and subtopics from a CSV",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts" : {
+      "post" : {
+        "operationId" : "generate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogSubtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DraftResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Draft three questions with AI",
+        "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}" : {
+      "patch" : {
+        "operationId" : "setTopicVisible",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VisibilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Show or hide a catalog topic",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/coverage" : {
+      "get" : {
+        "operationId" : "listCoverage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubtopicCoverage"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Questions per lowest-level subtopic",
+        "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/drafts" : {
+      "get" : {
+        "operationId" : "listDrafts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DraftResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Drafts of a catalog topic",
+        "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/tracks/{trackId}" : {
+      "patch" : {
+        "operationId" : "setTrackVisible",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VisibilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Show or hide a track",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/visibility" : {
+      "get" : {
+        "operationId" : "listCatalogVisibility",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminCatalogTrackResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every track and topic with its visibility, hidden ones included",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/catalog/template.csv" : {
+      "get" : {
+        "description" : "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, difficulty for a starter question. An admin uploads such a file.",
+        "operationId" : "getCsvTemplate",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Download a sample catalog CSV",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/catalog/topics/{catalogTopicId}/enroll" : {
+      "post" : {
+        "description" : "Creates the user's own topic with a copy of the whole subtopic tree and its starter questions.",
+        "operationId" : "enrollInTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "No such catalog topic"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "Already added, or the user has a topic with this name"
+          }
+        },
+        "summary" : "Add a catalog topic to my topics",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/catalog/topics/{catalogTopicId}/subtopics" : {
+      "get" : {
+        "operationId" : "listTopicSubtopics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogSubtopicNodeResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "No such catalog topic"
+          }
+        },
+        "summary" : "Get the subtopic tree of a catalog topic",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/catalog/tracks" : {
+      "get" : {
+        "description" : "All catalog tracks with their topic counts.",
+        "operationId" : "listTracks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogTrackResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List tracks",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/catalog/tracks/{trackId}/topics" : {
+      "get" : {
+        "description" : "With subtopic counts, and the id of the user's own topic when it was already added.",
+        "operationId" : "listTrackTopics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogTopicResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "No such track"
+          }
+        },
+        "summary" : "List the topics of a track",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/discussions" : {
+      "get" : {
+        "description" : "Give either itemId or subtopicId.",
+        "operationId" : "readDiscussion",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "itemId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subtopicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscussionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Read a discussion",
+        "tags" : [ "Discussions" ]
+      },
+      "post" : {
+        "description" : "Sends a message and returns the whole discussion with the reply. 429 past the daily limit, 409 when AI is off or not configured, 424 when the AI fails.",
+        "operationId" : "sendMessage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscussionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask the AI",
+        "tags" : [ "Discussions" ]
+      }
+    },
+    "/api/v1/discussions/messages/{messageId}/notes" : {
+      "post" : {
+        "operationId" : "saveReplyToNotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "messageId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Save an AI reply to the question's notes",
+        "tags" : [ "Discussions" ]
+      }
+    },
+    "/api/v1/imports" : {
+      "get" : {
+        "description" : "Newest first.",
+        "operationId" : "listImports",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ImportJobResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List recent imports",
+        "tags" : [ "Imports" ]
+      },
+      "post" : {
+        "description" : "Uploads a .docx, .pdf, .md or .txt file (at most 20 MB) for a topic. Processing runs in the background; poll GET /imports/{id}.",
+        "operationId" : "createImport",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportJobResponse"
+                }
+              }
+            },
+            "description" : "Job created; processing has started"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportJobResponse"
+                }
+              }
+            },
+            "description" : "Imports are switched off, or the LLM is not configured (for example a missing API key)"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportJobResponse"
+                }
+              }
+            },
+            "description" : "File too large"
+          },
+          "415" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportJobResponse"
+                }
+              }
+            },
+            "description" : "Not a supported document"
+          }
+        },
+        "summary" : "Start an import",
+        "tags" : [ "Imports" ]
+      }
+    },
+    "/api/v1/imports/{importId}" : {
+      "get" : {
+        "description" : "Poll every 2-3 seconds while the status is UPLOADED, PARSING or EXTRACTING.",
+        "operationId" : "getImport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportJobResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an import's status and progress",
+        "tags" : [ "Imports" ]
+      }
+    },
+    "/api/v1/imports/{importId}/approve" : {
+      "post" : {
+        "description" : "Creates missing subtopics and the items, and links their images. Already approved or rejected candidates are skipped.",
+        "operationId" : "approveCandidates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CandidateSelectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApproveResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approve candidates",
+        "tags" : [ "Imports" ]
+      }
+    },
+    "/api/v1/imports/{importId}/candidates" : {
+      "get" : {
+        "description" : "Document order, with duplicate flags for open candidates.",
+        "operationId" : "listCandidates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CandidateResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List an import's candidates",
+        "tags" : [ "Imports" ]
+      }
+    },
+    "/api/v1/imports/{importId}/candidates/{candidateId}" : {
+      "put" : {
+        "description" : "Replaces its content and target subtopic and marks it EDITED. HTML is sanitised.",
+        "operationId" : "updateCandidate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CandidateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CandidateResponse"
+                }
+              }
+            },
+            "description" : "Still running, or the candidate was already approved or rejected"
+          }
+        },
+        "summary" : "Edit a candidate",
+        "tags" : [ "Imports" ]
+      }
+    },
+    "/api/v1/imports/{importId}/reject" : {
+      "post" : {
+        "description" : "Rejected candidates never become items.",
+        "operationId" : "rejectCandidates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CandidateSelectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RejectResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reject candidates",
+        "tags" : [ "Imports" ]
+      }
+    },
+    "/api/v1/items" : {
+      "post" : {
+        "operationId" : "createItem",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Create an item",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/items/duplicate-check" : {
+      "post" : {
+        "description" : "Items of the subtopic's topic whose question (or title, when there is no question) matches the one being written, ignoring case, spacing and formatting. Nothing is saved.",
+        "operationId" : "findDuplicateItems",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DuplicateCheckRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DuplicateItemResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find items with the same question",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/items/notes" : {
+      "get" : {
+        "description" : "One page of the current user's items that have notes, by topic and subtopic.",
+        "operationId" : "listNotedItems",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List notes",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/items/saved" : {
+      "get" : {
+        "description" : "One page of the current user's bookmarked questions and those with notes, most recently changed first.",
+        "operationId" : "listSavedItems",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List saved questions",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/items/search" : {
+      "get" : {
+        "description" : "Items whose title, question, answer or notes contain every word of q (words match as prefixes), best match first. The snippet marks the matching words.",
+        "operationId" : "searchItems",
+        "parameters" : [ {
+          "description" : "Words to find",
+          "in" : "query",
+          "name" : "q",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only items of this topic",
+          "in" : "query",
+          "name" : "topicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SearchPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search items",
+        "tags" : [ "Search" ]
+      }
+    },
+    "/api/v1/items/{itemId}" : {
+      "delete" : {
+        "operationId" : "deleteItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          }
+        },
+        "summary" : "Delete an item",
+        "tags" : [ "Items" ]
+      },
+      "get" : {
+        "description" : "Includes the ids of the previous and next item in the same subtopic and the current user's progress.",
+        "operationId" : "getItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an item",
+        "tags" : [ "Items" ]
+      },
+      "put" : {
+        "description" : "A different subtopicId moves the item to that subtopic.",
+        "operationId" : "replaceItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace an item",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/items/{itemId}/progress" : {
+      "patch" : {
+        "description" : "Missing fields stay unchanged; confidence 0 clears it.",
+        "operationId" : "updateItemProgress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateItemProgressRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemProgressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update an item's progress",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/items/{questionId}/explanation" : {
+      "delete" : {
+        "description" : "The next POST writes a new one with the AI.",
+        "operationId" : "deleteExplanation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Removed (also when none was saved)"
+          },
+          "403" : {
+            "description" : "The current user is not an admin"
+          },
+          "404" : {
+            "description" : "No such question"
+          }
+        },
+        "summary" : "Remove the saved explanation of a question (admin only)",
+        "tags" : [ "Explanations" ]
+      },
+      "get" : {
+        "description" : "Never calls the AI.",
+        "operationId" : "getExplanation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplanationResponse"
+                }
+              }
+            },
+            "description" : "No such question, or no explanation is saved yet"
+          }
+        },
+        "summary" : "Get the saved explanation of a question",
+        "tags" : [ "Explanations" ]
+      },
+      "post" : {
+        "description" : "Returns the saved explanation. Only when there is none, the AI (the provider and model of the Settings page) writes one, which can take up to a minute; it is saved and shared by all users, so the AI is called once per question. The question's own answer is never changed.",
+        "operationId" : "findOrCreateExplanation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplanationResponse"
+                }
+              }
+            },
+            "description" : "No such question"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplanationResponse"
+                }
+              }
+            },
+            "description" : "AI is turned off, or the provider's API key is not set on the server"
+          },
+          "424" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExplanationResponse"
+                }
+              }
+            },
+            "description" : "The provider failed or gave no usable explanation"
+          }
+        },
+        "summary" : "Get the explanation of a question, writing it with the AI if none is saved",
+        "tags" : [ "Explanations" ]
+      }
+    },
+    "/api/v1/media" : {
+      "post" : {
+        "description" : "PNG, JPEG, GIF or WebP (detected from the bytes). Returns the URL to put in item HTML.",
+        "operationId" : "uploadImage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "altText",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "Stored"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "Larger than app.media.max-image-bytes"
+          },
+          "415" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "Not a supported image format"
+          }
+        },
+        "summary" : "Upload an image",
+        "tags" : [ "Media" ]
+      }
+    },
+    "/api/v1/media/{mediaId}" : {
+      "delete" : {
+        "description" : "Items that still reference it will show a broken image.",
+        "operationId" : "deleteMedia",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "mediaId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          }
+        },
+        "summary" : "Delete an image",
+        "tags" : [ "Media" ]
+      },
+      "get" : {
+        "description" : "Streams the file with its content type and long-lived private caching.",
+        "operationId" : "getMediaContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "mediaId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "No such image for the current user"
+          }
+        },
+        "summary" : "Download an image",
+        "tags" : [ "Media" ]
+      }
+    },
+    "/api/v1/media/{mediaId}/info" : {
+      "get" : {
+        "description" : "Name, type, size, dimensions and the item it is used in.",
+        "operationId" : "getMedia",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "mediaId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MediaResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an image's details",
+        "tags" : [ "Media" ]
+      }
+    },
+    "/api/v1/practice" : {
+      "get" : {
+        "operationId" : "listAttempts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttemptResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the latest 20 tests",
+        "tags" : [ "Practice" ]
+      },
+      "post" : {
+        "description" : "Picks random questions of a topic. 400 when none match.",
+        "operationId" : "startAttempt",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartPracticeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Start a test",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/practice/{attemptId}" : {
+      "get" : {
+        "operationId" : "getAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a test",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/practice/{attemptId}/answers/{itemId}" : {
+      "put" : {
+        "description" : "409 once the test is finished or its time is up.",
+        "operationId" : "markAnswer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark an answer",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/practice/{attemptId}/finish" : {
+      "post" : {
+        "operationId" : "finishAttempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Finish a test",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/reviews" : {
+      "post" : {
+        "description" : "The server schedules the next review and may change the item's status.",
+        "operationId" : "recordReview",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Log a flashcard result",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/reviews/due" : {
+      "get" : {
+        "description" : "Overdue and due-today reviews first, then items never reviewed.",
+        "operationId" : "listDueItems",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Most cards to return",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DueItemsResponse"
+                }
+              }
+            },
+            "description" : "No such topic for the current user"
+          }
+        },
+        "summary" : "Flashcards due today",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/sessions" : {
+      "put" : {
+        "description" : "Called when a topic, subtopic or item is opened.",
+        "operationId" : "saveResumePoint",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save where the user is",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/sessions/resume" : {
+      "get" : {
+        "description" : "For one topic, or the most recently used one when topicId is missing.",
+        "operationId" : "getResumePoint",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "topicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumeResponse"
+                }
+              }
+            },
+            "description" : "Nothing opened yet"
+          }
+        },
+        "summary" : "Where to continue",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/settings/llm" : {
+      "get" : {
+        "description" : "Saved settings or the server defaults, plus each provider's defaults and whether its API key is configured. Keys are never returned.",
+        "operationId" : "getSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LlmSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get LLM settings",
+        "tags" : [ "LLM settings" ]
+      },
+      "put" : {
+        "description" : "API keys are not accepted; set ANTHROPIC_API_KEY / OPENAI_API_KEY on the server.",
+        "operationId" : "replaceSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LlmSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LlmSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace LLM settings",
+        "tags" : [ "LLM settings" ]
+      }
+    },
+    "/api/v1/settings/llm/test" : {
+      "post" : {
+        "description" : "Tests the settings in the body (unsaved form values), or the saved settings without a body. Returns ok=false with a reason instead of an error status.",
+        "operationId" : "testConnection",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LlmSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LlmConnectionTestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Test the LLM connection",
+        "tags" : [ "LLM settings" ]
+      }
+    },
+    "/api/v1/stats/activity" : {
+      "get" : {
+        "description" : "The last `days` days (1 to 366), oldest first.",
+        "operationId" : "listActivity",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "default" : 84,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DailyReviewCount"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Flashcard reviews per day",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/stats/overview" : {
+      "get" : {
+        "description" : "Totals, progress per topic, flashcards due today, streak and reviews per day for the last 30 days.",
+        "operationId" : "getOverview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatsOverviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Progress overview",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/stats/weak-areas" : {
+      "get" : {
+        "description" : "Up to five, from practice marks, flashcard ratings and questions still being learned.",
+        "operationId" : "listWeakAreas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WeakAreaResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Weakest subtopics",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/status" : {
+      "get" : {
+        "description" : "Returns the service name, API version and the user requests act as.",
+        "operationId" : "getStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get service status",
+        "tags" : [ "Status" ]
+      }
+    },
+    "/api/v1/study-goal" : {
+      "delete" : {
+        "operationId" : "deleteGoal",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove the study goal",
+        "tags" : [ "Study goal" ]
+      },
+      "get" : {
+        "description" : "204 when none is set.",
+        "operationId" : "getGoal",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyGoalResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the study goal",
+        "tags" : [ "Study goal" ]
+      },
+      "put" : {
+        "operationId" : "setGoal",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudyGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyGoalResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set the study goal",
+        "tags" : [ "Study goal" ]
+      }
+    },
+    "/api/v1/subtopics" : {
+      "post" : {
+        "operationId" : "createSubtopic",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSubtopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicResponse"
+                }
+              }
+            },
+            "description" : "Validation failed or the parent is in another topic"
+          }
+        },
+        "summary" : "Create a subtopic",
+        "tags" : [ "Subtopics" ]
+      }
+    },
+    "/api/v1/subtopics/{subtopicId}" : {
+      "delete" : {
+        "description" : "Also deletes its subtopics and all their items.",
+        "operationId" : "deleteSubtopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          }
+        },
+        "summary" : "Delete a subtopic",
+        "tags" : [ "Subtopics" ]
+      },
+      "get" : {
+        "operationId" : "getSubtopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a subtopic",
+        "tags" : [ "Subtopics" ]
+      },
+      "put" : {
+        "operationId" : "replaceSubtopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplaceSubtopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace a subtopic's name, description and sort order",
+        "tags" : [ "Subtopics" ]
+      }
+    },
+    "/api/v1/subtopics/{subtopicId}/complete" : {
+      "delete" : {
+        "operationId" : "unmarkSubtopicComplete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicCompletionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Unmark a subtopic complete",
+        "tags" : [ "Progress" ]
+      },
+      "post" : {
+        "operationId" : "markSubtopicComplete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicCompletionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark a subtopic complete",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/subtopics/{subtopicId}/items" : {
+      "get" : {
+        "description" : "One page of the subtopic's own items by sort order, or with includeSubtopics=true also the items of all its subtopics (ordered by subtopic, then item), with the current user's status.",
+        "operationId" : "listSubtopicItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Also list the items of all subtopics (default false)",
+          "in" : "query",
+          "name" : "includeSubtopics",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Only items with this difficulty",
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only items with this tag (case-insensitive)",
+          "in" : "query",
+          "name" : "tag",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only items with this study status",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemPageResponse"
+                }
+              }
+            },
+            "description" : "No such subtopic for the current user"
+          }
+        },
+        "summary" : "List a subtopic's items",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/subtopics/{subtopicId}/move" : {
+      "patch" : {
+        "description" : "Sets a new parent (null for top level) and sort order within the same topic.",
+        "operationId" : "moveSubtopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subtopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveSubtopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubtopicResponse"
+                }
+              }
+            },
+            "description" : "Parent is in another topic, or is the subtopic itself or a subtopic"
+          }
+        },
+        "summary" : "Move a subtopic",
+        "tags" : [ "Subtopics" ]
+      }
+    },
+    "/api/v1/topics" : {
+      "get" : {
+        "description" : "All topics of the current user, by sort order then name, with subtopic and item counts.",
+        "operationId" : "listTopics",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TopicResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List topics",
+        "tags" : [ "Topics" ]
+      },
+      "post" : {
+        "operationId" : "createTopic",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "The user already has a topic with this name"
+          }
+        },
+        "summary" : "Create a topic",
+        "tags" : [ "Topics" ]
+      }
+    },
+    "/api/v1/topics/{topicId}" : {
+      "delete" : {
+        "description" : "Also deletes all its subtopics and items.",
+        "operationId" : "deleteTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          }
+        },
+        "summary" : "Delete a topic",
+        "tags" : [ "Topics" ]
+      },
+      "get" : {
+        "operationId" : "getTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "No such topic for the current user"
+          }
+        },
+        "summary" : "Get a topic",
+        "tags" : [ "Topics" ]
+      },
+      "put" : {
+        "operationId" : "replaceTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "The user already has another topic with this name"
+          }
+        },
+        "summary" : "Replace a topic",
+        "tags" : [ "Topics" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/items" : {
+      "get" : {
+        "description" : "One page of the items of all the topic's subtopics, ordered by subtopic and then item, with the current user's status. Each item carries its subtopicId.",
+        "operationId" : "listTopicItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Only items with this difficulty",
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only items with this tag (case-insensitive)",
+          "in" : "query",
+          "name" : "tag",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Only items with this study status",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ItemPageResponse"
+                }
+              }
+            },
+            "description" : "No such topic for the current user"
+          }
+        },
+        "summary" : "List a topic's items",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/subtopics" : {
+      "get" : {
+        "description" : "Top-level subtopics with nested children and item counts.",
+        "operationId" : "listSubtopicTree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubtopicNodeResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "No such topic for the current user"
+          }
+        },
+        "summary" : "Get a topic's subtopic tree",
+        "tags" : [ "Subtopics" ]
+      }
+    },
+    "/api/v1/users/me" : {
+      "get" : {
+        "description" : "Includes whether the user is an admin of the catalog.",
+        "operationId" : "getCurrentUser",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurrentUserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the current user",
+        "tags" : [ "Users" ]
+      }
+    }
+  },
+  "tags" : [ {
+    "description" : "Turn Word, PDF, Markdown and text notes into reviewable items with an LLM",
+    "name" : "Imports"
+  }, {
+    "description" : "Service identity and database connectivity",
+    "name" : "Status"
+  }, {
+    "description" : "A target date and the questions per day it takes",
+    "name" : "Study goal"
+  }, {
+    "description" : "Item status, subtopic completion, flashcard reviews and the resume point",
+    "name" : "Progress"
+  }, {
+    "description" : "Shared tracks, topics and subtopics that users can copy into their own topics",
+    "name" : "Catalog"
+  }, {
+    "description" : "The subtopic tree inside a topic",
+    "name" : "Subtopics"
+  }, {
+    "description" : "The user the app acts as",
+    "name" : "Users"
+  }, {
+    "description" : "Questions, notes, examples and diagrams inside a subtopic",
+    "name" : "Items"
+  }, {
+    "description" : "Timed practice tests the user marks themself",
+    "name" : "Practice"
+  }, {
+    "description" : "Chat with the AI about a question or a subtopic",
+    "name" : "Discussions"
+  }, {
+    "description" : "Changing the shared catalog (admin only)",
+    "name" : "Catalog admin"
+  }, {
+    "description" : "Courses or prep tracks that hold a subtopic tree",
+    "name" : "Topics"
+  }, {
+    "description" : "AI-drafted questions awaiting approval (admin only)",
+    "name" : "Catalog drafts"
+  }, {
+    "description" : "Full-text search across the current user's items",
+    "name" : "Search"
+  }, {
+    "description" : "Provider and model used for document imports",
+    "name" : "LLM settings"
+  }, {
+    "description" : "One-off pre-fill of the catalog questions' AI explanations",
+    "name" : "Catalog explanations (admin)"
+  }, {
+    "description" : "AI-written detailed explanations of questions, shared by all users",
+    "name" : "Explanations"
+  }, {
+    "description" : "Images used in item HTML",
+    "name" : "Media"
+  }, {
+    "description" : "Dashboard numbers",
+    "name" : "Stats"
+  } ]
+}

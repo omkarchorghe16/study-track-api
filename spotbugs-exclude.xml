@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Accepted SpotBugs findings. Each entry says why; keep them as narrow as possible. -->
+<FindBugsFilter>
+    <!-- Spring beans keeping the collaborators handed to their constructor, and record DTOs carrying a List that is
+         serialised at once. Neither is shared with code that could change it. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- Every piece of text is escaped with Entities.escape first, and the item service sanitises the HTML again. -->
+    <Match>
+        <Bug pattern="POTENTIAL_XML_INJECTION"/>
+        <Class name="com.studytrack.api.catalog.CatalogAnswerFormatter"/>
+    </Match>
+
+    <!-- Text sent to an AI provider uses \n on every platform. -->
+    <Match>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+        <Class name="com.studytrack.api.explanation.ExplanationPrompt"/>
+    </Match>
+
+    <!-- Text sent to an AI provider uses \n on every platform. -->
+    <Match>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+        <Class name="com.studytrack.api.importer.ExtractionPrompt"/>
+    </Match>
+
+    <!-- The byte arrays are image file signatures, not keys. -->
+    <Match>
+        <Bug pattern="HARD_CODE_KEY"/>
+        <Class name="com.studytrack.api.media.ImageType"/>
+    </Match>
+
+    <!-- The logged value is a numeric media id. -->
+    <Match>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+        <Class name="com.studytrack.api.media.MediaService"/>
+    </Match>
+
+    <!-- Spring creates the single instance; a finalizer attack needs hostile code in the process. The class cannot be final because Spring proxies repositories. -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+        <Class name="com.studytrack.api.search.ItemSearchRepository"/>
+    </Match>
+</FindBugsFilter>

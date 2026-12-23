@@ -40,3 +40,9 @@ keys are never logged.
 Google Gemini: `GEMINI_API_KEY` in `.env`, then choose it on the Settings page. `GEMINI_MODEL` (default `gemini-3.6-flash`) and `GEMINI_BASE_URL` override the defaults. It is used for imports, chat and question drafts.
 
 Caching: catalog tracks and subtopic trees are kept in memory (Caffeine) for 10 minutes and cleared by admin changes; catalog answers carry an ETag. `APP_CACHE_ENABLED=false` switches the memory cache off.
+
+Rate limit: AI calls and file imports are limited to `APP_RATE_LIMIT_PER_MINUTE` (default 60) per client address; 0 switches it off. Past the limit the answer is 429 with `Retry-After`.
+
+Errors are RFC 9457 `application/problem+json` with `message`, `details` and `timestamp`. Every response carries `X-Request-ID`, which also appears in the log lines. Metrics: `/actuator/prometheus`.
+
+Quality gates in `mvn verify`: tests (the PostgreSQL migration test needs Docker and is skipped without it), 88% line coverage, SpotBugs with FindSecBugs (`spotbugs-exclude.xml`), architecture rules and the API contract snapshot.

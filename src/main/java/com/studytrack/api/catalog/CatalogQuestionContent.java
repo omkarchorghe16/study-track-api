@@ -13,11 +13,20 @@ final class CatalogQuestionContent {
     private CatalogQuestionContent() {
     }
 
+    /** A title is one line of words: the text outside code blocks, before the code or else after it. */
+    static String titleOf(String question) {
+        String[] parts = question.split("```", -1);
+        String words = parts[0];
+        for (int i = 2; words.isBlank() && i < parts.length; i += 2) {
+            words = parts[i];
+        }
+        String title = words.replaceAll("\\s+", " ").strip();
+        return title.isEmpty() ? "Code question" : title;
+    }
+
     static CatalogQuestionTemplate toTemplate(CatalogQuestionEntity question) {
         String text = question.getQuestion();
-        // A title is one line of words: stop before any code.
-        int code = text.indexOf("```");
-        String title = (code > 0 ? text.substring(0, code) : text).replaceAll("\\s+", " ").strip();
+        String title = titleOf(text);
         if (title.length() > MAX_TITLE_LENGTH) {
             title = title.substring(0, MAX_TITLE_LENGTH);
         }

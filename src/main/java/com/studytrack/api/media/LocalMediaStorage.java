@@ -1,6 +1,7 @@
 package com.studytrack.api.media;
 
 import org.springframework.stereotype.Component;
+import java.util.Objects;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,7 +21,7 @@ public class LocalMediaStorage implements MediaStorage {
     @Override
     public void storeFile(String storageKey, byte[] content) throws IOException {
         Path target = resolve(storageKey);
-        Files.createDirectories(target.getParent());
+        Files.createDirectories(Objects.requireNonNull(target.getParent()));
         Files.write(target, content, StandardOpenOption.CREATE_NEW);
     }
 

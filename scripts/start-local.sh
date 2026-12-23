@@ -56,11 +56,12 @@ ensure_k8s_env_file() {
   [[ -s "$k8s_env_file" ]] && return 0
   (
     umask 077
-    GROQ="$(env_value GROQ_API_KEY)" ANTHROPIC="$(env_value ANTHROPIC_API_KEY)" OPENAI="$(env_value OPENAI_API_KEY)" awk '
+    GROQ="$(env_value GROQ_API_KEY)" ANTHROPIC="$(env_value ANTHROPIC_API_KEY)" OPENAI="$(env_value OPENAI_API_KEY)" GEMINI="$(env_value GEMINI_API_KEY)" awk '
       BEGIN { FS = OFS = "=" }
       $1 == "GROQ_API_KEY" { print $1, ENVIRON["GROQ"]; next }
       $1 == "ANTHROPIC_API_KEY" { print $1, ENVIRON["ANTHROPIC"]; next }
       $1 == "OPENAI_API_KEY" { print $1, ENVIRON["OPENAI"]; next }
+      $1 == "GEMINI_API_KEY" { print $1, ENVIRON["GEMINI"]; next }
       { print }
     ' "${repo_root}/application-k8s.env.example" >"$k8s_env_file"
   )

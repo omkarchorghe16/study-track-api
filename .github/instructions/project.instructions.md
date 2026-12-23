@@ -10,11 +10,14 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 ## Layout and reference classes
 
 - Base package `com.studytrack.api`, **packaged by feature**: `status`, `user`, and from later phases
-  `topic`, `subtopic`, `item`, `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`. Each feature holds its
+  `topic`, `subtopic`, `item`, `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`, `ratelimit`. Each feature holds its
   `*Controller`, `*Service`, `*Repository`, `*Entity` and `*Dtos` classes. Controllers call only
   services of their own or another feature, never repositories.
 - Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`,
-  `OpenApiConfiguration`) and `exception/ApiExceptionHandler` (error mapping).
+  `OpenApiConfiguration`, `CacheConfig`, `RequestLoggingFilter`), `exception/ApiExceptionHandler` with
+  `exception/Problems` (the one error body) and `ratelimit/RateLimitFilter` (AI calls and imports).
+- After changing an endpoint run `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true`, then
+  `python3 scripts/openapi-to-md.py`, and commit `docs/openapi.json` with `docs/api-reference.md`.
 - Match `TopicController` / `TopicService` (CRUD) and `SubtopicService` (tree, ownership through the
   topic). Tests: `TopicIntegrationTest`, `SubtopicIntegrationTest`, `ItemIntegrationTest`,
   `MediaIntegrationTest`, `ProgressIntegrationTest`, `ImportIntegrationTest`, `LlmSettingsIntegrationTest`

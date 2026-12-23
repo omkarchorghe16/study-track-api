@@ -8,6 +8,7 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.web.filter.ShallowEtagHeaderFilter;
 
 import java.time.Duration;
@@ -31,7 +32,8 @@ public class CacheConfig {
     }
 
     @Configuration
-    @EnableCaching
+    // Outside the transaction (order one before its advice), so a cache is cleared only after the change is saved.
+    @EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
     @ConditionalOnProperty(name = "app.cache.enabled", matchIfMissing = true)
     static class ServerCache {
         @Bean

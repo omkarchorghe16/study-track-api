@@ -31,7 +31,7 @@ class CatalogDraftIntegrationTest {
             {"questions":[
               {"type":"MULTIPLE_CHOICE","difficulty":"EASY","question":"Which is a map?","shortAnswer":"HashMap.",
                "explanation":"It stores keys.","codeExample":"new HashMap<>();","options":["ArrayList","HashMap"],"correctOption":1},
-              {"type":"MULTIPLE_CHOICE","difficulty":"HARD","question":"Broken","shortAnswer":"x","explanation":"",
+              {"type":"MULTIPLE_CHOICE","difficulty":"HARD","question":"What does the following Java program print?","shortAnswer":"x","explanation":"",
                "codeExample":"","options":[],"correctOption":-1}
             ]}""";
 

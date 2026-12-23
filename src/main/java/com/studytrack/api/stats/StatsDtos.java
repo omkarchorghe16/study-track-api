@@ -48,4 +48,9 @@ public final class StatsDtos {
     /** Reviews on one day; the list has one entry per day of the last 30, oldest first, zeros included. */
     public record DailyReviewCount(LocalDate date, long reviewCount) {
     }
+
+    /** {@code weakness} is 0 to 100; see {@link WeakAreaRepository} for what counts. */
+    public record WeakAreaResponse(Long topicId, String topicName, Long subtopicId, String subtopicName, int weakness,
+                                   long signalCount) {
+    }
 }

@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 @Service
 public class CatalogDraftService {
     private static final Pattern MENTIONS_CODE = Pattern.compile(
-            "(?i)(code snippet|following (code|snippet|class|program)|code below|given the code)");
+            "(?i)(code snippet|following (\\w+ )?(code|snippet|class|program|method)|code below|given the code)");
 
     private final CatalogTopicRepository catalogTopicRepository;
     private final CatalogSubtopicRepository catalogSubtopicRepository;
@@ -190,6 +190,11 @@ public class CatalogDraftService {
                 && each.correctOption() != null && each.correctOption() >= 0 && each.correctOption() < each.options().size();
     }
 
+    /** Some models start a question with its type, such as "SCENARIO:". */
+    private static String withoutLabel(String question) {
+        return question.strip().replaceFirst("^(THEORY|MULTIPLE_CHOICE|CODE_OUTPUT|CODING|SCENARIO)\\s*:\\s*", "");
+    }
+
     /** "Given the code snippet" with no code in the question cannot be answered. */
     private static boolean refersToMissingCode(String question) {
         return MENTIONS_CODE.matcher(question).find() && !question.contains("```") && !question.contains("{")
@@ -197,7 +202,7 @@ public class CatalogDraftService {
     }
 
     private static CatalogQuestionEntity toDraft(Long subtopicId, GeneratedQuestion each, int sortOrder, String model) {
-        CatalogQuestionEntity draft = new CatalogQuestionEntity(subtopicId, each.question().strip(),
+        CatalogQuestionEntity draft = new CatalogQuestionEntity(subtopicId, withoutLabel(each.question()),
                 each.shortAnswer().strip(), each.difficulty(), sortOrder);
         boolean choice = each.type() == QuestionType.MULTIPLE_CHOICE;
         draft.describeDraft(each.type(), blankToNull(each.explanation()), blankToNull(each.codeExample()),

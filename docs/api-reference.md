@@ -1,0 +1,178 @@
+# API reference
+
+Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
+
+**StudyTrack API** (v1). 78 endpoints. `*` marks a required parameter.
+
+## Catalog
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/catalog/template.csv` | Download a sample catalog CSV |  |  | 200 |
+| POST | `/api/v1/catalog/topics/{catalogTopicId}/enroll` | Add a catalog topic to my topics | catalogTopicId* (path) |  | 201, 404, 409 |
+| GET | `/api/v1/catalog/topics/{catalogTopicId}/subtopics` | Get the subtopic tree of a catalog topic | catalogTopicId* (path) |  | 404 |
+| GET | `/api/v1/catalog/tracks` | List tracks |  |  | 200 |
+| GET | `/api/v1/catalog/tracks/{trackId}/topics` | List the topics of a track | trackId* (path) |  | 404 |
+
+## Catalog admin
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/admin/catalog/import` | Import tracks, topics and subtopics from a CSV |  | object | 400, 403 |
+| PATCH | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Show or hide a catalog topic | catalogTopicId* (path) | VisibilityRequest | 204 |
+| PATCH | `/api/v1/admin/catalog/tracks/{trackId}` | Show or hide a track | trackId* (path) | VisibilityRequest | 204 |
+| GET | `/api/v1/admin/catalog/visibility` | Every track and topic with its visibility, hidden ones included |  |  | 200 |
+
+## Catalog drafts
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/admin/catalog/drafts/approve` | Publish drafts |  | ApproveRequest | 200 |
+| PUT | `/api/v1/admin/catalog/drafts/{id}` | Edit a draft | id* (path) | DraftUpdateRequest | 204 |
+| DELETE | `/api/v1/admin/catalog/drafts/{id}` | Throw a draft away | id* (path) |  | 204 |
+| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Draft three questions with AI | catalogSubtopicId* (path) |  | 200 |
+| GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/coverage` | Questions per lowest-level subtopic | catalogTopicId* (path) |  | 200 |
+| GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/drafts` | Drafts of a catalog topic | catalogTopicId* (path) |  | 200 |
+
+## Catalog explanations (admin)
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/admin/catalog/explanations/prefill` | Write the missing explanations of the catalog's questions with the AI |  |  | 202, 403 |
+| GET | `/api/v1/admin/catalog/explanations/status` | Progress of the catalog pre-fill |  |  | 403 |
+
+## Discussions
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/discussions` | Read a discussion | itemId (query), subtopicId (query) |  | 200 |
+| POST | `/api/v1/discussions` | Ask the AI |  | SendMessageRequest | 200 |
+| POST | `/api/v1/discussions/messages/{messageId}/notes` | Save an AI reply to the question's notes | messageId* (path) |  | 204 |
+
+## Explanations
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/items/{questionId}/explanation` | Get the saved explanation of a question | questionId* (path) |  | 404 |
+| POST | `/api/v1/items/{questionId}/explanation` | Get the explanation of a question, writing it with the AI if none is saved | questionId* (path) |  | 404, 409, 424 |
+| DELETE | `/api/v1/items/{questionId}/explanation` | Remove the saved explanation of a question (admin only) | questionId* (path) |  | 204, 403, 404 |
+
+## Imports
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/imports` | List recent imports | limit (query) |  | 200 |
+| POST | `/api/v1/imports` | Start an import | topicId* (query) | object | 202, 409, 413, 415 |
+| GET | `/api/v1/imports/{importId}` | Get an import's status and progress | importId* (path) |  | 200 |
+| POST | `/api/v1/imports/{importId}/approve` | Approve candidates | importId* (path) | CandidateSelectionRequest | 200 |
+| GET | `/api/v1/imports/{importId}/candidates` | List an import's candidates | importId* (path) |  | 200 |
+| PUT | `/api/v1/imports/{importId}/candidates/{candidateId}` | Edit a candidate | importId* (path), candidateId* (path) | CandidateRequest | 409 |
+| POST | `/api/v1/imports/{importId}/reject` | Reject candidates | importId* (path) | CandidateSelectionRequest | 200 |
+
+## Items
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/items` | Create an item |  | ItemRequest | 201 |
+| POST | `/api/v1/items/duplicate-check` | Find items with the same question |  | DuplicateCheckRequest | 200 |
+| GET | `/api/v1/items/notes` | List notes | page (query), size (query) |  | 200 |
+| GET | `/api/v1/items/saved` | List saved questions | page (query), size (query) |  | 200 |
+| GET | `/api/v1/items/{itemId}` | Get an item | itemId* (path) |  | 200 |
+| PUT | `/api/v1/items/{itemId}` | Replace an item | itemId* (path) | ItemRequest | 200 |
+| DELETE | `/api/v1/items/{itemId}` | Delete an item | itemId* (path) |  | 204 |
+| GET | `/api/v1/subtopics/{subtopicId}/items` | List a subtopic's items | subtopicId* (path), includeSubtopics (query), difficulty (query), tag (query), status (query), page (query), size (query) |  | 404 |
+| GET | `/api/v1/topics/{topicId}/items` | List a topic's items | topicId* (path), difficulty (query), tag (query), status (query), page (query), size (query) |  | 404 |
+
+## LLM settings
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/settings/llm` | Get LLM settings |  |  | 200 |
+| PUT | `/api/v1/settings/llm` | Replace LLM settings |  | LlmSettingsRequest | 200 |
+| POST | `/api/v1/settings/llm/test` | Test the LLM connection |  | LlmSettingsRequest | 200 |
+
+## Media
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/media` | Upload an image | altText (query) | object | 201, 413, 415 |
+| GET | `/api/v1/media/{mediaId}` | Download an image | mediaId* (path) |  | 404 |
+| DELETE | `/api/v1/media/{mediaId}` | Delete an image | mediaId* (path) |  | 204 |
+| GET | `/api/v1/media/{mediaId}/info` | Get an image's details | mediaId* (path) |  | 200 |
+
+## Practice
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/practice` | List the latest 20 tests |  |  | 200 |
+| POST | `/api/v1/practice` | Start a test |  | StartPracticeRequest | 201 |
+| GET | `/api/v1/practice/{attemptId}` | Get a test | attemptId* (path) |  | 200 |
+| PUT | `/api/v1/practice/{attemptId}/answers/{itemId}` | Mark an answer | attemptId* (path), itemId* (path) | AnswerRequest | 200 |
+| POST | `/api/v1/practice/{attemptId}/finish` | Finish a test | attemptId* (path) |  | 200 |
+
+## Progress
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| PATCH | `/api/v1/items/{itemId}/progress` | Update an item's progress | itemId* (path) | UpdateItemProgressRequest | 200 |
+| POST | `/api/v1/reviews` | Log a flashcard result |  | ReviewRequest | 200 |
+| GET | `/api/v1/reviews/due` | Flashcards due today | topicId* (query), limit (query) |  | 404 |
+| PUT | `/api/v1/sessions` | Save where the user is |  | SaveSessionRequest | 200 |
+| GET | `/api/v1/sessions/resume` | Where to continue | topicId (query) |  | 204 |
+| POST | `/api/v1/subtopics/{subtopicId}/complete` | Mark a subtopic complete | subtopicId* (path) |  | 200 |
+| DELETE | `/api/v1/subtopics/{subtopicId}/complete` | Unmark a subtopic complete | subtopicId* (path) |  | 200 |
+
+## Search
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/items/search` | Search items | q* (query), topicId (query), page (query), size (query) |  | 200 |
+
+## Stats
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/stats/activity` | Flashcard reviews per day | days (query) |  | 200 |
+| GET | `/api/v1/stats/overview` | Progress overview |  |  | 200 |
+| GET | `/api/v1/stats/weak-areas` | Weakest subtopics |  |  | 200 |
+
+## Status
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/status` | Get service status |  |  | 200 |
+
+## Study goal
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/study-goal` | Get the study goal |  |  | 200 |
+| PUT | `/api/v1/study-goal` | Set the study goal |  | StudyGoalRequest | 200 |
+| DELETE | `/api/v1/study-goal` | Remove the study goal |  |  | 204 |
+
+## Subtopics
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/subtopics` | Create a subtopic |  | CreateSubtopicRequest | 201, 400 |
+| GET | `/api/v1/subtopics/{subtopicId}` | Get a subtopic | subtopicId* (path) |  | 200 |
+| PUT | `/api/v1/subtopics/{subtopicId}` | Replace a subtopic's name, description and sort order | subtopicId* (path) | ReplaceSubtopicRequest | 200 |
+| DELETE | `/api/v1/subtopics/{subtopicId}` | Delete a subtopic | subtopicId* (path) |  | 204 |
+| PATCH | `/api/v1/subtopics/{subtopicId}/move` | Move a subtopic | subtopicId* (path) | MoveSubtopicRequest | 400 |
+| GET | `/api/v1/topics/{topicId}/subtopics` | Get a topic's subtopic tree | topicId* (path) |  | 404 |
+
+## Topics
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/topics` | List topics |  |  | 200 |
+| POST | `/api/v1/topics` | Create a topic |  | TopicRequest | 201, 409 |
+| GET | `/api/v1/topics/{topicId}` | Get a topic | topicId* (path) |  | 404 |
+| PUT | `/api/v1/topics/{topicId}` | Replace a topic | topicId* (path) | TopicRequest | 409 |
+| DELETE | `/api/v1/topics/{topicId}` | Delete a topic | topicId* (path) |  | 204 |
+
+## Users
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/users/me` | Get the current user |  |  | 200 |

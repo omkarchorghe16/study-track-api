@@ -37,6 +37,8 @@ spring:
 server:
   port: ${SERVER_PORT:8083}
 app:
+  rate-limit:
+    per-minute: ${APP_RATE_LIMIT_PER_MINUTE:60}
   # There is no login until accounts are added; every request acts as this user (seeded by V1).
   current-user-id: ${APP_CURRENT_USER_ID:1}
   cors:
@@ -110,13 +112,15 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
   level:
     com.studytrack.api: ${APP_LOG_LEVEL:INFO}
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       probes:
