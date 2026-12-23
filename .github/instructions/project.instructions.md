@@ -10,27 +10,27 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 ## Layout and reference classes
 
 - Base package `com.studytrack.api`, **packaged by feature**: `status`, `user`, and from later phases
-  `subject`, `topic`, `item`, `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`. Each feature holds its
+  `topic`, `subtopic`, `item`, `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`. Each feature holds its
   `*Controller`, `*Service`, `*Repository`, `*Entity` and `*Dtos` classes. Controllers call only
   services of their own or another feature, never repositories.
 - Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`,
   `OpenApiConfiguration`) and `exception/ApiExceptionHandler` (error mapping).
-- Match `SubjectController` / `SubjectService` (CRUD) and `TopicService` (tree, ownership through the
-  subject). Tests: `SubjectIntegrationTest`, `TopicIntegrationTest`, `ItemIntegrationTest`,
+- Match `TopicController` / `TopicService` (CRUD) and `SubtopicService` (tree, ownership through the
+  topic). Tests: `TopicIntegrationTest`, `SubtopicIntegrationTest`, `ItemIntegrationTest`,
   `MediaIntegrationTest`, `ProgressIntegrationTest`, `ImportIntegrationTest`, `LlmSettingsIntegrationTest`
   (they create data through the endpoints with `support/StudyApiClient`; import tests build files with
   `support/TestDocuments`), `HtmlSanitizerTest`, `ReviewSchedulerTest`, `StatsServiceTest`,
   `SearchIntegrationTest`, `SnippetBuilderTest`, `DocumentParserTest`, `DocumentChunkerTest`, `AnthropicLlmClientTest` (provider clients with
   `MockRestServiceServer`), `LoggingAspectTest`.
-- Ownership: `SubjectService.findOwnedSubject`, `TopicService.findOwnedTopic` and
-  `ItemService.findOwnedItem` throw `NoSuchElementException` (404) for records of another user. Other features reach a subject or topic
+- Ownership: `TopicService.findOwnedTopic`, `SubtopicService.findOwnedSubtopic` and
+  `ItemService.findOwnedItem` throw `NoSuchElementException` (404) for records of another user. Other features reach a topic or subtopic
   through these methods, never through another feature's repository.
-- Feature dependencies point one way: `progress` uses `item`, `topic` and `subject`; `stats` uses
-  `subject` and `progress`. `subject`, `topic` and `item` never import `progress`: they read progress
-  numbers with their own read-only queries over `question_progress`/`topic_progress`, and `ItemStatus` lives
-  in `item`. `importer` uses `llm`, `media`, `item`, `topic` and `subject`; `llm` uses none of them.
-  `search` uses `item` and `subject`; nothing uses `search`. `catalog` uses `subject`, `topic` and `user`; none of them import `catalog`
-  (`subjects.catalog_subject_id` is a plain column of `SubjectEntity`). `content` holds the shared CSV splitter (`CsvRecordSplitter`).
+- Feature dependencies point one way: `progress` uses `item`, `subtopic` and `topic`; `stats` uses
+  `topic` and `progress`. `topic`, `subtopic` and `item` never import `progress`: they read progress
+  numbers with their own read-only queries over `question_progress`/`subtopic_progress`, and `ItemStatus` lives
+  in `item`. `importer` uses `llm`, `media`, `item`, `subtopic` and `topic`; `llm` uses none of them.
+  `search` uses `item` and `topic`; nothing uses `search`. `catalog` uses `topic`, `subtopic` and `user`; none of them import `catalog`
+  (`topics.catalog_topic_id` is a plain column of `TopicEntity`). `content` holds the shared CSV splitter (`CsvRecordSplitter`).
   Keep it that way to avoid circular dependencies.
 - `progress/ReviewScheduler` holds the spaced-repetition rule (unit-tested in `ReviewSchedulerTest`);
   change the schedule there only. "Today" comes from `config/StudyCalendar` (`app.time-zone`), never
@@ -40,7 +40,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 ## Naming exceptions
 
 - JPA entities end in `Entity`: `UserEntity`.
-- Use verb + noun method names everywhere (`listSubjects`, `createTopic`), including
+- Use verb + noun method names everywhere (`listTopics`, `createSubtopic`), including
   single-resource services.
 - DTO records are grouped in one holder class per feature (`StatusDtos.StatusResponse`).
 - `LoggingAspect` matches classes by the `Controller` and `Service` name suffix, so keep those
@@ -49,19 +49,19 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Catalog
 
-- `catalog_tracks` / `catalog_subjects` / `catalog_topics` / `catalog_questions` are shared (topics and starter questions). Only an admin
+- `catalog_tracks` / `catalog_topics` / `catalog_subtopics` / `catalog_questions` are shared (subtopics and starter questions). Only an admin
   (`users.is_admin`, checked by `CurrentUser.requireAdmin` in `CatalogAdminService`) changes them, through the CSV
   import (`CatalogImportService`: additive, names matched ignoring case, never deletes). `CatalogSeeder` imports
   `src/main/resources/catalog/*.csv` once into an empty catalog; `CatalogIntegrationTest` imports the shipped files
-  and fails on any rejected row, or when a `*-questions.csv` names a track, subject or topic the topic files lack, so run it
+  and fails on any rejected row, or when a `*-questions.csv` names a track, topic or subtopic the subtopic files lack, so run it
   after editing them. Question text is plain; `CatalogAnswerFormatter` turns it into HTML on enroll.
-- A user "adds" a catalog subject with `CatalogService.enrollInSubject`, which copies the tree into `subjects` and
-  `topics` and the starter questions into `questions` (source `CATALOG`, through `ItemService.createCatalogQuestions`); the copy never follows later catalog changes.
+- A user "adds" a catalog topic with `CatalogService.enrollInTopic`, which copies the tree into `topics` and
+  `subtopics` and the starter questions into `questions` (source `CATALOG`, through `ItemService.createCatalogQuestions`); the copy never follows later catalog changes.
 
 ## Explanations
 
-- `explanation` uses `item`, `subject`, `topic`, `catalog` (to list the catalog's questions), `llm` and `user`; none of them import it. One explanation is shared by
-  all users (`shared_explanations`, keyed by subject name + question text) and is written by the AI only when none is
+- `explanation` uses `item`, `topic`, `subtopic`, `catalog` (to list the catalog's questions), `llm` and `user`; none of them import it. One explanation is shared by
+  all users (`shared_explanations`, keyed by topic name + question text) and is written by the AI only when none is
   saved, one call at a time, and only for a question the user opens: no bulk or background generation, because the
   owner uses a free API key. The one exception is the admin-started, one-off `CatalogExplanationPrefillService` for the
   catalog's questions (paced, resumable, stops on repeated failures); never start it automatically. Do not add other bulk runs. The learner's answer is never sent to the AI.
@@ -86,8 +86,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `public`. Migrations and native SQL name tables as `study_track.<table>`, and every new table and column gets
   a `COMMENT ON`. Table names say what they hold (`questions`, `question_progress`, `flashcard_reviews`,
   `resume_points`, `import_drafts`); Java class names predate them (`StudyItemEntity` maps `questions`).
-- `questions.subject_id` and `questions.user_id` (V12) always equal the topic's subject and its owner. Set them
-  only through `StudyItemEntity.placeInTopic`, never separately.
+- `questions.topic_id` and `questions.user_id` (V12) always equal the subtopic's topic and its owner. Set them
+  only through `StudyItemEntity.placeInSubtopic`, never separately.
 - Every migration that changes a table must be mirrored in `src/test/resources/test-schema.sql`, or
   the H2 tests will not match production. Flyway is off in tests.
 - The `study_track` database is on the same local PostgreSQL server as Folio Pro but is a separate
@@ -135,7 +135,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - The extraction prompt and JSON Schema live in `importer/ExtractionPrompt` only. Imports run in
   `ImportProcessingService` on the `importTaskExecutor` with LLM calls outside transactions; saving the
   drafts as questions (no review step; duplicates become `DUPLICATE`) is in `ImportService.saveImportDrafts`, called
-  through `ImportDraftsReadyEvent` when an import ends. CSV files skip the LLM: `CsvQuestionReader` turns rows (question, answer, optional topic path) into drafts, saved like every import's.
+  through `ImportDraftsReadyEvent` when an import ends. CSV files skip the LLM: `CsvQuestionReader` turns rows (question, answer, optional subtopic path) into drafts, saved like every import's.
 - Tests use `llm/FakeLlmClientFactory` (a `@Primary` test component, so every test context gets it)
   and never call a real provider.
 

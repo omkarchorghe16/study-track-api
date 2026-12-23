@@ -29,7 +29,7 @@ import java.util.Set;
  * Runs an import in the background: parse the stored document, split it into chunks, ask the LLM for
  * items chunk by chunk and save them as PENDING candidates. A CSV is read row by row instead (no LLM):
  * every row with a question becomes a draft. When an import ends (also when it fails part-way) its drafts
- * are saved as questions at once; questions the subject already has are marked DUPLICATE. LLM calls run outside transactions; each
+ * are saved as questions at once; questions the topic already has are marked DUPLICATE. LLM calls run outside transactions; each
  * chunk's candidates and the job counters are saved together in a short transaction, so the UI's
  * progress bar moves while the job runs. Logs token usage, never document text or LLM answers.
  */

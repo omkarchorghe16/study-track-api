@@ -27,11 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.List;
 
-/** Study item routes; a topic's or subject's items are listed under it, everything else under {@code /items}. */
+/** Study item routes; a subtopic's or topic's items are listed under it, everything else under {@code /items}. */
 @RestController
 @Validated
 @RequestMapping("/api/v1")
-@Tag(name = "Items", description = "Questions, notes, examples and diagrams inside a topic")
+@Tag(name = "Items", description = "Questions, notes, examples and diagrams inside a subtopic")
 public class ItemController {
     private final ItemService itemService;
 
@@ -39,35 +39,35 @@ public class ItemController {
         this.itemService = itemService;
     }
 
-    @GetMapping("/topics/{topicId}/items")
-    @Operation(summary = "List a topic's items", description = "One page of the topic's own items by sort order, or with includeSubtopics=true also the items of all its subtopics (ordered by topic, then item), with the current user's status.")
-    @ApiResponse(responseCode = "404", description = "No such topic for the current user")
-    public ItemPageResponse listTopicItems(
-            @PathVariable Long topicId,
+    @GetMapping("/subtopics/{subtopicId}/items")
+    @Operation(summary = "List a subtopic's items", description = "One page of the subtopic's own items by sort order, or with includeSubtopics=true also the items of all its subtopics (ordered by subtopic, then item), with the current user's status.")
+    @ApiResponse(responseCode = "404", description = "No such subtopic for the current user")
+    public ItemPageResponse listSubtopicItems(
+            @PathVariable Long subtopicId,
             @Parameter(description = "Also list the items of all subtopics (default false)") @RequestParam(defaultValue = "false") boolean includeSubtopics,
             @Parameter(description = "Only items with this difficulty") @RequestParam(required = false) Difficulty difficulty,
             @Parameter(description = "Only items with this tag (case-insensitive)") @RequestParam(required = false) String tag,
             @Parameter(description = "Only items with this study status") @RequestParam(required = false) ItemStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listTopicItems(topicId, includeSubtopics, difficulty, tag, status, page, size);
+        return itemService.listSubtopicItems(subtopicId, includeSubtopics, difficulty, tag, status, page, size);
     }
 
-    @GetMapping("/subjects/{subjectId}/items")
-    @Operation(summary = "List a subject's items", description = "One page of the items of all the subject's topics, ordered by topic and then item, with the current user's status. Each item carries its topicId.")
-    @ApiResponse(responseCode = "404", description = "No such subject for the current user")
-    public ItemPageResponse listSubjectItems(
-            @PathVariable Long subjectId,
+    @GetMapping("/topics/{topicId}/items")
+    @Operation(summary = "List a topic's items", description = "One page of the items of all the topic's subtopics, ordered by subtopic and then item, with the current user's status. Each item carries its subtopicId.")
+    @ApiResponse(responseCode = "404", description = "No such topic for the current user")
+    public ItemPageResponse listTopicItems(
+            @PathVariable Long topicId,
             @Parameter(description = "Only items with this difficulty") @RequestParam(required = false) Difficulty difficulty,
             @Parameter(description = "Only items with this tag (case-insensitive)") @RequestParam(required = false) String tag,
             @Parameter(description = "Only items with this study status") @RequestParam(required = false) ItemStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listSubjectItems(subjectId, difficulty, tag, status, page, size);
+        return itemService.listTopicItems(topicId, difficulty, tag, status, page, size);
     }
 
     @GetMapping("/items/{itemId}")
-    @Operation(summary = "Get an item", description = "Includes the ids of the previous and next item in the same topic and the current user's progress.")
+    @Operation(summary = "Get an item", description = "Includes the ids of the previous and next item in the same subtopic and the current user's progress.")
     public ItemResponse getItem(@PathVariable Long itemId) {
         return itemService.getItem(itemId);
     }
@@ -82,14 +82,14 @@ public class ItemController {
 
     @PostMapping("/items/duplicate-check")
     @Operation(summary = "Find items with the same question",
-            description = "Items of the topic's subject whose question (or title, when there is no question) matches the one "
+            description = "Items of the subtopic's topic whose question (or title, when there is no question) matches the one "
                     + "being written, ignoring case, spacing and formatting. Nothing is saved.")
     public List<DuplicateItemResponse> findDuplicateItems(@Valid @RequestBody DuplicateCheckRequest request) {
         return itemService.findDuplicateItems(request);
     }
 
     @PutMapping("/items/{itemId}")
-    @Operation(summary = "Replace an item", description = "A different topicId moves the item to that topic.")
+    @Operation(summary = "Replace an item", description = "A different subtopicId moves the item to that subtopic.")
     public ItemResponse replaceItem(@PathVariable Long itemId, @Valid @RequestBody ItemRequest request) {
         return itemService.replaceItem(itemId, request);
     }

@@ -9,7 +9,7 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
-/** Where the user left off in one subject. */
+/** Where the user left off in one topic. */
 @Entity
 @Table(name = "resume_points")
 public class StudySessionEntity {
@@ -20,11 +20,11 @@ public class StudySessionEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long userId;
 
-    @Column(name = "subject_id", nullable = false, updatable = false)
-    private Long subjectId;
+    @Column(name = "topic_id", nullable = false, updatable = false)
+    private Long topicId;
 
-    @Column(name = "last_topic_id")
-    private Long lastTopicId;
+    @Column(name = "last_subtopic_id")
+    private Long lastSubtopicId;
 
     @Column(name = "last_question_id")
     private Long lastItemId;
@@ -35,17 +35,17 @@ public class StudySessionEntity {
     protected StudySessionEntity() {
     }
 
-    public StudySessionEntity(Long userId, Long subjectId) {
+    public StudySessionEntity(Long userId, Long topicId) {
         this.userId = userId;
-        this.subjectId = subjectId;
+        this.topicId = topicId;
     }
 
-    public Long getSubjectId() {
-        return subjectId;
+    public Long getTopicId() {
+        return topicId;
     }
 
-    public Long getLastTopicId() {
-        return lastTopicId;
+    public Long getLastSubtopicId() {
+        return lastSubtopicId;
     }
 
     public Long getLastItemId() {
@@ -53,11 +53,11 @@ public class StudySessionEntity {
     }
 
     /**
-     * Points the session at a topic and, optionally, an item in it. The time is always updated, so
-     * opening the same item again makes this subject the most recent one.
+     * Points the session at a subtopic and, optionally, an item in it. The time is always updated, so
+     * opening the same item again makes this topic the most recent one.
      */
-    public void moveTo(Long topicId, Long itemId, Instant openedAt) {
-        this.lastTopicId = topicId;
+    public void moveTo(Long subtopicId, Long itemId, Instant openedAt) {
+        this.lastSubtopicId = subtopicId;
         this.lastItemId = itemId;
         this.updatedAt = openedAt;
     }

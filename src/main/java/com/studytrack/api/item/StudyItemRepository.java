@@ -12,13 +12,13 @@ import java.util.List;
 public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long> {
 
     /**
-     * Items of the given topics (one topic, or a topic with all its subtopics); a null difficulty, tag or status means "any". The status is the user's
+     * Items of the given subtopics (one subtopic, or a subtopic with all its subtopics); a null difficulty, tag or status means "any". The status is the user's
      * (no progress row counts as NOT_STARTED, which the caller signals with {@code notStarted}).
-     * Ordered by the topic's sort order, then the item's.
+     * Ordered by the subtopic's sort order, then the item's.
      */
     @Query(value = """
-            select i from StudyItemEntity i, TopicEntity t
-            where t.id = i.topicId and i.topicId in :topicIds
+            select i from StudyItemEntity i, SubtopicEntity t
+            where t.id = i.subtopicId and i.subtopicId in :subtopicIds
               and (:difficulty is null or i.difficulty = :difficulty)
               and (:tag is null or exists (select 1 from i.tags t where t.name = :tag))
               and (:status is null
@@ -29,7 +29,7 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
             order by t.sortOrder, t.id, i.sortOrder, i.id
             """, countQuery = """
             select count(i) from StudyItemEntity i
-            where i.topicId in :topicIds
+            where i.subtopicId in :subtopicIds
               and (:difficulty is null or i.difficulty = :difficulty)
               and (:tag is null or exists (select 1 from i.tags t where t.name = :tag))
               and (:status is null
@@ -38,16 +38,16 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
                    or (:notStarted = true and not exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId)))
             """)
-    Page<StudyItemEntity> findTopicItems(Collection<Long> topicIds, Difficulty difficulty, String tag, ItemStatus status,
+    Page<StudyItemEntity> findSubtopicItems(Collection<Long> subtopicIds, Difficulty difficulty, String tag, ItemStatus status,
                                          boolean notStarted, Long userId, Pageable pageable);
 
     /**
-     * A user's items of one subject (all its topics, through {@code questions.subject_id}), with the same
-     * filters as {@link #findTopicItems}. Ordered by the topic's sort order, then the item's.
+     * A user's items of one topic (all its subtopics, through {@code questions.topic_id}), with the same
+     * filters as {@link #findSubtopicItems}. Ordered by the subtopic's sort order, then the item's.
      */
     @Query(value = """
-            select i from StudyItemEntity i, TopicEntity t
-            where t.id = i.topicId and i.subjectId = :subjectId and i.userId = :userId
+            select i from StudyItemEntity i, SubtopicEntity t
+            where t.id = i.subtopicId and i.topicId = :topicId and i.userId = :userId
               and (:difficulty is null or i.difficulty = :difficulty)
               and (:tag is null or exists (select 1 from i.tags tag where tag.name = :tag))
               and (:status is null
@@ -58,7 +58,7 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
             order by t.sortOrder, t.id, i.sortOrder, i.id
             """, countQuery = """
             select count(i) from StudyItemEntity i
-            where i.subjectId = :subjectId and i.userId = :userId
+            where i.topicId = :topicId and i.userId = :userId
               and (:difficulty is null or i.difficulty = :difficulty)
               and (:tag is null or exists (select 1 from i.tags tag where tag.name = :tag))
               and (:status is null
@@ -67,7 +67,7 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
                    or (:notStarted = true and not exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId)))
             """)
-    Page<StudyItemEntity> findSubjectItems(Long subjectId, Difficulty difficulty, String tag, ItemStatus status,
+    Page<StudyItemEntity> findTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
                                            boolean notStarted, Long userId, Pageable pageable);
 
     /** The user's progress rows for these items (items without a row are NOT_STARTED). */
@@ -95,20 +95,20 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
         Instant getNextReviewAt();
     }
 
-    @Query("select i.id from StudyItemEntity i where i.topicId = :topicId order by i.sortOrder, i.id")
-    List<Long> findItemIdsInOrder(Long topicId);
+    @Query("select i.id from StudyItemEntity i where i.subtopicId = :subtopicId order by i.sortOrder, i.id")
+    List<Long> findItemIdsInOrder(Long subtopicId);
 
-    @Query("select coalesce(max(i.sortOrder), -1) from StudyItemEntity i where i.topicId = :topicId")
-    int findMaxSortOrder(Long topicId);
+    @Query("select coalesce(max(i.sortOrder), -1) from StudyItemEntity i where i.subtopicId = :subtopicId")
+    int findMaxSortOrder(Long subtopicId);
 
-    /** Items of the subject whose content hash is one of {@code contentHashes}, as (hash, item id) rows. */
+    /** Items of the topic whose content hash is one of {@code contentHashes}, as (hash, item id) rows. */
     @Query("""
             select i.contentHash as contentHash, min(i.id) as itemId from StudyItemEntity i
             where i.contentHash in :contentHashes
-              and i.topicId in (select t.id from TopicEntity t where t.subjectId = :subjectId)
+              and i.subtopicId in (select t.id from SubtopicEntity t where t.topicId = :topicId)
             group by i.contentHash
             """)
-    List<ContentHashMatch> findContentHashMatches(Long subjectId, Collection<String> contentHashes);
+    List<ContentHashMatch> findContentHashMatches(Long topicId, Collection<String> contentHashes);
 
     interface ContentHashMatch {
         String getContentHash();
@@ -116,23 +116,23 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
         Long getItemId();
     }
 
-    /** Items of the subject with this content hash, except {@code excludedItemId}, oldest first. */
+    /** Items of the topic with this content hash, except {@code excludedItemId}, oldest first. */
     @Query("""
-            select i.id as id, i.title as title, t.id as topicId, t.name as topicName
-            from StudyItemEntity i, TopicEntity t
-            where t.id = i.topicId and t.subjectId = :subjectId and i.contentHash = :contentHash
+            select i.id as id, i.title as title, t.id as subtopicId, t.name as subtopicName
+            from StudyItemEntity i, SubtopicEntity t
+            where t.id = i.subtopicId and t.topicId = :topicId and i.contentHash = :contentHash
               and i.id <> :excludedItemId
             order by i.id
             """)
-    List<DuplicateRow> findDuplicates(Long subjectId, String contentHash, Long excludedItemId, Pageable pageable);
+    List<DuplicateRow> findDuplicates(Long topicId, String contentHash, Long excludedItemId, Pageable pageable);
 
     interface DuplicateRow {
         Long getId();
 
         String getTitle();
 
-        Long getTopicId();
+        Long getSubtopicId();
 
-        String getTopicName();
+        String getSubtopicName();
     }
 }

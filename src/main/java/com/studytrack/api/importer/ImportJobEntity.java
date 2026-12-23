@@ -26,8 +26,8 @@ public class ImportJobEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long userId;
 
-    @Column(name = "subject_id", nullable = false, updatable = false)
-    private Long subjectId;
+    @Column(name = "topic_id", nullable = false, updatable = false)
+    private Long topicId;
 
     @Column(name = "file_name", nullable = false, length = 255)
     private String fileName;
@@ -77,9 +77,9 @@ public class ImportJobEntity {
     protected ImportJobEntity() {
     }
 
-    public ImportJobEntity(Long userId, Long subjectId) {
+    public ImportJobEntity(Long userId, Long topicId) {
         this.userId = userId;
-        this.subjectId = subjectId;
+        this.topicId = topicId;
         this.status = ImportJobStatus.UPLOADED;
     }
 
@@ -120,8 +120,8 @@ public class ImportJobEntity {
         return userId;
     }
 
-    public Long getSubjectId() {
-        return subjectId;
+    public Long getTopicId() {
+        return topicId;
     }
 
     public String getFileName() {

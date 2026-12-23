@@ -18,7 +18,7 @@ public class StatsController {
     }
 
     @GetMapping("/overview")
-    @Operation(summary = "Progress overview", description = "Totals, progress per subject, flashcards due today, streak and reviews per day for the last 30 days.")
+    @Operation(summary = "Progress overview", description = "Totals, progress per topic, flashcards due today, streak and reviews per day for the last 30 days.")
     public StatsOverviewResponse getOverview() {
         return statsService.getOverview();
     }

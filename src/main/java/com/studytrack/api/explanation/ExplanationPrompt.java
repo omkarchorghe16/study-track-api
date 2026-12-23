@@ -20,7 +20,7 @@ final class ExplanationPrompt {
             string if none fits well.
             - keyPoints: 3 to 6 short bullets the learner should remember.
             - howItWorks: 2 to 6 ordered steps, each with a short title and one or two sentences of detail; use \
-            them to show the flow or mechanism. An empty list if the topic has no steps.
+            them to show the flow or mechanism. An empty list if the subtopic has no steps.
             - example: a short, correct, idiomatic code or command example with a title, the language id \
             (for example java, python, typescript, sql, yaml, bash), the code, and a one or two sentence \
             explanation. Keep the code under 25 lines. Use empty strings for all four fields if code does not \
@@ -86,13 +86,13 @@ final class ExplanationPrompt {
     }
 
     /** What the model is told about one question. The learner's own answer is left out: the result is shared. */
-    record QuestionContext(String subjectName, String topicName, String question) {
+    record QuestionContext(String topicName, String subtopicName, String question) {
     }
 
     static LlmExtractionRequest buildRequest(QuestionContext context) {
         String userPrompt = """
-                <context>Subject: %s. Topic: %s.</context>
-                <question>%s</question>""".formatted(context.subjectName(), context.topicName(), context.question());
+                <context>Topic: %s. Subtopic: %s.</context>
+                <question>%s</question>""".formatted(context.topicName(), context.subtopicName(), context.question());
         return new LlmExtractionRequest(SYSTEM_PROMPT, userPrompt, OUTPUT_SCHEMA, null, null);
     }
 

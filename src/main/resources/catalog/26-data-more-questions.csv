@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Data Engineer,SQL and Databases,SQL fundamentals > Aggregations and GROUP BY,WHERE or HAVING?,WHERE filters rows before grouping; HAVING filters groups.,EASY
 Data Engineer,SQL and Databases,SQL fundamentals > Window functions,"ROW_NUMBER, RANK and DENSE_RANK?",ROW_NUMBER is unique; RANK leaves gaps after ties; DENSE_RANK does not.,MEDIUM
 Data Engineer,SQL and Databases,Data modeling > Slowly changing dimensions,How does SCD type 2 work?,A change closes the current row and inserts a new version with validity dates and a current flag.,HARD

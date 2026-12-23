@@ -1,9 +1,6 @@
 package com.studytrack.api.topic;
 
-import com.studytrack.api.topic.TopicDtos.CreateTopicRequest;
-import com.studytrack.api.topic.TopicDtos.MoveTopicRequest;
-import com.studytrack.api.topic.TopicDtos.ReplaceTopicRequest;
-import com.studytrack.api.topic.TopicDtos.TopicNodeResponse;
+import com.studytrack.api.topic.TopicDtos.TopicRequest;
 import com.studytrack.api.topic.TopicDtos.TopicResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -12,7 +9,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,10 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.List;
 
-/** Topic routes; the tree is read under its subject, everything else under {@code /topics}. */
 @RestController
-@RequestMapping("/api/v1")
-@Tag(name = "Topics", description = "The topic tree inside a subject")
+@RequestMapping("/api/v1/topics")
+@Tag(name = "Topics", description = "Courses or prep tracks that hold a subtopic tree")
 public class TopicController {
     private final TopicService topicService;
 
@@ -34,43 +29,37 @@ public class TopicController {
         this.topicService = topicService;
     }
 
-    @GetMapping("/subjects/{subjectId}/topics")
-    @Operation(summary = "Get a subject's topic tree", description = "Top-level topics with nested children and item counts.")
-    @ApiResponse(responseCode = "404", description = "No such subject for the current user")
-    public List<TopicNodeResponse> listTopicTree(@PathVariable Long subjectId) {
-        return topicService.listTopicTree(subjectId);
+    @GetMapping
+    @Operation(summary = "List topics", description = "All topics of the current user, by sort order then name, with subtopic and item counts.")
+    public List<TopicResponse> listTopics() {
+        return topicService.listTopics();
     }
 
-    @GetMapping("/topics/{topicId}")
+    @GetMapping("/{topicId}")
     @Operation(summary = "Get a topic")
+    @ApiResponse(responseCode = "404", description = "No such topic for the current user")
     public TopicResponse getTopic(@PathVariable Long topicId) {
         return topicService.getTopic(topicId);
     }
 
-    @PostMapping("/topics")
+    @PostMapping
     @Operation(summary = "Create a topic")
     @ApiResponse(responseCode = "201", description = "Created")
-    @ApiResponse(responseCode = "400", description = "Validation failed or the parent is in another subject")
-    public ResponseEntity<TopicResponse> createTopic(@Valid @RequestBody CreateTopicRequest request) {
+    @ApiResponse(responseCode = "409", description = "The user already has a topic with this name")
+    public ResponseEntity<TopicResponse> createTopic(@Valid @RequestBody TopicRequest request) {
         TopicResponse created = topicService.createTopic(request);
         return ResponseEntity.created(URI.create("/api/v1/topics/" + created.id())).body(created);
     }
 
-    @PutMapping("/topics/{topicId}")
-    @Operation(summary = "Replace a topic's name, description and sort order")
-    public TopicResponse replaceTopic(@PathVariable Long topicId, @Valid @RequestBody ReplaceTopicRequest request) {
+    @PutMapping("/{topicId}")
+    @Operation(summary = "Replace a topic")
+    @ApiResponse(responseCode = "409", description = "The user already has another topic with this name")
+    public TopicResponse replaceTopic(@PathVariable Long topicId, @Valid @RequestBody TopicRequest request) {
         return topicService.replaceTopic(topicId, request);
     }
 
-    @PatchMapping("/topics/{topicId}/move")
-    @Operation(summary = "Move a topic", description = "Sets a new parent (null for top level) and sort order within the same subject.")
-    @ApiResponse(responseCode = "400", description = "Parent is in another subject, or is the topic itself or a subtopic")
-    public TopicResponse moveTopic(@PathVariable Long topicId, @Valid @RequestBody MoveTopicRequest request) {
-        return topicService.moveTopic(topicId, request);
-    }
-
-    @DeleteMapping("/topics/{topicId}")
-    @Operation(summary = "Delete a topic", description = "Also deletes its subtopics and all their items.")
+    @DeleteMapping("/{topicId}")
+    @Operation(summary = "Delete a topic", description = "Also deletes all its subtopics and items.")
     @ApiResponse(responseCode = "204", description = "Deleted")
     public ResponseEntity<Void> deleteTopic(@PathVariable Long topicId) {
         topicService.deleteTopic(topicId);

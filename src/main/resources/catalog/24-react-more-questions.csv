@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 React Developer,JavaScript for React,"ES6+ features > let, const and arrow functions",What is the difference between let and const?,"const cannot be reassigned, though the object it holds can still change.",EASY
 React Developer,JavaScript for React,Array methods,map or forEach?,"map returns a new array, which rendering needs; forEach returns nothing.",MEDIUM
 React Developer,JavaScript for React,Closures and scope,What is a stale closure in React?,"A callback that captured old state or props. Add dependencies, use a functional update or a ref.",HARD

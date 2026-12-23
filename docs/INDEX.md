@@ -5,7 +5,7 @@ Open the one file that answers your question.
 | Question | File |
 |---|---|
 | Where is the code for X, and what does it store? | [`code-map.md`](code-map.md) |
-| Every endpoint, database tables, errors, subjects to stats | [`API_ENDPOINTS.md`](API_ENDPOINTS.md) |
+| Every endpoint, database tables, errors, topics to stats | [`API_ENDPOINTS.md`](API_ENDPOINTS.md) |
 | Imports, LLM settings, catalog, explanations | [`API_ENDPOINTS_IMPORTS_AND_AI.md`](API_ENDPOINTS_IMPORTS_AND_AI.md) |
 | Environment variables | [`configuration.md`](configuration.md) |
 | How do I run, deploy and test it? | [`running-and-deploying.md`](running-and-deploying.md) |

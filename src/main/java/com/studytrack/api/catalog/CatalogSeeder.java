@@ -44,8 +44,8 @@ public class CatalogSeeder implements ApplicationRunner {
                 .toList();
         for (Resource seedFile : seedFiles) {
             CatalogImportResponse result = catalogImportService.importCatalogCsv(seedFile.getContentAsByteArray());
-            log.info("Seeded catalog from {}: {} tracks, {} subjects, {} topics, {} rows rejected",
-                    seedFile.getFilename(), result.tracksAdded(), result.subjectsAdded(), result.topicsAdded(),
+            log.info("Seeded catalog from {}: {} tracks, {} topics, {} subtopics, {} rows rejected",
+                    seedFile.getFilename(), result.tracksAdded(), result.topicsAdded(), result.subtopicsAdded(),
                     result.rejectedRowCount());
         }
     }

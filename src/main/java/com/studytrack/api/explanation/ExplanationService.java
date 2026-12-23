@@ -11,8 +11,8 @@ import com.studytrack.api.llm.LlmDtos.LlmConnectionSettings;
 import com.studytrack.api.llm.LlmException;
 import com.studytrack.api.llm.LlmSettingsService;
 import com.studytrack.api.llm.LlmSettingsService.ImportLlmSettings;
-import com.studytrack.api.subject.SubjectService;
 import com.studytrack.api.topic.TopicService;
+import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.user.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * The AI explanation of a question, shared by all users. It is saved once, found by the subject name and the
+ * The AI explanation of a question, shared by all users. It is saved once, found by the topic name and the
  * question text, and read from the database from then on: the AI is called only when nothing is saved. Calls
  * run one at a time (a free API key has tight rate limits, and a second user opening the same question then
  * finds the first one's result). The LLM call runs outside any database transaction. Problems the user can
@@ -34,21 +34,21 @@ import java.util.concurrent.locks.ReentrantLock;
 public class ExplanationService {
     private final SharedExplanationRepository sharedExplanationRepository;
     private final ItemService itemService;
+    private final SubtopicService subtopicService;
     private final TopicService topicService;
-    private final SubjectService subjectService;
     private final LlmSettingsService llmSettingsService;
     private final ExplanationGenerator explanationGenerator;
     private final CurrentUser currentUser;
     private final ReentrantLock generationLock = new ReentrantLock();
 
     public ExplanationService(SharedExplanationRepository sharedExplanationRepository, ItemService itemService,
-                              TopicService topicService, SubjectService subjectService,
+                              SubtopicService subtopicService, TopicService topicService,
                               LlmSettingsService llmSettingsService, ExplanationGenerator explanationGenerator,
                               CurrentUser currentUser) {
         this.sharedExplanationRepository = sharedExplanationRepository;
         this.itemService = itemService;
+        this.subtopicService = subtopicService;
         this.topicService = topicService;
-        this.subjectService = subjectService;
         this.llmSettingsService = llmSettingsService;
         this.explanationGenerator = explanationGenerator;
         this.currentUser = currentUser;
@@ -67,13 +67,13 @@ public class ExplanationService {
     public ExplanationResponse findOrCreateExplanation(Long questionId) {
         StudyItemEntity question = itemService.findOwnedItem(questionId);
         QuestionContext context = new QuestionContext(
-                subjectService.findOwnedSubject(question.getSubjectId()).getName(),
-                topicService.findOwnedTopic(question.getTopicId()).getName(), readQuestionText(question));
+                topicService.findOwnedTopic(question.getTopicId()).getName(),
+                subtopicService.findOwnedSubtopic(question.getSubtopicId()).getName(), readQuestionText(question));
         return toResponse(questionId, findOrCreateSharedExplanation(context).explanation());
     }
 
     /**
-     * Writes the explanation for this subject and question text with the AI unless one is saved. Returns true when
+     * Writes the explanation for this topic and question text with the AI unless one is saved. Returns true when
      * it had to call the AI. Used to pre-fill the catalog's questions.
      */
     public boolean writeExplanationIfMissing(QuestionContext context) {
@@ -84,7 +84,7 @@ public class ExplanationService {
     }
 
     private FoundExplanation findOrCreateSharedExplanation(QuestionContext context) {
-        String key = ExplanationKeys.of(context.subjectName(), context.question());
+        String key = ExplanationKeys.of(context.topicName(), context.question());
         SharedExplanationEntity saved = sharedExplanationRepository.findByExplanationKey(key).orElse(null);
         if (saved != null) {
             return new FoundExplanation(saved, false);
@@ -127,10 +127,10 @@ public class ExplanationService {
         }
     }
 
-    /** Same subject name and question text (ignoring case and spacing) means the same explanation. */
+    /** Same topic name and question text (ignoring case and spacing) means the same explanation. */
     private String computeExplanationKey(StudyItemEntity question) {
-        String subjectName = subjectService.findOwnedSubject(question.getSubjectId()).getName();
-        return ExplanationKeys.of(subjectName, readQuestionText(question));
+        String topicName = topicService.findOwnedTopic(question.getTopicId()).getName();
+        return ExplanationKeys.of(topicName, readQuestionText(question));
     }
 
     private static String readQuestionText(StudyItemEntity question) {

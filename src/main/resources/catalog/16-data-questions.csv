@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Data Engineer,SQL and Databases,SQL fundamentals > Window functions,What is a window function?,"It calculates over a set of rows related to the current row without collapsing them, using `OVER (PARTITION BY ... ORDER BY ...)`. Examples are `ROW_NUMBER()`, `RANK()`, `LAG()` and running totals with `SUM() OVER`.",MEDIUM
 Data Engineer,SQL and Databases,Data modeling > Star and snowflake schemas,What is a star schema?,"A warehouse design with a central fact table of measurable events (sales) joined to denormalised dimension tables (customer, product, date). It is simple and fast to query. A snowflake schema normalises the dimensions further into sub-tables.",MEDIUM
 Data Engineer,SQL and Databases,Data modeling > Slowly changing dimensions,What are slowly changing dimensions?,"Ways to handle dimension attributes that change over time. Type 1 overwrites the old value, Type 2 adds a new row with validity dates to keep history, and Type 3 keeps the previous value in an extra column.",HARD

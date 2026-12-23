@@ -16,36 +16,36 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 |---|---|---|
 | GET | `/api/v1/status` | Service name, API version and the current user (also proves the database is reachable) |
 | GET | `/api/v1/users/me` | The current user and whether they are a catalog admin |
-| GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/subjects`, `/catalog/subjects/{id}/topics` | Browse the shared catalog: tracks, their subjects, a subject's topic tree |
-| POST | `/api/v1/catalog/subjects/{id}/enroll` | Copy a catalog subject, its topic tree and its starter questions into the user's own subjects |
-| GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,subject,topic_path`) |
-| POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, subjects, topics and starter questions from a CSV |
+| GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/topics`, `/catalog/topics/{id}/subtopics` | Browse the shared catalog: tracks, their topics, a topic's subtopic tree |
+| POST | `/api/v1/catalog/topics/{id}/enroll` | Copy a catalog topic, its subtopic tree and its starter questions into the user's own topics |
+| GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |
+| POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
-| GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../subjects/{id}` | Admin only: show or hide catalog tracks and subjects |
-| GET, POST | `/api/v1/subjects` | List (with topic and item counts) or create subjects |
-| GET, PUT, DELETE | `/api/v1/subjects/{id}` | Read, replace or delete a subject (delete cascades) |
-| GET | `/api/v1/subjects/{id}/topics` | The subject's topic tree with item counts |
-| POST | `/api/v1/topics` | Create a topic (top level or under a parent) |
-| GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades to subtopics and items) |
-| PATCH | `/api/v1/topics/{id}/move` | New parent and sort order |
-| GET | `/api/v1/topics/{id}/items?includeSubtopics=&status=&difficulty=&tag=&page=&size=` | One page of a topic's items (with `includeSubtopics=true` also all its subtopics') with the user's status |
+| GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
+| GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
+| GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades) |
+| GET | `/api/v1/topics/{id}/subtopics` | The topic's subtopic tree with item counts |
+| POST | `/api/v1/subtopics` | Create a subtopic (top level or under a parent) |
+| GET, PUT, DELETE | `/api/v1/subtopics/{id}` | Read, replace or delete a subtopic (delete cascades to subtopics and items) |
+| PATCH | `/api/v1/subtopics/{id}/move` | New parent and sort order |
+| GET | `/api/v1/subtopics/{id}/items?includeSubtopics=&status=&difficulty=&tag=&page=&size=` | One page of a subtopic's items (with `includeSubtopics=true` also all its subtopics') with the user's status |
 | POST | `/api/v1/items` | Create an item |
-| POST | `/api/v1/items/duplicate-check` | Items of the subject with the same question (nothing is saved) |
-| GET | `/api/v1/items/search?q=&subjectId=&page=&size=` | Full-text search (PostgreSQL `tsvector`, word prefixes) with highlighted snippets |
+| POST | `/api/v1/items/duplicate-check` | Items of the topic with the same question (nothing is saved) |
+| GET | `/api/v1/items/search?q=&topicId=&page=&size=` | Full-text search (PostgreSQL `tsvector`, word prefixes) with highlighted snippets |
 | GET, PUT, DELETE | `/api/v1/items/{id}` | Read (with previous/next ids), replace or delete an item |
 | POST | `/api/v1/media` | Upload an image (multipart `file`, PNG/JPEG/GIF/WebP, ≤5 MB) |
 | GET, DELETE | `/api/v1/media/{id}` | Serve or delete an image (`/info` for its details) |
 | PATCH | `/api/v1/items/{id}/progress` | Status (not started, learning, done), confidence, bookmark |
-| POST, DELETE | `/api/v1/topics/{id}/complete` | Mark or unmark a topic complete |
+| POST, DELETE | `/api/v1/subtopics/{id}/complete` | Mark or unmark a subtopic complete |
 | POST | `/api/v1/reviews` | Log a flashcard result; the server schedules the next review |
-| GET | `/api/v1/reviews/due?subjectId=` | Flashcards due today, then new items |
-| GET | `/api/v1/sessions/resume?subjectId=`, PUT `/api/v1/sessions` | Read or save where the user left off |
-| GET | `/api/v1/stats/overview` | Dashboard numbers: totals, per subject, due today, streak, 30-day activity |
-| POST, GET | `/api/v1/imports` | Start an import (multipart `file` .docx/.pdf/.md/.txt/.csv ≤20 MB + `subjectId`; CSV = question, answer, optional topic, read without an LLM, `202`) or list recent ones |
+| GET | `/api/v1/reviews/due?topicId=` | Flashcards due today, then new items |
+| GET | `/api/v1/sessions/resume?topicId=`, PUT `/api/v1/sessions` | Read or save where the user left off |
+| GET | `/api/v1/stats/overview` | Dashboard numbers: totals, per topic, due today, streak, 30-day activity |
+| POST, GET | `/api/v1/imports` | Start an import (multipart `file` .docx/.pdf/.md/.txt/.csv ≤20 MB + `topicId`; CSV = question, answer, optional subtopic, read without an LLM, `202`) or list recent ones |
 | GET | `/api/v1/imports/{id}` | Import status and progress (poll while running) |
 | GET | `/api/v1/imports/{id}/candidates`, PUT `…/candidates/{cid}` | Review and edit what the LLM found |
-| POST | `/api/v1/imports/{id}/approve`, `/reject` | Turn candidates into items (creating topics) or drop them |
+| POST | `/api/v1/imports/{id}/approve`, `/reject` | Turn candidates into items (creating subtopics) or drop them |
 | GET, PUT | `/api/v1/settings/llm` | Provider, model, base URL for imports (keys stay in the environment) |
 | POST | `/api/v1/settings/llm/test` | Check the connection without generating text |
 | GET | `/actuator/health` (`/liveness`, `/readiness`) | Health probes |
@@ -60,7 +60,7 @@ Import `postman/StudyTrack-API.postman_collection.json` and the environment
 
 ## 1. Database overview
 
-Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V18). Since V10 every table lives in the
+Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V19). Since V10 every table lives in the
 PostgreSQL schema **`study_track`** (Flyway's `flyway_schema_history` stays in `public`), and every table and
 column has a `COMMENT` (see `\d+ study_track.questions` in psql or the IDE's database view). Hibernate runs
 with `ddl-auto: validate` and `hibernate.default_schema: study_track`; native SQL writes `study_track.<table>`.
@@ -69,23 +69,23 @@ Java class names are older than the V10 table names; the Entity column maps them
 | Table (`study_track.`) | Purpose | Key columns | Entity |
 |---|---|---|---|
 | `users` | People who own StudyTrack data | `id` identity, `display_name` ≤100, `email` ≤255 UNIQUE, `created_at`, `is_admin` (V14; may change the catalog). V1 seeds user `1` (`Default user`, an admin), the user every request acts as until login exists | `UserEntity` |
-| `subjects` | A user's courses or prep tracks | `id`, `user_id` → `users`, `catalog_subject_id` → `catalog_subjects` ON DELETE SET NULL (V14; the catalog subject it was copied from, or null), `name` ≤120 UNIQUE per user, `description` ≤1000, `icon` ≤16, `sort_order`, `archived`, `created_at`, `updated_at` | `SubjectEntity` |
-| `topics` | Topic tree inside a subject | `id`, `subject_id` → `subjects` ON DELETE CASCADE, `parent_id` → `topics` ON DELETE CASCADE (null = top level, never itself), `name` ≤200, `description_html`, `sort_order`, timestamps | `TopicEntity` |
-| `questions` | Questions with answers, and notes, examples, diagrams | `id`, `topic_id` → `topics` ON DELETE CASCADE, `subject_id` → `subjects` ON DELETE CASCADE and `user_id` → `users` (V12; always the topic's subject and its owner, set on create and move), `question_type` (`QUESTION`/`NOTE`/`EXAMPLE`/`DIAGRAM`), `title` ≤300, `question_html`, `answer_html`, `notes_html`, `answer_plain_text` (answer without tags), `difficulty` (`EASY`/`MEDIUM`/`HARD`, default `MEDIUM`), `source` (`MANUAL`/`IMPORT`/`CATALOG`), `import_job_id` → `import_jobs` ON DELETE SET NULL, `content_hash` (SHA-256 of the normalised question text, or title), `sort_order`, `search_vector` (PostgreSQL only, generated), timestamps | `StudyItemEntity` |
+| `topics` | A user's courses or prep tracks | `id`, `user_id` → `users`, `catalog_topic_id` → `catalog_topics` ON DELETE SET NULL (V14; the catalog topic it was copied from, or null), `name` ≤120 UNIQUE per user, `description` ≤1000, `icon` ≤16, `sort_order`, `archived`, `created_at`, `updated_at` | `TopicEntity` |
+| `subtopics` | Subtopic tree inside a topic | `id`, `topic_id` → `topics` ON DELETE CASCADE, `parent_id` → `subtopics` ON DELETE CASCADE (null = top level, never itself), `name` ≤200, `description_html`, `sort_order`, timestamps | `SubtopicEntity` |
+| `questions` | Questions with answers, and notes, examples, diagrams | `id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `topic_id` → `topics` ON DELETE CASCADE and `user_id` → `users` (V12; always the subtopic's topic and its owner, set on create and move), `question_type` (`QUESTION`/`NOTE`/`EXAMPLE`/`DIAGRAM`), `title` ≤300, `question_html`, `answer_html`, `notes_html`, `answer_plain_text` (answer without tags), `difficulty` (`EASY`/`MEDIUM`/`HARD`, default `MEDIUM`), `source` (`MANUAL`/`IMPORT`/`CATALOG`), `import_job_id` → `import_jobs` ON DELETE SET NULL, `content_hash` (SHA-256 of the normalised question text, or title), `sort_order`, `search_vector` (PostgreSQL only, generated), timestamps | `StudyItemEntity` |
 | `tags` | A user's tags | `id`, `user_id` → `users`, `name` ≤50 lower-case, UNIQUE(`user_id`,`name`) | `TagEntity` |
 | `question_tags` | Question ↔ tag links | PK(`question_id`,`tag_id`), both ON DELETE CASCADE | `StudyItemEntity.tags` |
 | `question_progress` | A user's progress on a question (no row = `NOT_STARTED`) | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `status` (`NOT_STARTED`/`LEARNING`/`DONE`), `confidence` 1–5 or null, `review_count`, `last_reviewed_at`, `next_review_at`, `bookmarked`, `updated_at`; UNIQUE(`user_id`,`question_id`) | `ItemProgressEntity` |
-| `topic_progress` | Manual "mark complete" | `id`, `user_id`, `topic_id` → `topics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`topic_id`) | `TopicProgressEntity` |
+| `subtopic_progress` | Manual "mark complete" | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | `SubtopicProgressEntity` |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
-| `catalog_subjects` | Shared subjects of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogSubjectEntity` |
-| `catalog_topics` | Shared topic tree of a catalog subject | `id`, `catalog_subject_id` → `catalog_subjects` ON DELETE CASCADE, `parent_id` → `catalog_topics` ON DELETE CASCADE, `name` ≤200, `sort_order` | `CatalogTopicEntity` |
-| `catalog_questions` | Starter questions and answers under a catalog topic (V15), plain text | `id`, `catalog_topic_id` → `catalog_topics` ON DELETE CASCADE, `question` ≤1000, `answer`, `difficulty` (`EASY`/`MEDIUM`/`HARD`), `sort_order` | `CatalogQuestionEntity` |
-| `shared_explanations` | AI-written detailed explanation of a question, shared by all users (V17; replaces V16's per-user `question_explanations`) | `id`, `explanation_key` (SHA-256 of subject name + question text) UNIQUE, `content` (JSON text), `llm_provider`, `llm_model`, `created_at`, `updated_at` | `SharedExplanationEntity` |
+| `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |
+| `catalog_subtopics` | Shared subtopic tree of a catalog topic | `id`, `catalog_topic_id` → `catalog_topics` ON DELETE CASCADE, `parent_id` → `catalog_subtopics` ON DELETE CASCADE, `name` ≤200, `sort_order` | `CatalogSubtopicEntity` |
+| `catalog_questions` | Starter questions and answers under a catalog subtopic (V15), plain text | `id`, `catalog_subtopic_id` → `catalog_subtopics` ON DELETE CASCADE, `question` ≤1000, `answer`, `difficulty` (`EASY`/`MEDIUM`/`HARD`), `sort_order` | `CatalogQuestionEntity` |
+| `shared_explanations` | AI-written detailed explanation of a question, shared by all users (V17; replaces V16's per-user `question_explanations`) | `id`, `explanation_key` (SHA-256 of topic name + question text) UNIQUE, `content` (JSON text), `llm_provider`, `llm_model`, `created_at`, `updated_at` | `SharedExplanationEntity` |
 | `flashcard_reviews` | One row per flashcard rating | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `result` (`AGAIN`/`HARD`/`GOOD`/`EASY`), `reviewed_at` | `ReviewLogEntity` |
-| `resume_points` | "Continue where you left off", per subject | `id`, `user_id`, `subject_id` → `subjects` ON DELETE CASCADE, `last_topic_id` → `topics` ON DELETE SET NULL, `last_question_id` → `questions` ON DELETE SET NULL, `updated_at`; UNIQUE(`user_id`,`subject_id`) | `StudySessionEntity` |
+| `resume_points` | "Continue where you left off", per topic | `id`, `user_id`, `topic_id` → `topics` ON DELETE CASCADE, `last_subtopic_id` → `subtopics` ON DELETE SET NULL, `last_question_id` → `questions` ON DELETE SET NULL, `updated_at`; UNIQUE(`user_id`,`topic_id`) | `StudySessionEntity` |
 | `media_files` | Uploaded images and import documents | `id`, `user_id` → `users`, `question_id` → `questions` ON DELETE SET NULL (null = not used by a question yet, or a document), `original_name` ≤255, `content_type`, `size_bytes` >0, `storage_key` UNIQUE (`yyyy/MM/<uuid>.<ext>` under `app.media.storage-dir`), `width`, `height`, `alt_text` ≤500, `created_at` | `MediaFileEntity` |
-| `import_jobs` | One uploaded file being imported | `id`, `user_id`, `subject_id` → `subjects` ON DELETE CASCADE, `file_name` ≤255, `file_type` (`DOCX`/`PDF`/`MD`/`TXT`/`CSV`), `uploaded_file_id` → `media_files` ON DELETE SET NULL (the stored original), `status` (`UPLOADED`/`PARSING`/`EXTRACTING`/`READY_FOR_REVIEW`/`COMPLETED`/`FAILED`), `llm_provider`, `llm_model` (both null for CSV), `total_chunks`, `processed_chunks`, `failed_chunks`, `input_tokens`, `output_tokens`, `error_message` ≤1000, timestamps | `ImportJobEntity` |
-| `import_drafts` | Questions found by an import, saved to `questions` at once (V13: `DUPLICATE` when the subject already had them) | `id`, `import_job_id` → `import_jobs` ON DELETE CASCADE, `chunk_index`, `suggested_topic_path` ≤500 (`A > B`), `question_type`, `title` ≤300, `question_html`, `answer_html`, `notes_html` (sanitised), `difficulty`, `tags` (comma list), `image_media_ids` (comma list of `media_files` ids), `confidence_score` 0–1 (null for CSV), `content_hash`, `status` (`APPROVED` saved, `DUPLICATE` skipped; `PENDING`/`EDITED` not saved yet, older imports; `REJECTED`), `target_topic_id` → `topics` ON DELETE SET NULL, `created_question_id` → `questions` ON DELETE SET NULL, `sort_order` | `ImportCandidateEntity` |
+| `import_jobs` | One uploaded file being imported | `id`, `user_id`, `topic_id` → `topics` ON DELETE CASCADE, `file_name` ≤255, `file_type` (`DOCX`/`PDF`/`MD`/`TXT`/`CSV`), `uploaded_file_id` → `media_files` ON DELETE SET NULL (the stored original), `status` (`UPLOADED`/`PARSING`/`EXTRACTING`/`READY_FOR_REVIEW`/`COMPLETED`/`FAILED`), `llm_provider`, `llm_model` (both null for CSV), `total_chunks`, `processed_chunks`, `failed_chunks`, `input_tokens`, `output_tokens`, `error_message` ≤1000, timestamps | `ImportJobEntity` |
+| `import_drafts` | Questions found by an import, saved to `questions` at once (V13: `DUPLICATE` when the topic already had them) | `id`, `import_job_id` → `import_jobs` ON DELETE CASCADE, `chunk_index`, `suggested_subtopic_path` ≤500 (`A > B`), `question_type`, `title` ≤300, `question_html`, `answer_html`, `notes_html` (sanitised), `difficulty`, `tags` (comma list), `image_media_ids` (comma list of `media_files` ids), `confidence_score` 0–1 (null for CSV), `content_hash`, `status` (`APPROVED` saved, `DUPLICATE` skipped; `PENDING`/`EDITED` not saved yet, older imports; `REJECTED`), `target_subtopic_id` → `subtopics` ON DELETE SET NULL, `created_question_id` → `questions` ON DELETE SET NULL, `sort_order` | `ImportCandidateEntity` |
 | `llm_settings` | A user's LLM for imports (no row = `app.llm` defaults) | `id`, `user_id` UNIQUE, `provider` (`ANTHROPIC`/`OPENAI`/`GROQ`/`OLLAMA`), `model` ≤100, `base_url` ≤500 (null = provider default), `enabled`, `updated_at`. **No API key column**: keys come only from `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY` | `LlmSettingsEntity` |
 
 V10 renamed `study_items` → `questions`, `study_item_tags` → `question_tags`, `item_progress` →
@@ -94,7 +94,7 @@ V10 renamed `study_items` → `questions`, `study_item_tags` → `question_tags`
 `answer_plain_text`, `last_item_id` → `last_question_id`, `media_id` → `uploaded_file_id`, `job_id` →
 `import_job_id`, `created_item_id` → `created_question_id`, `image_refs` → `image_media_ids`.
 
-Every lookup checks ownership: a subject, topic or item of another user is reported as `404`.
+Every lookup checks ownership: a topic, subtopic or item of another user is reported as `404`.
 
 ## 2. Errors
 
@@ -109,7 +109,7 @@ Every handled error returns `ApiError`:
 |---|---|
 | 400 | Validation failure (`details` maps field → message), malformed JSON or parameter, `IllegalArgumentException` |
 | 404 | Unknown path, or a referenced record does not exist or belongs to another user |
-| 409 | Duplicate subject name for the user (case-insensitive); an import that cannot start (imports switched off, LLM not configured) or a review action while the import still runs or on a candidate already approved/rejected |
+| 409 | Duplicate topic name for the user (case-insensitive); an import that cannot start (imports switched off, LLM not configured) or a review action while the import still runs or on a candidate already approved/rejected |
 | 413 | Upload larger than `app.media.max-image-bytes` (5 MB), `app.import.max-file-bytes` (20 MB) or the multipart limit (20 MB) |
 | 415 | Image upload that is not a PNG, JPEG, GIF or WebP image (checked by content, not by name), import that is not a .docx, .pdf, .md, .txt or .csv file whose content matches, or an unsupported request content type |
 | 500 | Unexpected error (logged with stack trace; the body never includes it) |
@@ -139,82 +139,82 @@ Tables: reads `users` (`SELECT … FROM users WHERE id = ?`).
 | `GET /actuator/health/liveness` | Liveness probe (used by `k8s/deployment.yaml`) |
 | `GET /actuator/health/readiness` | Readiness probe |
 
-## 5. Subjects
+## 5. Topics
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| GET | `/api/v1/subjects` | | `200` `SubjectResponse[]`, by `sortOrder` then `name` |
-| GET | `/api/v1/subjects/{subjectId}` | | `200` `SubjectResponse` |
-| POST | `/api/v1/subjects` | `SubjectRequest` | `201` + `Location`, `SubjectResponse` |
-| PUT | `/api/v1/subjects/{subjectId}` | `SubjectRequest` | `200` `SubjectResponse` |
-| DELETE | `/api/v1/subjects/{subjectId}` | | `204`; deletes its topics, items and tag links |
+| GET | `/api/v1/topics` | | `200` `TopicResponse[]`, by `sortOrder` then `name` |
+| GET | `/api/v1/topics/{topicId}` | | `200` `TopicResponse` |
+| POST | `/api/v1/topics` | `TopicRequest` | `201` + `Location`, `TopicResponse` |
+| PUT | `/api/v1/topics/{topicId}` | `TopicRequest` | `200` `TopicResponse` |
+| DELETE | `/api/v1/topics/{topicId}` | | `204`; deletes its subtopics, items and tag links |
 
-`SubjectRequest`: `name` (required, ≤120, trimmed), `description` (≤1000), `icon` (≤16, e.g. an emoji),
+`TopicRequest`: `name` (required, ≤120, trimmed), `description` (≤1000), `icon` (≤16, e.g. an emoji),
 `sortOrder` (≥0; create: missing = last, replace: missing = unchanged), `archived` (missing = false).
 
-`SubjectResponse`: `id`, `name`, `description`, `icon`, `sortOrder`, `archived`, `topicCount`,
-`completedTopicCount` (topics marked complete), `itemCount`, `doneItemCount`, `learningItemCount`,
+`TopicResponse`: `id`, `name`, `description`, `icon`, `sortOrder`, `archived`, `subtopicCount`,
+`completedSubtopicCount` (subtopics marked complete), `itemCount`, `doneItemCount`, `learningItemCount`,
 `percentDone` (DONE / all items, rounded down so 100 means all done; 0 without items), `createdAt`, `updatedAt`.
 
-Errors: `400` validation, `404` unknown subject, `409` duplicate name.
-Tables: `subjects`; counts read `topics`, `questions`, `question_progress` and `topic_progress` with three grouped queries.
+Errors: `400` validation, `404` unknown topic, `409` duplicate name.
+Tables: `topics`; counts read `subtopics`, `questions`, `question_progress` and `subtopic_progress` with three grouped queries.
 
 ```bash
-curl -X POST localhost:8083/api/v1/subjects -H 'Content-Type: application/json' \
+curl -X POST localhost:8083/api/v1/topics -H 'Content-Type: application/json' \
   -d '{"name":"Java Interview","icon":"☕"}'
 ```
 
-## 6. Topics
+## 6. Subtopics
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| GET | `/api/v1/subjects/{subjectId}/topics` | | `200` `TopicNodeResponse[]` (tree) |
-| GET | `/api/v1/topics/{topicId}` | | `200` `TopicResponse` |
-| POST | `/api/v1/topics` | `CreateTopicRequest` | `201` + `Location`, `TopicResponse` |
-| PUT | `/api/v1/topics/{topicId}` | `ReplaceTopicRequest` | `200` `TopicResponse` |
-| PATCH | `/api/v1/topics/{topicId}/move` | `MoveTopicRequest` | `200` `TopicResponse` |
-| DELETE | `/api/v1/topics/{topicId}` | | `204`; deletes subtopics and all their items |
+| GET | `/api/v1/topics/{topicId}/subtopics` | | `200` `SubtopicNodeResponse[]` (tree) |
+| GET | `/api/v1/subtopics/{subtopicId}` | | `200` `SubtopicResponse` |
+| POST | `/api/v1/subtopics` | `CreateSubtopicRequest` | `201` + `Location`, `SubtopicResponse` |
+| PUT | `/api/v1/subtopics/{subtopicId}` | `ReplaceSubtopicRequest` | `200` `SubtopicResponse` |
+| PATCH | `/api/v1/subtopics/{subtopicId}/move` | `MoveSubtopicRequest` | `200` `SubtopicResponse` |
+| DELETE | `/api/v1/subtopics/{subtopicId}` | | `204`; deletes subtopics and all their items |
 
-- `CreateTopicRequest`: `subjectId` (required), `parentId` (null = top level; must be in the same subject),
+- `CreateSubtopicRequest`: `topicId` (required), `parentId` (null = top level; must be in the same topic),
   `name` (required, ≤200), `descriptionHtml`, `sortOrder` (missing = after its siblings).
-- `ReplaceTopicRequest`: `name`, `descriptionHtml`, `sortOrder` (missing = unchanged). Use move to re-parent.
-- `MoveTopicRequest`: `parentId` (null = top level), `sortOrder` (required, ≥0). `400` if the new parent is in
-  another subject, is the topic itself or one of its subtopics.
-- `TopicNodeResponse`: `id`, `parentId`, `name`, `descriptionHtml`, `sortOrder`, `itemCount` and `doneCount`
+- `ReplaceSubtopicRequest`: `name`, `descriptionHtml`, `sortOrder` (missing = unchanged). Use move to re-parent.
+- `MoveSubtopicRequest`: `parentId` (null = top level), `sortOrder` (required, ≥0). `400` if the new parent is in
+  another topic, is the subtopic itself or one of its subtopics.
+- `SubtopicNodeResponse`: `id`, `parentId`, `name`, `descriptionHtml`, `sortOrder`, `itemCount` and `doneCount`
   (own items), `totalItemCount` and `totalDoneCount` (own + all subtopics), `percentDone` (from the totals,
   rounded down), `completed` (the user marked it complete), `allItemsDone` (hint: at least one item and all
   of them DONE), `children` (same shape, ordered by `sortOrder` then `id`).
 
-Tables: `topics`; the tree is built from one query, one grouped count over `questions` with
-`question_progress`, and one read of `topic_progress`.
+Tables: `subtopics`; the tree is built from one query, one grouped count over `questions` with
+`question_progress`, and one read of `subtopic_progress`.
 
 ## 7. Items
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| GET | `/api/v1/topics/{topicId}/items?includeSubtopics=false&status=&difficulty=&tag=&page=0&size=20` | | `200` `ItemPageResponse` |
-| GET | `/api/v1/subjects/{subjectId}/items?status=&difficulty=&tag=&page=0&size=20` | | `200` `ItemPageResponse`: the current user's questions of the subject (`questions.subject_id`, `user_id`), ordered by topic then item (each has `topicId`); `404` for another user's subject |
+| GET | `/api/v1/subtopics/{subtopicId}/items?includeSubtopics=false&status=&difficulty=&tag=&page=0&size=20` | | `200` `ItemPageResponse` |
+| GET | `/api/v1/topics/{topicId}/items?status=&difficulty=&tag=&page=0&size=20` | | `200` `ItemPageResponse`: the current user's questions of the topic (`questions.topic_id`, `user_id`), ordered by subtopic then item (each has `subtopicId`); `404` for another user's topic |
 | GET | `/api/v1/items/{itemId}` | | `200` `ItemResponse` |
 | POST | `/api/v1/items` | `ItemRequest` | `201` + `Location`, `ItemResponse` |
 | POST | `/api/v1/items/duplicate-check` | `DuplicateCheckRequest` | `200` list of `DuplicateItemResponse` (empty when none) |
 | PUT | `/api/v1/items/{itemId}` | `ItemRequest` | `200` `ItemResponse` |
 | DELETE | `/api/v1/items/{itemId}` | | `204` |
 
-- List: the topic's own items by `sortOrder` then `id`; with `includeSubtopics=true` (default `false`) also the items of all its subtopics at every depth, ordered by topic (`sortOrder`, `id`), then item. The Angular app always sends `true`, so clicking a topic or a subtopic lists everything under it. `difficulty` is `EASY`/`MEDIUM`/`HARD`
+- List: the subtopic's own items by `sortOrder` then `id`; with `includeSubtopics=true` (default `false`) also the items of all its subtopics at every depth, ordered by subtopic (`sortOrder`, `id`), then item. The Angular app always sends `true`, so clicking a subtopic or a subtopic lists everything under it. `difficulty` is `EASY`/`MEDIUM`/`HARD`
   (other values `400`), `status` is `NOT_STARTED`/`LEARNING`/`DONE` for the current user, `tag` matches
   case-insensitively, `page` ≥0, `size` 1–100.
-- `ItemRequest`: `topicId` (required; a different topic on PUT moves the item), `itemType` (required),
+- `ItemRequest`: `subtopicId` (required; a different subtopic on PUT moves the item), `itemType` (required),
   `title` (required, ≤300), `questionHtml`, `answerHtml`, `notesHtml` (≤500,000 chars each), `difficulty`
   (missing = `MEDIUM`), `tags` (≤20 names, ≤50 chars; trimmed, lower-cased, de-duplicated, created when new),
   `sortOrder` (missing = last on create or when moving, otherwise unchanged).
-- `ItemResponse`: all fields above plus `id`, `subjectId`, `source`, sorted `tags`, `previousItemId` and
-  `nextItemId` (neighbours in the topic, or absent), `progress` (`ItemProgressResponse`, see section 9),
+- `ItemResponse`: all fields above plus `id`, `topicId`, `source`, sorted `tags`, `previousItemId` and
+  `nextItemId` (neighbours in the subtopic, or absent), `progress` (`ItemProgressResponse`, see section 9),
   `createdAt`, `updatedAt`.
-- Duplicate check (nothing is saved): `DuplicateCheckRequest` is `topicId` and `title` (required),
+- Duplicate check (nothing is saved): `DuplicateCheckRequest` is `subtopicId` and `title` (required),
   `questionHtml`, and `itemId` (the item being edited, never reported). It returns up to 5 items of the
-  topic's subject with the same `content_hash` (same question text, or title when there is no question,
-  ignoring case, spacing and formatting), oldest first: `id`, `title`, `topicId`, `topicName`.
-- `ItemPageResponse`: `items` (`id`, `topicId`, `itemType`, `title`, `difficulty`, `tags`, `sortOrder`,
+  subtopic's topic with the same `content_hash` (same question text, or title when there is no question,
+  ignoring case, spacing and formatting), oldest first: `id`, `title`, `subtopicId`, `subtopicName`.
+- `ItemPageResponse`: `items` (`id`, `subtopicId`, `itemType`, `title`, `difficulty`, `tags`, `sortOrder`,
   `hasAnswer`, `status`, `bookmarked`, `updatedAt`), `page`, `size`, `totalItems`, `totalPages`.
 
 On every save the service sets `answer_plain_text` (answer text without tags, via jsoup) and `content_hash`.
@@ -227,22 +227,22 @@ all of the item's linked images are deleted with their files when the item is de
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| GET | `/api/v1/items/search?q=&subjectId=&page=0&size=20` | | `200` `SearchPageResponse` |
+| GET | `/api/v1/items/search?q=&topicId=&page=0&size=20` | | `200` `SearchPageResponse` |
 
 - `q` (required, ≤200 chars): its words (letters and digits; quotes, operators and punctuation are
   dropped, at most 10) must all match, each as a word prefix (`hash` finds "HashMap"). A query with no
-  words returns no results. `subjectId` limits to one subject (`404` if not the user's), `page` 0–1000,
+  words returns no results. `topicId` limits to one topic (`404` if not the user's), `page` 0–1000,
   `size` 1–50.
 - PostgreSQL: `questions.search_vector` (V8, generated from title A, question B, answer C, notes D,
   English stemming, GIN index), `to_tsquery('english', 'word:* & …')`, ordered by `ts_rank`, then newest.
   Other databases (H2 in tests) fall back to case-insensitive `LIKE` on the same fields, title matches first.
 - `SearchPageResponse`: `query` (trimmed), `items`, `page`, `size`, `totalItems`, `totalPages`. Each item:
-  `itemId`, `title`, `itemType`, `difficulty`, `status` (current user), `subjectId`, `subjectName`,
-  `topicId`, `topicName`, `snippet`.
+  `itemId`, `title`, `itemType`, `difficulty`, `status` (current user), `topicId`, `topicName`,
+  `subtopicId`, `subtopicName`, `snippet`.
 - `snippet` is plain text from the first of question, answer and notes that contains a match, cut to about
   220 characters around it, as parts `{text, match}`; `match` marks words to highlight. It is never HTML.
 
-Tables: `questions`, `topics`, `subjects`, `question_progress` (native SQL in `search/ItemSearchRepository`).
+Tables: `questions`, `subtopics`, `topics`, `question_progress` (native SQL in `search/ItemSearchRepository`).
 
 Tables: `questions`, `tags`, `question_tags`, `question_progress`; tags and progress for a page are loaded in one
 batch each.
@@ -275,14 +275,14 @@ rolls back.
 **Unused image cleanup** (`MediaCleanupJob`, `app.media.cleanup-cron`, default daily 03:30 server time;
 `-` turns it off): deletes rows and files of images older than `app.media.cleanup-grace` (`MEDIA_CLEANUP_GRACE`,
 default 7 days) that nothing uses: no linked item, not an import's stored document, and no
-`src="/api/v1/media/{id}"` in any item, topic description or open (PENDING/EDITED) import candidate. The HTML
+`src="/api/v1/media/{id}"` in any item, subtopic description or open (PENDING/EDITED) import candidate. The HTML
 check keeps images that several items share. It logs only the count.
 
 Tables: `media_files`.
 
 ### Rich content
 
-`content/HtmlSanitizer` (jsoup) cleans every stored HTML field: item question, answer and notes, and topic
+`content/HtmlSanitizer` (jsoup) cleans every stored HTML field: item question, answer and notes, and subtopic
 descriptions.
 
 - Allowed: jsoup's relaxed safelist (paragraphs, headings, lists, tables, `b`/`i`/`u`, `blockquote`,
@@ -299,28 +299,28 @@ descriptions.
 | Method | Path | Body | Success |
 |---|---|---|---|
 | PATCH | `/api/v1/items/{itemId}/progress` | `UpdateItemProgressRequest` | `200` `ItemProgressResponse` |
-| POST | `/api/v1/topics/{topicId}/complete` | | `200` `TopicCompletionResponse` |
-| DELETE | `/api/v1/topics/{topicId}/complete` | | `200` `TopicCompletionResponse` (`completed: false`) |
+| POST | `/api/v1/subtopics/{subtopicId}/complete` | | `200` `SubtopicCompletionResponse` |
+| DELETE | `/api/v1/subtopics/{subtopicId}/complete` | | `200` `SubtopicCompletionResponse` (`completed: false`) |
 | POST | `/api/v1/reviews` | `ReviewRequest` | `200` `ReviewResponse` |
-| GET | `/api/v1/reviews/due?subjectId=&limit=50` | | `200` `DueItemsResponse` |
-| GET | `/api/v1/sessions/resume?subjectId=` | | `200` `ResumeResponse`, or `204` when nothing was opened yet |
+| GET | `/api/v1/reviews/due?topicId=&limit=50` | | `200` `DueItemsResponse` |
+| GET | `/api/v1/sessions/resume?topicId=` | | `200` `ResumeResponse`, or `204` when nothing was opened yet |
 | PUT | `/api/v1/sessions` | `SaveSessionRequest` | `200` `ResumeResponse` |
 
 - `UpdateItemProgressRequest`: `status`, `confidence` (1–5; `0` clears it), `bookmarked`. Missing fields stay
   unchanged. The first update creates the progress row.
 - `ItemProgressResponse`: `status`, `confidence` (absent when not set), `bookmarked`, `reviewCount`,
   `lastReviewedAt`, `nextReviewAt` (absent until the first review).
-- `TopicCompletionResponse`: `topicId`, `completed`, `completedAt`.
+- `SubtopicCompletionResponse`: `subtopicId`, `completed`, `completedAt`.
 - `ReviewRequest`: `itemId`, `result` (`AGAIN`/`HARD`/`GOOD`/`EASY`), both required. `ReviewResponse`:
   `itemId`, `result`, `reviewedAt`, `intervalDays`, `progress` after the review.
-- `DueItemsResponse`: `subjectId`, `dueCount` (reviews scheduled before the end of today), `newCount` (items
+- `DueItemsResponse`: `topicId`, `dueCount` (reviews scheduled before the end of today), `newCount` (items
   never reviewed that are not `DONE`), `items` (`DueItemResponse`, at most `limit` (1–200): overdue first,
-  then new items in topic and item order). `DueItemResponse`: `id`, `topicId`, `topicName`, `itemType`,
+  then new items in subtopic and item order). `DueItemResponse`: `id`, `subtopicId`, `subtopicName`, `itemType`,
   `title`, `questionHtml`, `answerHtml`, `notesHtml`, `difficulty`, `status`, `reviewCount`, `nextReviewAt`.
-- `SaveSessionRequest`: `subjectId` (required), `topicId`, `itemId`. An item sets the topic to its own; a topic
-  of another subject, or an item outside the given topic, is `400`. The UI saves it whenever an item opens.
-- `ResumeResponse`: `subjectId`, `subjectName`, `subjectIcon`, `topicId`, `topicName`, `itemId`, `itemTitle`,
-  `updatedAt`. Without `subjectId`, the most recently saved subject is returned. A topic or item deleted
+- `SaveSessionRequest`: `topicId` (required), `subtopicId`, `itemId`. An item sets the subtopic to its own; a subtopic
+  of another topic, or an item outside the given subtopic, is `400`. The UI saves it whenever an item opens.
+- `ResumeResponse`: `topicId`, `topicName`, `topicIcon`, `subtopicId`, `subtopicName`, `itemId`, `itemTitle`,
+  `updatedAt`. Without `topicId`, the most recently saved topic is returned. A subtopic or item deleted
   since is left out.
 
 ### Review schedule (`progress/ReviewScheduler`)
@@ -335,7 +335,7 @@ descriptions.
 "Today" is the calendar day in `app.time-zone` (`APP_TIME_ZONE`, default `America/Chicago`; blank = the server's zone), so cards
 scheduled for later today are already due.
 
-Tables: `question_progress`, `topic_progress`, `flashcard_reviews`, `resume_points`.
+Tables: `question_progress`, `subtopic_progress`, `flashcard_reviews`, `resume_points`.
 
 ## 10. Stats
 
@@ -344,11 +344,11 @@ Tables: `question_progress`, `topic_progress`, `flashcard_reviews`, `resume_poin
 | GET | `/api/v1/stats/overview` | | `200` `StatsOverviewResponse` |
 
 `StatsOverviewResponse`: `totalItems`, `doneItems`, `learningItems`, `notStartedItems`, `percentDone`,
-`totalTopics`, `completedTopics` (marked complete), `dueToday`, `newItems`, `reviewsToday`,
+`totalSubtopics`, `completedSubtopics` (marked complete), `dueToday`, `newItems`, `reviewsToday`,
 `currentStreakDays` (days in a row with a review, ending today, or yesterday if nothing was reviewed yet
-today), `longestStreakDays` (within the last year), `subjects` (per subject: `id`, `name`, `icon`,
-`archived`, `topicCount`, `completedTopicCount`, `itemCount`, `doneItemCount`, `learningItemCount`,
+today), `longestStreakDays` (within the last year), `topics` (per topic: `id`, `name`, `icon`,
+`archived`, `subtopicCount`, `completedSubtopicCount`, `itemCount`, `doneItemCount`, `learningItemCount`,
 `percentDone`, `dueCount`, `newCount`) and `reviewsPerDay` (30 entries of `date`, `reviewCount`, oldest
 first, zeros included).
 
-Tables: reads everything above through `SubjectService` and `ProgressService`.
+Tables: reads everything above through `TopicService` and `ProgressService`.

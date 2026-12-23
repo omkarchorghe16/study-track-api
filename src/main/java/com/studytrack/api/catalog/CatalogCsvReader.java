@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Reads a catalog CSV: column 1 the track, column 2 the subject, optional column 3 the topic path
+ * Reads a catalog CSV: column 1 the track, column 2 the topic, optional column 3 the subtopic path
  * ("Collections > HashMap"), and optional columns 4 to 6 for a starter question: the question, its answer
  * and its difficulty (EASY, MEDIUM or HARD). Blank lines and a header row (first cell starting with "track") are skipped.
  * Quoting and delimiters are handled by {@link CsvRecordSplitter}.
@@ -20,7 +20,7 @@ public class CatalogCsvReader {
     static final int MAX_ROWS = 20000;
 
     /** One row; any column may be null when empty. {@code lineNumber} is the 1-based line, for messages. */
-    public record CatalogCsvRow(int lineNumber, String track, String subject, String topicPath, String question,
+    public record CatalogCsvRow(int lineNumber, String track, String topic, String subtopicPath, String question,
                                 String answer, String difficulty) {
     }
 

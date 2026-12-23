@@ -15,11 +15,11 @@ import com.studytrack.api.llm.LlmException;
 import com.studytrack.api.llm.LlmSettingsService;
 import com.studytrack.api.llm.LlmSettingsService.ImportLlmSettings;
 import com.studytrack.api.media.MediaService;
-import com.studytrack.api.subject.SubjectEntity;
-import com.studytrack.api.subject.SubjectService;
 import com.studytrack.api.topic.TopicEntity;
 import com.studytrack.api.topic.TopicService;
-import com.studytrack.api.topic.TopicService.TopicPathResult;
+import com.studytrack.api.subtopic.SubtopicEntity;
+import com.studytrack.api.subtopic.SubtopicService;
+import com.studytrack.api.subtopic.SubtopicService.SubtopicPathResult;
 import com.studytrack.api.user.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,8 +63,8 @@ public class ImportService {
     private final ImportProcessingService importProcessingService;
     private final CandidateContentBuilder candidateContentBuilder;
     private final ImportProperties importProperties;
-    private final SubjectService subjectService;
     private final TopicService topicService;
+    private final SubtopicService subtopicService;
     private final ItemService itemService;
     private final MediaService mediaService;
     private final LlmSettingsService llmSettingsService;
@@ -73,15 +73,15 @@ public class ImportService {
     public ImportService(ImportJobRepository importJobRepository, ImportCandidateRepository importCandidateRepository,
                          ImportProcessingService importProcessingService,
                          CandidateContentBuilder candidateContentBuilder, ImportProperties importProperties,
-                         SubjectService subjectService, TopicService topicService, ItemService itemService,
+                         TopicService topicService, SubtopicService subtopicService, ItemService itemService,
                          MediaService mediaService, LlmSettingsService llmSettingsService, CurrentUser currentUser) {
         this.importJobRepository = importJobRepository;
         this.importCandidateRepository = importCandidateRepository;
         this.importProcessingService = importProcessingService;
         this.candidateContentBuilder = candidateContentBuilder;
         this.importProperties = importProperties;
-        this.subjectService = subjectService;
         this.topicService = topicService;
+        this.subtopicService = subtopicService;
         this.itemService = itemService;
         this.mediaService = mediaService;
         this.llmSettingsService = llmSettingsService;
@@ -95,8 +95,8 @@ public class ImportService {
      * they are stored without a provider or model and work even when LLM imports are off.
      */
     @Transactional
-    public ImportJobResponse createImport(MultipartFile file, Long subjectId) {
-        SubjectEntity subject = subjectService.findOwnedSubject(subjectId);
+    public ImportJobResponse createImport(MultipartFile file, Long topicId) {
+        TopicEntity topic = topicService.findOwnedTopic(topicId);
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("The file is empty");
         }
@@ -113,7 +113,7 @@ public class ImportService {
 
         Long mediaId = mediaService.storeDocument(content, fileName, fileType.contentType(),
                 fileType.name().toLowerCase(Locale.ROOT));
-        ImportJobEntity job = new ImportJobEntity(currentUser.getUserId(), subject.getId());
+        ImportJobEntity job = new ImportJobEntity(currentUser.getUserId(), topic.getId());
         job.setFileName(fileName);
         job.setFileType(fileType);
         job.setMediaId(mediaId);
@@ -166,7 +166,7 @@ public class ImportService {
                 .filter(candidate -> isDuplicateCandidate(candidate) && candidate.getContentHash() != null)
                 .map(ImportCandidateEntity::getContentHash)
                 .collect(Collectors.toSet());
-        Map<String, Long> existingItems = itemService.findItemIdsByContentHash(job.getSubjectId(), duplicateHashes);
+        Map<String, Long> existingItems = itemService.findItemIdsByContentHash(job.getTopicId(), duplicateHashes);
         Map<Long, ItemStatus> questionStatuses = itemService.findItemStatuses(candidates.stream()
                 .map(ImportCandidateEntity::getCreatedItemId).filter(id -> id != null).toList());
         Map<String, Long> firstCandidateByHash = new HashMap<>();
@@ -201,21 +201,21 @@ public class ImportService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Candidate " + candidateId + " was already " + candidate.getStatus().name().toLowerCase());
         }
-        if (request.targetTopicId() != null) {
-            requireTopicInSubject(request.targetTopicId(), job.getSubjectId());
+        if (request.targetSubtopicId() != null) {
+            requireSubtopicInTopic(request.targetSubtopicId(), job.getTopicId());
         }
         candidateContentBuilder.applyContent(candidate, new CandidateContent(request.itemType(), request.title(),
                 request.questionHtml(), request.answerHtml(), request.notesHtml(), request.difficulty(),
-                request.tags(), request.topicPath()));
-        candidate.setTargetTopicId(request.targetTopicId());
+                request.tags(), request.subtopicPath()));
+        candidate.setTargetSubtopicId(request.targetSubtopicId());
         candidate.setStatus(CandidateStatus.EDITED);
         return toCandidateResponse(importCandidateRepository.saveAndFlush(candidate), null, null, null);
     }
 
     /**
-     * Creates a question for each selected open draft, in document order: in its target topic, or in the topic
-     * its path names (created if missing; drafts without a path go to a topic named after the file). A draft
-     * whose question the subject already has, or that repeats an earlier one, is marked DUPLICATE instead.
+     * Creates a question for each selected open draft, in document order: in its target subtopic, or in the subtopic
+     * its path names (created if missing; drafts without a path go to a subtopic named after the file). A draft
+     * whose question the topic already has, or that repeats an earlier one, is marked DUPLICATE instead.
      * Images in the HTML are linked to the new questions. The job is COMPLETED once no draft is open.
      */
     @Transactional
@@ -226,9 +226,9 @@ public class ImportService {
                 .map(ImportCandidateEntity::getContentHash)
                 .filter(hash -> hash != null)
                 .collect(Collectors.toSet());
-        Set<String> savedHashes = new HashSet<>(itemService.findItemIdsByContentHash(job.getSubjectId(), hashes).keySet());
-        Map<String, Long> topicIdByPath = new HashMap<>();
-        int createdTopicCount = 0;
+        Set<String> savedHashes = new HashSet<>(itemService.findItemIdsByContentHash(job.getTopicId(), hashes).keySet());
+        Map<String, Long> subtopicIdByPath = new HashMap<>();
+        int createdSubtopicCount = 0;
         List<Long> createdItemIds = new ArrayList<>();
         for (ImportCandidateEntity candidate : selected) {
             String hash = candidate.getContentHash();
@@ -236,22 +236,22 @@ public class ImportService {
                 candidate.setStatus(CandidateStatus.DUPLICATE);
                 continue;
             }
-            Long topicId = candidate.getTargetTopicId();
-            if (topicId == null) {
-                List<String> path = CandidateContentBuilder.splitTopicPath(candidate.getSuggestedTopicPath());
+            Long subtopicId = candidate.getTargetSubtopicId();
+            if (subtopicId == null) {
+                List<String> path = CandidateContentBuilder.splitSubtopicPath(candidate.getSuggestedSubtopicPath());
                 if (path.isEmpty()) {
-                    path = List.of(fallbackTopicName(job.getFileName()));
+                    path = List.of(fallbackSubtopicName(job.getFileName()));
                 }
                 String pathKey = String.join("\u0000", path).toLowerCase(Locale.ROOT);
-                topicId = topicIdByPath.get(pathKey);
-                if (topicId == null) {
-                    TopicPathResult result = topicService.findOrCreateTopicPath(job.getSubjectId(), path);
-                    topicId = result.topic().getId();
-                    createdTopicCount += result.createdTopicCount();
-                    topicIdByPath.put(pathKey, topicId);
+                subtopicId = subtopicIdByPath.get(pathKey);
+                if (subtopicId == null) {
+                    SubtopicPathResult result = subtopicService.findOrCreateSubtopicPath(job.getTopicId(), path);
+                    subtopicId = result.subtopic().getId();
+                    createdSubtopicCount += result.createdSubtopicCount();
+                    subtopicIdByPath.put(pathKey, subtopicId);
                 }
             }
-            Long itemId = itemService.createImportedItem(new ItemRequest(topicId, candidate.getItemType(),
+            Long itemId = itemService.createImportedItem(new ItemRequest(subtopicId, candidate.getItemType(),
                     candidate.getTitle(), candidate.getQuestionHtml(), candidate.getAnswerHtml(),
                     candidate.getNotesHtml(), candidate.getDifficulty(), candidate.getTagList(), null), job.getId()).id();
             candidate.setStatus(CandidateStatus.APPROVED);
@@ -260,7 +260,7 @@ public class ImportService {
         }
         importCandidateRepository.saveAll(selected);
         ImportJobEntity updated = completeIfReviewed(job);
-        return new ApproveResponse(createdItemIds.size(), createdTopicCount, createdItemIds, toJobResponse(updated));
+        return new ApproveResponse(createdItemIds.size(), createdSubtopicCount, createdItemIds, toJobResponse(updated));
     }
 
     /**
@@ -353,10 +353,10 @@ public class ImportService {
         return job;
     }
 
-    private void requireTopicInSubject(Long topicId, Long subjectId) {
-        TopicEntity topic = topicService.findOwnedTopic(topicId);
-        if (!topic.getSubjectId().equals(subjectId)) {
-            throw new IllegalArgumentException("Topic " + topicId + " belongs to another subject");
+    private void requireSubtopicInTopic(Long subtopicId, Long topicId) {
+        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
+        if (!subtopic.getTopicId().equals(topicId)) {
+            throw new IllegalArgumentException("Subtopic " + subtopicId + " belongs to another topic");
         }
     }
 
@@ -391,7 +391,7 @@ public class ImportService {
         if (!job.getStatus().isRunning() && job.getStatus() != ImportJobStatus.FAILED) {
             percent = 100;
         }
-        return new ImportJobResponse(job.getId(), job.getSubjectId(), job.getFileName(), job.getFileType(),
+        return new ImportJobResponse(job.getId(), job.getTopicId(), job.getFileName(), job.getFileType(),
                 job.getStatus(), job.getLlmProvider(), job.getLlmModel(), job.getTotalChunks(),
                 job.getProcessedChunks(), job.getFailedChunks(), percent, job.getInputTokens(), job.getOutputTokens(),
                 job.getErrorMessage(), counts, job.getCreatedAt(), job.getUpdatedAt());
@@ -403,13 +403,13 @@ public class ImportService {
         return new CandidateResponse(candidate.getId(), candidate.getChunkIndex(), candidate.getStatus(),
                 candidate.getItemType(), candidate.getTitle(), candidate.getQuestionHtml(), candidate.getAnswerHtml(),
                 candidate.getNotesHtml(), candidate.getDifficulty(), candidate.getTagList(),
-                candidate.getImageIdList(), confidence, candidate.getSuggestedTopicPath(),
-                candidate.getTargetTopicId(), candidate.getCreatedItemId(), duplicateItemId, duplicateOfCandidateId,
+                candidate.getImageIdList(), confidence, candidate.getSuggestedSubtopicPath(),
+                candidate.getTargetSubtopicId(), candidate.getCreatedItemId(), duplicateItemId, duplicateOfCandidateId,
                 questionStatus);
     }
 
-    /** "java-notes.docx" becomes the topic "java-notes". */
-    private static String fallbackTopicName(String fileName) {
+    /** "java-notes.docx" becomes the subtopic "java-notes". */
+    private static String fallbackSubtopicName(String fileName) {
         int dot = fileName.lastIndexOf('.');
         String baseName = dot > 0 ? fileName.substring(0, dot) : fileName;
         return baseName.isBlank() ? "Imported" : baseName.strip();

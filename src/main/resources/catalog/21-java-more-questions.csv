@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Full-Stack Java Developer,Core Java,Object-oriented programming > Classes and objects,What is the difference between a class and an object?,"A class is a blueprint that defines fields and methods. An object is an instance of it, with its own state on the heap.",EASY
 Full-Stack Java Developer,Core Java,Collections framework > equals() and hashCode() contract,Why must hashCode() be overridden when equals() is?,Equal objects must return equal hash codes. Otherwise HashMap and HashSet look in the wrong bucket and treat equal keys as different.,MEDIUM
 Full-Stack Java Developer,Core Java,Multithreading and concurrency > volatile and the Java Memory Model,"What does volatile guarantee, and what does it not?",It guarantees visibility and ordering: a write happens-before later reads. It does not make compound actions such as count++ atomic; use AtomicInteger or a lock.,HARD

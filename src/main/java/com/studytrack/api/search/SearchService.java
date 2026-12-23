@@ -8,7 +8,7 @@ import com.studytrack.api.search.ItemSearchRepository.SearchRow;
 import com.studytrack.api.search.SearchDtos.SearchPageResponse;
 import com.studytrack.api.search.SearchDtos.SearchResultResponse;
 import com.studytrack.api.search.SearchDtos.SnippetPart;
-import com.studytrack.api.subject.SubjectService;
+import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.user.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,24 +20,24 @@ import java.util.stream.Stream;
 @Service
 public class SearchService {
     private final ItemSearchRepository itemSearchRepository;
-    private final SubjectService subjectService;
+    private final TopicService topicService;
     private final CurrentUser currentUser;
 
-    public SearchService(ItemSearchRepository itemSearchRepository, SubjectService subjectService,
+    public SearchService(ItemSearchRepository itemSearchRepository, TopicService topicService,
                          CurrentUser currentUser) {
         this.itemSearchRepository = itemSearchRepository;
-        this.subjectService = subjectService;
+        this.topicService = topicService;
         this.currentUser = currentUser;
     }
 
     /**
      * Items matching every word of {@code query} (as a word prefix), best match first. A query without
-     * letters or digits matches nothing. {@code subjectId}, when given, must be one of the user's subjects.
+     * letters or digits matches nothing. {@code topicId}, when given, must be one of the user's topics.
      */
     @Transactional(readOnly = true)
-    public SearchPageResponse searchItems(String query, Long subjectId, int page, int size) {
-        if (subjectId != null) {
-            subjectService.findOwnedSubject(subjectId);
+    public SearchPageResponse searchItems(String query, Long topicId, int page, int size) {
+        if (topicId != null) {
+            topicService.findOwnedTopic(topicId);
         }
         String trimmedQuery = query.strip();
         SearchTerms terms = SearchTerms.parseQuery(trimmedQuery);
@@ -45,9 +45,9 @@ public class SearchService {
             return new SearchPageResponse(trimmedQuery, List.of(), page, size, 0, 0);
         }
         long userId = currentUser.getUserId();
-        long total = itemSearchRepository.countMatchingItems(userId, subjectId, terms);
+        long total = itemSearchRepository.countMatchingItems(userId, topicId, terms);
         List<SearchResultResponse> results = total == 0 ? List.of()
-                : itemSearchRepository.findMatchingItems(userId, subjectId, terms, size, (long) page * size).stream()
+                : itemSearchRepository.findMatchingItems(userId, topicId, terms, size, (long) page * size).stream()
                         .map(row -> toResult(row, terms))
                         .toList();
         int totalPages = (int) ((total + size - 1) / size);
@@ -61,10 +61,10 @@ public class SearchService {
                 ItemType.valueOf(row.itemType()),
                 Difficulty.valueOf(row.difficulty()),
                 ItemStatus.valueOf(row.status()),
-                row.subjectId(),
-                row.subjectName(),
                 row.topicId(),
                 row.topicName(),
+                row.subtopicId(),
+                row.subtopicName(),
                 buildSnippet(row, terms));
     }
 

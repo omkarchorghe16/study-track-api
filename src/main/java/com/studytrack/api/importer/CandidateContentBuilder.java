@@ -25,13 +25,13 @@ import java.util.stream.Collectors;
 
 /**
  * Turns an item from the LLM into candidate fields: placeholders become {@code <img>} tags for the
- * job's own images only, plain text becomes paragraphs, HTML is sanitised, and title, tags, topic path
+ * job's own images only, plain text becomes paragraphs, HTML is sanitised, and title, tags, subtopic path
  * and duplicate hash are derived. Edited candidates go through the same cleaning.
  */
 @Component
 public class CandidateContentBuilder {
     static final int MAX_TITLE_LENGTH = 300;
-    static final int MAX_TOPIC_PATH_LENGTH = 500;
+    static final int MAX_SUBTOPIC_PATH_LENGTH = 500;
     static final int MAX_TAGS = 10;
     static final int MAX_TAG_LENGTH = 50;
     private static final Pattern IMAGE_PLACEHOLDER = Pattern.compile("\\[\\[IMG:(\\d{1,18})]]");
@@ -52,7 +52,7 @@ public class CandidateContentBuilder {
             String notesHtml,
             Difficulty difficulty,
             List<String> tags,
-            String topicPath) {
+            String subtopicPath) {
     }
 
     /** The candidate for one extracted item, or empty when the item has no text at all. */
@@ -65,11 +65,11 @@ public class CandidateContentBuilder {
         if (questionHtml == null && answerHtml == null && notesHtml == null) {
             return Optional.empty();
         }
-        String topicPath = item.topicPath() == null || item.topicPath().isBlank()
+        String subtopicPath = item.subtopicPath() == null || item.subtopicPath().isBlank()
                 ? chunk.headingPath()
-                : item.topicPath();
+                : item.subtopicPath();
         CandidateContent content = new CandidateContent(parseItemType(item.type()), null, questionHtml, answerHtml,
-                notesHtml, parseDifficulty(item.difficulty()), item.tags(), topicPath);
+                notesHtml, parseDifficulty(item.difficulty()), item.tags(), subtopicPath);
         ImportCandidateEntity candidate = new ImportCandidateEntity(jobId, chunk.index());
         applyContent(candidate, content);
         candidate.setConfidenceScore(toConfidence(item.confidence()));
@@ -84,7 +84,7 @@ public class CandidateContentBuilder {
     public ImportCandidateEntity buildCsvCandidate(Long jobId, CsvQuestionReader.CsvQuestionRow row, int sortOrder) {
         CandidateContent content = new CandidateContent(ItemType.QUESTION, null, plainTextToHtml(row.question()),
                 row.answer() == null ? null : plainTextToHtml(row.answer()), null, Difficulty.MEDIUM, List.of(),
-                row.topicPath());
+                row.subtopicPath());
         ImportCandidateEntity candidate = new ImportCandidateEntity(jobId, 0);
         applyContent(candidate, content);
         candidate.setSortOrder(sortOrder);
@@ -109,7 +109,7 @@ public class CandidateContentBuilder {
         candidate.setNotesHtml(notesHtml);
         candidate.setDifficulty(content.difficulty() == null ? Difficulty.MEDIUM : content.difficulty());
         candidate.setTagList(normalizeTags(content.tags()));
-        candidate.setSuggestedTopicPath(normalizeTopicPath(content.topicPath()));
+        candidate.setSuggestedSubtopicPath(normalizeSubtopicPath(content.subtopicPath()));
         Set<Long> imageIds = new LinkedHashSet<>();
         imageIds.addAll(htmlSanitizer.findMediaIds(questionHtml));
         imageIds.addAll(htmlSanitizer.findMediaIds(answerHtml));
@@ -119,11 +119,11 @@ public class CandidateContentBuilder {
     }
 
     /** Splits "A > B > C" into trimmed names, dropping empty parts. */
-    public static List<String> splitTopicPath(String topicPath) {
-        if (topicPath == null || topicPath.isBlank()) {
+    public static List<String> splitSubtopicPath(String subtopicPath) {
+        if (subtopicPath == null || subtopicPath.isBlank()) {
             return List.of();
         }
-        return Arrays.stream(topicPath.split(">")).map(String::strip).filter(part -> !part.isEmpty()).toList();
+        return Arrays.stream(subtopicPath.split(">")).map(String::strip).filter(part -> !part.isEmpty()).toList();
     }
 
     private String toSafeHtml(String value, Set<Long> jobImageIds) {
@@ -197,12 +197,12 @@ public class CandidateContentBuilder {
                 .toList();
     }
 
-    private static String normalizeTopicPath(String topicPath) {
-        List<String> parts = splitTopicPath(topicPath);
+    private static String normalizeSubtopicPath(String subtopicPath) {
+        List<String> parts = splitSubtopicPath(subtopicPath);
         if (parts.isEmpty()) {
             return null;
         }
-        return truncate(String.join(DocumentChunker.PATH_SEPARATOR, parts), MAX_TOPIC_PATH_LENGTH);
+        return truncate(String.join(DocumentChunker.PATH_SEPARATOR, parts), MAX_SUBTOPIC_PATH_LENGTH);
     }
 
     private static ItemType parseItemType(String type) {

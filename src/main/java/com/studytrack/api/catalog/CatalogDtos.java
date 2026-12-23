@@ -8,33 +8,33 @@ public final class CatalogDtos {
     private CatalogDtos() {
     }
 
-    public record CatalogTrackResponse(Long id, String name, String description, long subjectCount) {
+    public record CatalogTrackResponse(Long id, String name, String description, long topicCount) {
     }
 
-    /** @param copiedSubjectId id of the user's own subject when the user already added this one, else null */
-    public record CatalogSubjectResponse(Long id, Long trackId, String name, String description, String icon,
-                                         long topicCount, long questionCount, Long copiedSubjectId) {
+    /** @param copiedTopicId id of the user's own topic when the user already added this one, else null */
+    public record CatalogTopicResponse(Long id, Long trackId, String name, String description, String icon,
+                                         long subtopicCount, long questionCount, Long copiedTopicId) {
     }
 
-    /** Every track and subject, hidden ones included, for the admin page. */
+    /** Every track and topic, hidden ones included, for the admin page. */
     public record AdminCatalogTrackResponse(Long id, String name, boolean visible,
-                                            List<AdminCatalogSubjectResponse> subjects) {
+                                            List<AdminCatalogTopicResponse> topics) {
     }
 
-    public record AdminCatalogSubjectResponse(Long id, String name, boolean visible, long questionCount) {
+    public record AdminCatalogTopicResponse(Long id, String name, boolean visible, long questionCount) {
     }
 
     public record VisibilityRequest(@NotNull Boolean visible) {
     }
 
-    public record CatalogTopicNodeResponse(Long id, String name, List<CatalogTopicNodeResponse> children) {
+    public record CatalogSubtopicNodeResponse(Long id, String name, List<CatalogSubtopicNodeResponse> children) {
     }
 
     /**
      * @param rowsRead     rows with data (not counting the header and blank lines)
      * @param rejectedRows why rows were skipped, one line each, at most the first 20
      */
-    public record CatalogImportResponse(int rowsRead, int tracksAdded, int subjectsAdded, int topicsAdded,
+    public record CatalogImportResponse(int rowsRead, int tracksAdded, int topicsAdded, int subtopicsAdded,
                                         int questionsAdded, int rejectedRowCount, List<String> rejectedRows) {
     }
 }

@@ -38,7 +38,7 @@ public class CatalogExplanationPrefillRunner {
             for (CatalogQuestionRef question : questions) {
                 try {
                     explanationService.writeExplanationIfMissing(
-                            new QuestionContext(question.subjectName(), question.topicName(), question.questionText()));
+                            new QuestionContext(question.topicName(), question.subtopicName(), question.questionText()));
                     progress.recordCompleted();
                     failuresInARow = 0;
                     pause(explanationProperties.prefillPause());

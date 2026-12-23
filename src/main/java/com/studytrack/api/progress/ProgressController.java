@@ -6,7 +6,7 @@ import com.studytrack.api.progress.ProgressDtos.ResumeResponse;
 import com.studytrack.api.progress.ProgressDtos.ReviewRequest;
 import com.studytrack.api.progress.ProgressDtos.ReviewResponse;
 import com.studytrack.api.progress.ProgressDtos.SaveSessionRequest;
-import com.studytrack.api.progress.ProgressDtos.TopicCompletionResponse;
+import com.studytrack.api.progress.ProgressDtos.SubtopicCompletionResponse;
 import com.studytrack.api.progress.ProgressDtos.UpdateItemProgressRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Validated
 @RequestMapping("/api/v1")
-@Tag(name = "Progress", description = "Item status, topic completion, flashcard reviews and the resume point")
+@Tag(name = "Progress", description = "Item status, subtopic completion, flashcard reviews and the resume point")
 public class ProgressController {
     private final ProgressService progressService;
 
@@ -46,16 +46,16 @@ public class ProgressController {
         return progressService.updateItemProgress(itemId, request);
     }
 
-    @PostMapping("/topics/{topicId}/complete")
-    @Operation(summary = "Mark a topic complete")
-    public TopicCompletionResponse markTopicComplete(@PathVariable Long topicId) {
-        return progressService.markTopicComplete(topicId);
+    @PostMapping("/subtopics/{subtopicId}/complete")
+    @Operation(summary = "Mark a subtopic complete")
+    public SubtopicCompletionResponse markSubtopicComplete(@PathVariable Long subtopicId) {
+        return progressService.markSubtopicComplete(subtopicId);
     }
 
-    @DeleteMapping("/topics/{topicId}/complete")
-    @Operation(summary = "Unmark a topic complete")
-    public TopicCompletionResponse unmarkTopicComplete(@PathVariable Long topicId) {
-        return progressService.unmarkTopicComplete(topicId);
+    @DeleteMapping("/subtopics/{subtopicId}/complete")
+    @Operation(summary = "Unmark a subtopic complete")
+    public SubtopicCompletionResponse unmarkSubtopicComplete(@PathVariable Long subtopicId) {
+        return progressService.unmarkSubtopicComplete(subtopicId);
     }
 
     @PostMapping("/reviews")
@@ -66,24 +66,24 @@ public class ProgressController {
 
     @GetMapping("/reviews/due")
     @Operation(summary = "Flashcards due today", description = "Overdue and due-today reviews first, then items never reviewed.")
-    @ApiResponse(responseCode = "404", description = "No such subject for the current user")
+    @ApiResponse(responseCode = "404", description = "No such topic for the current user")
     public DueItemsResponse listDueItems(
-            @RequestParam Long subjectId,
+            @RequestParam Long topicId,
             @Parameter(description = "Most cards to return") @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit) {
-        return progressService.listDueItems(subjectId, limit);
+        return progressService.listDueItems(topicId, limit);
     }
 
     @GetMapping("/sessions/resume")
-    @Operation(summary = "Where to continue", description = "For one subject, or the most recently used one when subjectId is missing.")
+    @Operation(summary = "Where to continue", description = "For one topic, or the most recently used one when topicId is missing.")
     @ApiResponse(responseCode = "204", description = "Nothing opened yet")
-    public ResponseEntity<ResumeResponse> getResumePoint(@RequestParam(required = false) Long subjectId) {
-        return progressService.findResumePoint(subjectId)
+    public ResponseEntity<ResumeResponse> getResumePoint(@RequestParam(required = false) Long topicId) {
+        return progressService.findResumePoint(topicId)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PutMapping("/sessions")
-    @Operation(summary = "Save where the user is", description = "Called when a subject, topic or item is opened.")
+    @Operation(summary = "Save where the user is", description = "Called when a topic, subtopic or item is opened.")
     public ResumeResponse saveResumePoint(@Valid @RequestBody SaveSessionRequest request) {
         return progressService.saveResumePoint(request);
     }

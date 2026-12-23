@@ -31,9 +31,9 @@ public class SearchController {
                     + "best match first. The snippet marks the matching words.")
     public SearchPageResponse searchItems(
             @Parameter(description = "Words to find") @RequestParam @NotBlank @Size(max = 200) String q,
-            @Parameter(description = "Only items of this subject") @RequestParam(required = false) Long subjectId,
+            @Parameter(description = "Only items of this topic") @RequestParam(required = false) Long topicId,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
-        return searchService.searchItems(q, subjectId, page, size);
+        return searchService.searchItems(q, topicId, page, size);
     }
 }

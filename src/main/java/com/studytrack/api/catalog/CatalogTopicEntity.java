@@ -7,7 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A node of a catalog subject's topic tree. Relations are plain id columns so the tree is built from one query. */
+/** A shared topic of a track, for example Core Java. */
 @Entity
 @Table(name = "catalog_topics")
 public class CatalogTopicEntity {
@@ -15,24 +15,29 @@ public class CatalogTopicEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "catalog_subject_id", nullable = false, updatable = false)
-    private Long catalogSubjectId;
+    @Column(name = "track_id", nullable = false, updatable = false)
+    private Long trackId;
 
-    @Column(name = "parent_id")
-    private Long parentId;
-
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = 120)
     private String name;
+
+    @Column(length = 1000)
+    private String description;
+
+    @Column(length = 16)
+    private String icon;
 
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    @Column(nullable = false)
+    private boolean visible = true;
+
     protected CatalogTopicEntity() {
     }
 
-    public CatalogTopicEntity(Long catalogSubjectId, Long parentId, String name, int sortOrder) {
-        this.catalogSubjectId = catalogSubjectId;
-        this.parentId = parentId;
+    public CatalogTopicEntity(Long trackId, String name, int sortOrder) {
+        this.trackId = trackId;
         this.name = name;
         this.sortOrder = sortOrder;
     }
@@ -41,19 +46,31 @@ public class CatalogTopicEntity {
         return id;
     }
 
-    public Long getCatalogSubjectId() {
-        return catalogSubjectId;
-    }
-
-    public Long getParentId() {
-        return parentId;
+    public Long getTrackId() {
+        return trackId;
     }
 
     public String getName() {
         return name;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
     public int getSortOrder() {
         return sortOrder;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 }

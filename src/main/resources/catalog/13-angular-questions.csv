@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Angular Developer,TypeScript,Types and interfaces,What is the difference between an interface and a type alias?,"Both describe object shapes. Interfaces can be extended and merged by declaring them again. Type aliases can also name unions, tuples and primitives. For object shapes either works; pick one style per project.",EASY
 Angular Developer,TypeScript,Generics,Why use generics?,"They let a function or class work with many types while keeping type safety, for example `function first<T>(items: T[]): T`, so the compiler knows what type comes back.",EASY
 Angular Developer,TypeScript,Type narrowing and guards,What is type narrowing?,"TypeScript narrows a union type inside a branch after checks such as `typeof x === 'string'`, `instanceof`, the `in` operator or a custom guard `x is Foo`, so you can use members of the narrower type safely.",MEDIUM

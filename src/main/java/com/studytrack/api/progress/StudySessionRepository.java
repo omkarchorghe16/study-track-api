@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface StudySessionRepository extends JpaRepository<StudySessionEntity, Long> {
 
-    Optional<StudySessionEntity> findByUserIdAndSubjectId(Long userId, Long subjectId);
+    Optional<StudySessionEntity> findByUserIdAndTopicId(Long userId, Long topicId);
 
     Optional<StudySessionEntity> findFirstByUserIdOrderByUpdatedAtDescIdDesc(Long userId);
 }

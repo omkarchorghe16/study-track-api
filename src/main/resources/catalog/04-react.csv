@@ -1,4 +1,4 @@
-track,subject,topic_path
+track,topic,subtopic_path
 React Developer,JavaScript for React,"ES6+ features > let, const and arrow functions"
 React Developer,JavaScript for React,ES6+ features > Destructuring and spread
 React Developer,JavaScript for React,ES6+ features > Modules

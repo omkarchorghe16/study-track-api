@@ -1,6 +1,6 @@
 package com.studytrack.api.catalog;
 
-import com.studytrack.api.catalog.CatalogDtos.AdminCatalogSubjectResponse;
+import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
 import java.util.List;
 import java.util.Map;
@@ -18,13 +18,13 @@ public class CatalogAdminService {
     private final CurrentUser currentUser;
 
     private final CatalogTrackRepository catalogTrackRepository;
-    private final CatalogSubjectRepository catalogSubjectRepository;
+    private final CatalogTopicRepository catalogTopicRepository;
 
     public CatalogAdminService(CatalogImportService catalogImportService, CurrentUser currentUser,
                                CatalogTrackRepository catalogTrackRepository,
-                               CatalogSubjectRepository catalogSubjectRepository) {
+                               CatalogTopicRepository catalogTopicRepository) {
         this.catalogTrackRepository = catalogTrackRepository;
-        this.catalogSubjectRepository = catalogSubjectRepository;
+        this.catalogTopicRepository = catalogTopicRepository;
         this.catalogImportService = catalogImportService;
         this.currentUser = currentUser;
     }
@@ -39,7 +39,7 @@ public class CatalogAdminService {
         currentUser.requireAdmin();
         return catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
                 .map(track -> new AdminCatalogTrackResponse(track.getId(), track.getName(), track.isVisible(),
-                        listSubjects(track.getId())))
+                        listTopics(track.getId())))
                 .toList();
     }
 
@@ -52,23 +52,23 @@ public class CatalogAdminService {
     }
 
     @Transactional
-    public void setSubjectVisible(Long catalogSubjectId, boolean visible) {
+    public void setTopicVisible(Long catalogTopicId, boolean visible) {
         currentUser.requireAdmin();
-        catalogSubjectRepository.findById(catalogSubjectId)
-                .orElseThrow(() -> new NoSuchElementException("Catalog subject " + catalogSubjectId + " not found"))
+        catalogTopicRepository.findById(catalogTopicId)
+                .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"))
                 .setVisible(visible);
     }
 
-    private List<AdminCatalogSubjectResponse> listSubjects(Long trackId) {
-        List<CatalogSubjectEntity> subjects = catalogSubjectRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId);
-        Map<Long, Long> questionCounts = subjects.isEmpty() ? Map.of()
-                : catalogSubjectRepository
-                .countQuestionsBySubject(subjects.stream().map(CatalogSubjectEntity::getId).toList()).stream()
-                .collect(Collectors.toMap(CatalogSubjectRepository.SubjectQuestionCount::getCatalogSubjectId,
-                        CatalogSubjectRepository.SubjectQuestionCount::getQuestionCount));
-        return subjects.stream()
-                .map(subject -> new AdminCatalogSubjectResponse(subject.getId(), subject.getName(), subject.isVisible(),
-                        questionCounts.getOrDefault(subject.getId(), 0L)))
+    private List<AdminCatalogTopicResponse> listTopics(Long trackId) {
+        List<CatalogTopicEntity> topics = catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId);
+        Map<Long, Long> questionCounts = topics.isEmpty() ? Map.of()
+                : catalogTopicRepository
+                .countQuestionsByTopic(topics.stream().map(CatalogTopicEntity::getId).toList()).stream()
+                .collect(Collectors.toMap(CatalogTopicRepository.TopicQuestionCount::getCatalogTopicId,
+                        CatalogTopicRepository.TopicQuestionCount::getQuestionCount));
+        return topics.stream()
+                .map(topic -> new AdminCatalogTopicResponse(topic.getId(), topic.getName(), topic.isVisible(),
+                        questionCounts.getOrDefault(topic.getId(), 0L)))
                 .toList();
     }
 }

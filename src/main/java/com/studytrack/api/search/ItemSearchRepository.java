@@ -20,13 +20,13 @@ import java.util.List;
 public class ItemSearchRepository {
     private static final String SELECT_COLUMNS = """
             select i.id, i.title, i.question_type, i.difficulty, coalesce(p.status, 'NOT_STARTED') as status,
-                   s.id as subject_id, s.name as subject_name, t.id as topic_id, t.name as topic_name,
+                   s.id as topic_id, s.name as topic_name, t.id as subtopic_id, t.name as subtopic_name,
                    i.question_html, i.answer_plain_text, i.notes_html
             """;
     private static final String FROM_OWNED_ITEMS = """
             from study_track.questions i
-            join study_track.topics t on t.id = i.topic_id
-            join study_track.subjects s on s.id = t.subject_id
+            join study_track.subtopics t on t.id = i.subtopic_id
+            join study_track.topics s on s.id = t.topic_id
             left join study_track.question_progress p on p.question_id = i.id and p.user_id = :userId
             where s.user_id = :userId
             """;
@@ -46,20 +46,20 @@ public class ItemSearchRepository {
             String itemType,
             String difficulty,
             String status,
-            Long subjectId,
-            String subjectName,
             Long topicId,
             String topicName,
+            Long subtopicId,
+            String subtopicName,
             String questionHtml,
             String answerPlain,
             String notesHtml) {
     }
 
-    public List<SearchRow> findMatchingItems(long userId, Long subjectId, SearchTerms terms, int limit, long offset) {
-        MapSqlParameterSource parameters = buildParameters(userId, subjectId, terms)
+    public List<SearchRow> findMatchingItems(long userId, Long topicId, SearchTerms terms, int limit, long offset) {
+        MapSqlParameterSource parameters = buildParameters(userId, topicId, terms)
                 .addValue("limit", limit)
                 .addValue("offset", offset);
-        String sql = SELECT_COLUMNS + FROM_OWNED_ITEMS + buildFilter(subjectId, terms)
+        String sql = SELECT_COLUMNS + FROM_OWNED_ITEMS + buildFilter(topicId, terms)
                 + buildOrder(terms) + " limit :limit offset :offset";
         return jdbcTemplate.query(sql, parameters, (resultSet, rowNumber) -> new SearchRow(
                 resultSet.getLong("id"),
@@ -67,25 +67,25 @@ public class ItemSearchRepository {
                 resultSet.getString("question_type"),
                 resultSet.getString("difficulty"),
                 resultSet.getString("status"),
-                resultSet.getLong("subject_id"),
-                resultSet.getString("subject_name"),
                 resultSet.getLong("topic_id"),
                 resultSet.getString("topic_name"),
+                resultSet.getLong("subtopic_id"),
+                resultSet.getString("subtopic_name"),
                 resultSet.getString("question_html"),
                 resultSet.getString("answer_plain_text"),
                 resultSet.getString("notes_html")));
     }
 
-    public long countMatchingItems(long userId, Long subjectId, SearchTerms terms) {
-        String sql = "select count(*) " + FROM_OWNED_ITEMS + buildFilter(subjectId, terms);
-        Long count = jdbcTemplate.queryForObject(sql, buildParameters(userId, subjectId, terms), Long.class);
+    public long countMatchingItems(long userId, Long topicId, SearchTerms terms) {
+        String sql = "select count(*) " + FROM_OWNED_ITEMS + buildFilter(topicId, terms);
+        Long count = jdbcTemplate.queryForObject(sql, buildParameters(userId, topicId, terms), Long.class);
         return count == null ? 0 : count;
     }
 
-    private MapSqlParameterSource buildParameters(long userId, Long subjectId, SearchTerms terms) {
+    private MapSqlParameterSource buildParameters(long userId, Long topicId, SearchTerms terms) {
         MapSqlParameterSource parameters = new MapSqlParameterSource("userId", userId);
-        if (subjectId != null) {
-            parameters.addValue("subjectId", subjectId);
+        if (topicId != null) {
+            parameters.addValue("topicId", topicId);
         }
         if (fullTextSearch) {
             parameters.addValue("tsQuery", terms.toPrefixTsQuery());
@@ -98,8 +98,8 @@ public class ItemSearchRepository {
         return parameters;
     }
 
-    private String buildFilter(Long subjectId, SearchTerms terms) {
-        StringBuilder filter = new StringBuilder(subjectId == null ? "" : " and s.id = :subjectId");
+    private String buildFilter(Long topicId, SearchTerms terms) {
+        StringBuilder filter = new StringBuilder(topicId == null ? "" : " and s.id = :topicId");
         if (fullTextSearch) {
             filter.append(" and i.search_vector @@ to_tsquery('english', :tsQuery)");
             return filter.toString();

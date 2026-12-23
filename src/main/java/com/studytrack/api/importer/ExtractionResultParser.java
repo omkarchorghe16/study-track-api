@@ -24,7 +24,7 @@ final class ExtractionResultParser {
     /** One item as the LLM returned it; any field can be missing. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     record ExtractedItem(
-            String topicPath,
+            String subtopicPath,
             String type,
             String question,
             String answerHtml,

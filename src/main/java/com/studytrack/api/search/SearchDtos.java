@@ -24,10 +24,10 @@ public final class SearchDtos {
             ItemType itemType,
             Difficulty difficulty,
             ItemStatus status,
-            Long subjectId,
-            String subjectName,
             Long topicId,
             String topicName,
+            Long subtopicId,
+            String subtopicName,
             List<SnippetPart> snippet) {
     }
 

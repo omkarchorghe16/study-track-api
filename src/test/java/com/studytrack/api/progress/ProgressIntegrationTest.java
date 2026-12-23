@@ -40,26 +40,26 @@ class ProgressIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     private StudyApiClient api;
-    private long subjectId;
     private long topicId;
     private long subtopicId;
+    private long childId;
     private long firstItemId;
     private long secondItemId;
-    private long subtopicItemId;
+    private long childItemId;
 
     @BeforeEach
     void resetData() throws Exception {
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.tags");
         jdbcTemplate.update("INSERT INTO study_track.users (id, display_name, email) SELECT 2, 'Other', 'other@study-track.local' "
                 + "WHERE NOT EXISTS (SELECT 1 FROM study_track.users WHERE id = 2)");
         api = new StudyApiClient(mvc, objectMapper);
-        subjectId = api.createSubject("Java");
-        topicId = api.createTopic(subjectId, null, "Collections");
-        subtopicId = api.createTopic(subjectId, topicId, "Maps");
-        firstItemId = api.createItem(topicId, "List vs Set", "EASY", "[]");
-        secondItemId = api.createItem(topicId, "ArrayList growth", "MEDIUM", "[]");
-        subtopicItemId = api.createItem(subtopicId, "HashMap internals", "HARD", "[]");
+        topicId = api.createTopic("Java");
+        subtopicId = api.createSubtopic(topicId, null, "Collections");
+        childId = api.createSubtopic(topicId, subtopicId, "Maps");
+        firstItemId = api.createItem(subtopicId, "List vs Set", "EASY", "[]");
+        secondItemId = api.createItem(subtopicId, "ArrayList growth", "MEDIUM", "[]");
+        childItemId = api.createItem(childId, "HashMap internals", "HARD", "[]");
     }
 
     @Test
@@ -89,34 +89,34 @@ class ProgressIntegrationTest {
     }
 
     @Test
-    void filtersTopicItemsByStatus() throws Exception {
+    void filtersSubtopicItemsByStatus() throws Exception {
         patchProgress(firstItemId, "{\"status\":\"DONE\"}").andExpect(status().isOk());
-        mvc.perform(get("/api/v1/topics/{id}/items", topicId).param("status", "DONE"))
+        mvc.perform(get("/api/v1/subtopics/{id}/items", subtopicId).param("status", "DONE"))
                 .andExpect(jsonPath("$.totalItems").value(1))
                 .andExpect(jsonPath("$.items[0].id").value(firstItemId))
                 .andExpect(jsonPath("$.items[0].status").value("DONE"));
-        mvc.perform(get("/api/v1/topics/{id}/items", topicId).param("status", "NOT_STARTED"))
+        mvc.perform(get("/api/v1/subtopics/{id}/items", subtopicId).param("status", "NOT_STARTED"))
                 .andExpect(jsonPath("$.totalItems").value(1))
                 .andExpect(jsonPath("$.items[0].id").value(secondItemId))
                 .andExpect(jsonPath("$.items[0].status").value("NOT_STARTED"));
         patchProgress(secondItemId, "{\"bookmarked\":true}").andExpect(status().isOk());
-        mvc.perform(get("/api/v1/topics/{id}/items", topicId).param("status", "NOT_STARTED"))
+        mvc.perform(get("/api/v1/subtopics/{id}/items", subtopicId).param("status", "NOT_STARTED"))
                 .andExpect(jsonPath("$.totalItems").value(1))
                 .andExpect(jsonPath("$.items[0].bookmarked").value(true));
-        mvc.perform(get("/api/v1/topics/{id}/items", topicId).param("status", "LEARNING"))
+        mvc.perform(get("/api/v1/subtopics/{id}/items", subtopicId).param("status", "LEARNING"))
                 .andExpect(jsonPath("$.totalItems").value(0));
     }
 
     @Test
-    void topicTreeAndSubjectShowProgress() throws Exception {
+    void subtopicTreeAndTopicShowProgress() throws Exception {
         patchProgress(firstItemId, "{\"status\":\"DONE\"}");
-        patchProgress(subtopicItemId, "{\"status\":\"DONE\"}");
+        patchProgress(childItemId, "{\"status\":\"DONE\"}");
         patchProgress(secondItemId, "{\"status\":\"LEARNING\"}");
-        mvc.perform(post("/api/v1/topics/{id}/complete", topicId))
+        mvc.perform(post("/api/v1/subtopics/{id}/complete", subtopicId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completed").value(true))
                 .andExpect(jsonPath("$.completedAt").exists());
-        mvc.perform(get("/api/v1/subjects/{id}/topics", subjectId))
+        mvc.perform(get("/api/v1/topics/{id}/subtopics", topicId))
                 .andExpect(jsonPath("$[0].doneCount").value(1))
                 .andExpect(jsonPath("$[0].totalDoneCount").value(2))
                 .andExpect(jsonPath("$[0].totalItemCount").value(3))
@@ -126,15 +126,15 @@ class ProgressIntegrationTest {
                 .andExpect(jsonPath("$[0].children[0].percentDone").value(100))
                 .andExpect(jsonPath("$[0].children[0].allItemsDone").value(true))
                 .andExpect(jsonPath("$[0].children[0].completed").value(false));
-        mvc.perform(get("/api/v1/subjects/{id}", subjectId))
+        mvc.perform(get("/api/v1/topics/{id}", topicId))
                 .andExpect(jsonPath("$.doneItemCount").value(2))
                 .andExpect(jsonPath("$.learningItemCount").value(1))
                 .andExpect(jsonPath("$.percentDone").value(66))
-                .andExpect(jsonPath("$.completedTopicCount").value(1));
-        mvc.perform(delete("/api/v1/topics/{id}/complete", topicId))
+                .andExpect(jsonPath("$.completedSubtopicCount").value(1));
+        mvc.perform(delete("/api/v1/subtopics/{id}/complete", subtopicId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completed").value(false));
-        mvc.perform(get("/api/v1/subjects/{id}/topics", subjectId))
+        mvc.perform(get("/api/v1/topics/{id}/subtopics", topicId))
                 .andExpect(jsonPath("$[0].completed").value(false));
     }
 
@@ -169,69 +169,69 @@ class ProgressIntegrationTest {
         jdbcTemplate.update("UPDATE study_track.question_progress SET next_review_at = ? WHERE question_id = ?",
                 Timestamp.from(Instant.now().minus(Duration.ofDays(2))), firstItemId);
         review(secondItemId, "EASY");
-        patchProgress(subtopicItemId, "{\"status\":\"DONE\"}");
-        long newItemId = api.createItem(subtopicId, "TreeMap", "MEDIUM", "[]");
+        patchProgress(childItemId, "{\"status\":\"DONE\"}");
+        long newItemId = api.createItem(childId, "TreeMap", "MEDIUM", "[]");
 
-        mvc.perform(get("/api/v1/reviews/due").param("subjectId", String.valueOf(subjectId)))
+        mvc.perform(get("/api/v1/reviews/due").param("topicId", String.valueOf(topicId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dueCount").value(1))
                 .andExpect(jsonPath("$.newCount").value(1))
                 .andExpect(jsonPath("$.items.length()").value(2))
                 .andExpect(jsonPath("$.items[0].id").value(firstItemId))
-                .andExpect(jsonPath("$.items[0].topicName").value("Collections"))
+                .andExpect(jsonPath("$.items[0].subtopicName").value("Collections"))
                 .andExpect(jsonPath("$.items[0].answerHtml").exists())
                 .andExpect(jsonPath("$.items[1].id").value(newItemId))
                 .andExpect(jsonPath("$.items[1].status").value("NOT_STARTED"));
-        mvc.perform(get("/api/v1/reviews/due").param("subjectId", String.valueOf(subjectId)).param("limit", "1"))
+        mvc.perform(get("/api/v1/reviews/due").param("topicId", String.valueOf(topicId)).param("limit", "1"))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.dueCount").value(1));
-        mvc.perform(get("/api/v1/reviews/due").param("subjectId", "99999")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/reviews/due").param("topicId", "99999")).andExpect(status().isNotFound());
     }
 
     @Test
     void savesAndReadsTheResumePoint() throws Exception {
         mvc.perform(get("/api/v1/sessions/resume")).andExpect(status().isNoContent());
-        saveSession("{\"subjectId\":" + subjectId + ",\"itemId\":" + subtopicItemId + "}")
+        saveSession("{\"topicId\":" + topicId + ",\"itemId\":" + childItemId + "}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.topicId").value(subtopicId))
-                .andExpect(jsonPath("$.topicName").value("Maps"))
+                .andExpect(jsonPath("$.subtopicId").value(childId))
+                .andExpect(jsonPath("$.subtopicName").value("Maps"))
                 .andExpect(jsonPath("$.itemTitle").value("HashMap internals"));
-        long otherSubjectId = api.createSubject("Spring");
-        long otherTopicId = api.createTopic(otherSubjectId, null, "Beans");
-        saveSession("{\"subjectId\":" + otherSubjectId + ",\"topicId\":" + otherTopicId + "}").andExpect(status().isOk());
+        long otherTopicId = api.createTopic("Spring");
+        long otherSubtopicId = api.createSubtopic(otherTopicId, null, "Beans");
+        saveSession("{\"topicId\":" + otherTopicId + ",\"subtopicId\":" + otherSubtopicId + "}").andExpect(status().isOk());
 
         mvc.perform(get("/api/v1/sessions/resume"))
-                .andExpect(jsonPath("$.subjectName").value("Spring"))
+                .andExpect(jsonPath("$.topicName").value("Spring"))
                 .andExpect(jsonPath("$.itemId").doesNotExist());
-        mvc.perform(get("/api/v1/sessions/resume").param("subjectId", String.valueOf(subjectId)))
-                .andExpect(jsonPath("$.itemId").value(subtopicItemId));
+        mvc.perform(get("/api/v1/sessions/resume").param("topicId", String.valueOf(topicId)))
+                .andExpect(jsonPath("$.itemId").value(childItemId));
 
-        mvc.perform(delete("/api/v1/items/{id}", subtopicItemId)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/v1/sessions/resume").param("subjectId", String.valueOf(subjectId)))
-                .andExpect(jsonPath("$.topicId").value(subtopicId))
+        mvc.perform(delete("/api/v1/items/{id}", childItemId)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/sessions/resume").param("topicId", String.valueOf(topicId)))
+                .andExpect(jsonPath("$.subtopicId").value(childId))
                 .andExpect(jsonPath("$.itemId").doesNotExist());
 
-        saveSession("{\"subjectId\":" + subjectId + ",\"topicId\":" + otherTopicId + "}")
+        saveSession("{\"topicId\":" + topicId + ",\"subtopicId\":" + otherSubtopicId + "}")
                 .andExpect(status().isBadRequest());
-        saveSession("{\"subjectId\":" + subjectId + ",\"topicId\":" + subtopicId + ",\"itemId\":" + firstItemId + "}")
+        saveSession("{\"topicId\":" + topicId + ",\"subtopicId\":" + childId + ",\"itemId\":" + firstItemId + "}")
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void otherUsersRecordsAreNotFound() throws Exception {
-        jdbcTemplate.update("INSERT INTO study_track.subjects (id, user_id, name) VALUES (9001, 2, 'Theirs')");
-        jdbcTemplate.update("INSERT INTO study_track.topics (id, subject_id, name) VALUES (9001, 9001, 'Their topic')");
-        jdbcTemplate.update("INSERT INTO study_track.questions (id, topic_id, subject_id, user_id, question_type, title) VALUES (9001, 9001, 9001, 2, 'NOTE', 'Theirs')");
+        jdbcTemplate.update("INSERT INTO study_track.topics (id, user_id, name) VALUES (9001, 2, 'Theirs')");
+        jdbcTemplate.update("INSERT INTO study_track.subtopics (id, topic_id, name) VALUES (9001, 9001, 'Their subtopic')");
+        jdbcTemplate.update("INSERT INTO study_track.questions (id, subtopic_id, topic_id, user_id, question_type, title) VALUES (9001, 9001, 9001, 2, 'NOTE', 'Theirs')");
         patchProgress(9001, "{\"status\":\"DONE\"}").andExpect(status().isNotFound());
-        mvc.perform(post("/api/v1/topics/9001/complete")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/v1/subtopics/9001/complete")).andExpect(status().isNotFound());
         mvc.perform(post("/api/v1/reviews").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"itemId\":9001,\"result\":\"GOOD\"}")).andExpect(status().isNotFound());
-        saveSession("{\"subjectId\":9001}").andExpect(status().isNotFound());
+        saveSession("{\"topicId\":9001}").andExpect(status().isNotFound());
     }
 
     @Test
     void statsOverviewSumsProgressAndCountsTodaysReviews() throws Exception {
-        patchProgress(subtopicItemId, "{\"status\":\"DONE\"}");
+        patchProgress(childItemId, "{\"status\":\"DONE\"}");
         review(firstItemId, "AGAIN");
         review(firstItemId, "HARD");
         String body = mvc.perform(get("/api/v1/stats/overview"))
@@ -241,12 +241,12 @@ class ProgressIntegrationTest {
                 .andExpect(jsonPath("$.learningItems").value(1))
                 .andExpect(jsonPath("$.notStartedItems").value(1))
                 .andExpect(jsonPath("$.percentDone").value(33))
-                .andExpect(jsonPath("$.totalTopics").value(2))
+                .andExpect(jsonPath("$.totalSubtopics").value(2))
                 .andExpect(jsonPath("$.reviewsToday").value(2))
                 .andExpect(jsonPath("$.currentStreakDays").value(1))
                 .andExpect(jsonPath("$.newItems").value(1))
-                .andExpect(jsonPath("$.subjects[0].name").value("Java"))
-                .andExpect(jsonPath("$.subjects[0].newCount").value(1))
+                .andExpect(jsonPath("$.topics[0].name").value("Java"))
+                .andExpect(jsonPath("$.topics[0].newCount").value(1))
                 .andExpect(jsonPath("$.reviewsPerDay.length()").value(30))
                 .andReturn().getResponse().getContentAsString();
         JsonNode days = objectMapper.readTree(body).get("reviewsPerDay");

@@ -1,13 +1,13 @@
 package com.studytrack.api.stats;
 
 import com.studytrack.api.config.StudyCalendar;
-import com.studytrack.api.progress.ItemProgressRepository.SubjectDueCount;
+import com.studytrack.api.progress.ItemProgressRepository.TopicDueCount;
 import com.studytrack.api.progress.ProgressService;
 import com.studytrack.api.stats.StatsDtos.DailyReviewCount;
 import com.studytrack.api.stats.StatsDtos.StatsOverviewResponse;
-import com.studytrack.api.stats.StatsDtos.SubjectProgressResponse;
-import com.studytrack.api.subject.SubjectDtos.SubjectResponse;
-import com.studytrack.api.subject.SubjectService;
+import com.studytrack.api.stats.StatsDtos.TopicProgressResponse;
+import com.studytrack.api.topic.TopicDtos.TopicResponse;
+import com.studytrack.api.topic.TopicService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,25 +26,25 @@ public class StatsService {
     static final int ACTIVITY_DAYS = 30;
     private static final int STREAK_LOOKBACK_DAYS = 366;
 
-    private final SubjectService subjectService;
+    private final TopicService topicService;
     private final ProgressService progressService;
     private final StudyCalendar studyCalendar;
 
-    public StatsService(SubjectService subjectService, ProgressService progressService, StudyCalendar studyCalendar) {
-        this.subjectService = subjectService;
+    public StatsService(TopicService topicService, ProgressService progressService, StudyCalendar studyCalendar) {
+        this.topicService = topicService;
         this.progressService = progressService;
         this.studyCalendar = studyCalendar;
     }
 
     @Transactional(readOnly = true)
     public StatsOverviewResponse getOverview() {
-        Map<Long, SubjectDueCount> dueCounts = progressService.countDueItemsBySubject();
-        List<SubjectProgressResponse> subjects = subjectService.listSubjects().stream()
-                .map(subject -> toSubjectProgress(subject, dueCounts.get(subject.id())))
+        Map<Long, TopicDueCount> dueCounts = progressService.countDueItemsByTopic();
+        List<TopicProgressResponse> topics = topicService.listTopics().stream()
+                .map(topic -> toTopicProgress(topic, dueCounts.get(topic.id())))
                 .toList();
-        long totalItems = subjects.stream().mapToLong(SubjectProgressResponse::itemCount).sum();
-        long doneItems = subjects.stream().mapToLong(SubjectProgressResponse::doneItemCount).sum();
-        long learningItems = subjects.stream().mapToLong(SubjectProgressResponse::learningItemCount).sum();
+        long totalItems = topics.stream().mapToLong(TopicProgressResponse::itemCount).sum();
+        long doneItems = topics.stream().mapToLong(TopicProgressResponse::doneItemCount).sum();
+        long learningItems = topics.stream().mapToLong(TopicProgressResponse::learningItemCount).sum();
 
         LocalDate today = studyCalendar.today();
         Map<LocalDate, Long> reviewsByDay = progressService.listReviewDays(today.minusDays(STREAK_LOOKBACK_DAYS - 1))
@@ -53,14 +53,14 @@ public class StatsService {
         Set<LocalDate> reviewDays = new TreeSet<>(reviewsByDay.keySet());
 
         return new StatsOverviewResponse(totalItems, doneItems, learningItems, totalItems - doneItems - learningItems,
-                SubjectService.percentOf(doneItems, totalItems),
-                subjects.stream().mapToLong(SubjectProgressResponse::topicCount).sum(),
-                subjects.stream().mapToLong(SubjectProgressResponse::completedTopicCount).sum(),
-                subjects.stream().mapToLong(SubjectProgressResponse::dueCount).sum(),
-                subjects.stream().mapToLong(SubjectProgressResponse::newCount).sum(),
+                TopicService.percentOf(doneItems, totalItems),
+                topics.stream().mapToLong(TopicProgressResponse::subtopicCount).sum(),
+                topics.stream().mapToLong(TopicProgressResponse::completedSubtopicCount).sum(),
+                topics.stream().mapToLong(TopicProgressResponse::dueCount).sum(),
+                topics.stream().mapToLong(TopicProgressResponse::newCount).sum(),
                 reviewsByDay.getOrDefault(today, 0L),
                 countCurrentStreak(reviewDays, today), countLongestStreak(reviewDays),
-                subjects, listDailyCounts(reviewsByDay, today));
+                topics, listDailyCounts(reviewsByDay, today));
     }
 
     /** Days in a row with reviews ending today, or ending yesterday when today has none yet. */
@@ -99,10 +99,10 @@ public class StatsService {
         return days;
     }
 
-    private static SubjectProgressResponse toSubjectProgress(SubjectResponse subject, SubjectDueCount dueCount) {
-        return new SubjectProgressResponse(subject.id(), subject.name(), subject.icon(), subject.archived(),
-                subject.topicCount(), subject.completedTopicCount(), subject.itemCount(), subject.doneItemCount(),
-                subject.learningItemCount(), subject.percentDone(),
+    private static TopicProgressResponse toTopicProgress(TopicResponse topic, TopicDueCount dueCount) {
+        return new TopicProgressResponse(topic.id(), topic.name(), topic.icon(), topic.archived(),
+                topic.subtopicCount(), topic.completedSubtopicCount(), topic.itemCount(), topic.doneItemCount(),
+                topic.learningItemCount(), topic.percentDone(),
                 dueCount == null ? 0 : dueCount.getDueCount(), dueCount == null ? 0 : dueCount.getNewCount());
     }
 }

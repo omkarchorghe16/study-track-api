@@ -1,9 +1,9 @@
 package com.studytrack.api.catalog;
 
-import com.studytrack.api.catalog.CatalogDtos.CatalogSubjectResponse;
-import com.studytrack.api.catalog.CatalogDtos.CatalogTopicNodeResponse;
+import com.studytrack.api.catalog.CatalogDtos.CatalogTopicResponse;
+import com.studytrack.api.catalog.CatalogDtos.CatalogSubtopicNodeResponse;
 import com.studytrack.api.catalog.CatalogDtos.CatalogTrackResponse;
-import com.studytrack.api.subject.SubjectDtos.SubjectResponse;
+import com.studytrack.api.topic.TopicDtos.TopicResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,10 +23,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/catalog")
-@Tag(name = "Catalog", description = "Shared tracks, subjects and topics that users can copy into their own subjects")
+@Tag(name = "Catalog", description = "Shared tracks, topics and subtopics that users can copy into their own topics")
 public class CatalogController {
     private static final String CSV_TEMPLATE = """
-            track,subject,topic_path,question,answer,difficulty
+            track,topic,subtopic_path,question,answer,difficulty
             Full-Stack Java Developer,Core Java,Collections,,,
             Full-Stack Java Developer,Core Java,Collections > HashMap,,,
             Full-Stack Java Developer,Core Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY
@@ -41,40 +41,40 @@ public class CatalogController {
     }
 
     @GetMapping("/tracks")
-    @Operation(summary = "List tracks", description = "All catalog tracks with their subject counts.")
+    @Operation(summary = "List tracks", description = "All catalog tracks with their topic counts.")
     public List<CatalogTrackResponse> listTracks() {
         return catalogService.listTracks();
     }
 
-    @GetMapping("/tracks/{trackId}/subjects")
-    @Operation(summary = "List the subjects of a track",
-            description = "With topic counts, and the id of the user's own subject when it was already added.")
+    @GetMapping("/tracks/{trackId}/topics")
+    @Operation(summary = "List the topics of a track",
+            description = "With subtopic counts, and the id of the user's own topic when it was already added.")
     @ApiResponse(responseCode = "404", description = "No such track")
-    public List<CatalogSubjectResponse> listTrackSubjects(@PathVariable Long trackId) {
-        return catalogService.listTrackSubjects(trackId);
+    public List<CatalogTopicResponse> listTrackTopics(@PathVariable Long trackId) {
+        return catalogService.listTrackTopics(trackId);
     }
 
-    @GetMapping("/subjects/{catalogSubjectId}/topics")
-    @Operation(summary = "Get the topic tree of a catalog subject")
-    @ApiResponse(responseCode = "404", description = "No such catalog subject")
-    public List<CatalogTopicNodeResponse> listSubjectTopics(@PathVariable Long catalogSubjectId) {
-        return catalogService.listSubjectTopics(catalogSubjectId);
+    @GetMapping("/topics/{catalogTopicId}/subtopics")
+    @Operation(summary = "Get the subtopic tree of a catalog topic")
+    @ApiResponse(responseCode = "404", description = "No such catalog topic")
+    public List<CatalogSubtopicNodeResponse> listTopicSubtopics(@PathVariable Long catalogTopicId) {
+        return catalogService.listTopicSubtopics(catalogTopicId);
     }
 
-    @PostMapping("/subjects/{catalogSubjectId}/enroll")
-    @Operation(summary = "Add a catalog subject to my subjects",
-            description = "Creates the user's own subject with a copy of the whole topic tree and its starter questions.")
+    @PostMapping("/topics/{catalogTopicId}/enroll")
+    @Operation(summary = "Add a catalog topic to my topics",
+            description = "Creates the user's own topic with a copy of the whole subtopic tree and its starter questions.")
     @ApiResponse(responseCode = "201", description = "Created")
-    @ApiResponse(responseCode = "404", description = "No such catalog subject")
-    @ApiResponse(responseCode = "409", description = "Already added, or the user has a subject with this name")
-    public ResponseEntity<SubjectResponse> enrollInSubject(@PathVariable Long catalogSubjectId) {
-        SubjectResponse created = catalogService.enrollInSubject(catalogSubjectId);
-        return ResponseEntity.created(URI.create("/api/v1/subjects/" + created.id())).body(created);
+    @ApiResponse(responseCode = "404", description = "No such catalog topic")
+    @ApiResponse(responseCode = "409", description = "Already added, or the user has a topic with this name")
+    public ResponseEntity<TopicResponse> enrollInTopic(@PathVariable Long catalogTopicId) {
+        TopicResponse created = catalogService.enrollInTopic(catalogTopicId);
+        return ResponseEntity.created(URI.create("/api/v1/topics/" + created.id())).body(created);
     }
 
     @GetMapping("/template.csv")
     @Operation(summary = "Download a sample catalog CSV",
-            description = "Columns: track, subject, topic_path (levels separated by \">\"), and optionally question, answer, "
+            description = "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, "
                     + "difficulty for a starter question. An admin uploads such a file.")
     public ResponseEntity<byte[]> getCsvTemplate() {
         return ResponseEntity.ok()

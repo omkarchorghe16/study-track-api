@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Software Engineering Essentials,AI and LLM Fundamentals,Large language models,What is a large language model?,"A neural network trained on text to predict the next token, which lets it answer, summarise and write code.",EASY
 Software Engineering Essentials,AI and LLM Fundamentals,Retrieval-augmented generation,What is retrieval-augmented generation?,"Relevant documents are retrieved and given to the model with the question, so answers use current and private data.",MEDIUM
 Software Engineering Essentials,AI and LLM Fundamentals,Evaluation and safety,How do you evaluate an LLM feature?,"A labelled test set with clear pass criteria, automated and human grading, and checks for hallucination and prompt injection on every change.",HARD

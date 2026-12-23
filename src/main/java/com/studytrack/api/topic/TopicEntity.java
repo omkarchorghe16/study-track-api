@@ -11,7 +11,6 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
-/** A node of a subject's topic tree. Relations are plain id columns so the tree is built from one query. */
 @Entity
 @Table(name = "topics")
 public class TopicEntity {
@@ -19,20 +18,26 @@ public class TopicEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "subject_id", nullable = false, updatable = false)
-    private Long subjectId;
+    @Column(name = "user_id", nullable = false, updatable = false)
+    private Long userId;
 
-    @Column(name = "parent_id")
-    private Long parentId;
-
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = 120)
     private String name;
 
-    @Column(name = "description_html")
-    private String descriptionHtml;
+    @Column(length = 1000)
+    private String description;
+
+    @Column(length = 16)
+    private String icon;
 
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
+
+    @Column(nullable = false)
+    private boolean archived;
+
+    @Column(name = "catalog_topic_id", updatable = false)
+    private Long catalogTopicId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -43,8 +48,8 @@ public class TopicEntity {
     protected TopicEntity() {
     }
 
-    public TopicEntity(Long subjectId) {
-        this.subjectId = subjectId;
+    public TopicEntity(Long userId) {
+        this.userId = userId;
     }
 
     @PrePersist
@@ -62,16 +67,8 @@ public class TopicEntity {
         return id;
     }
 
-    public Long getSubjectId() {
-        return subjectId;
-    }
-
-    public Long getParentId() {
-        return parentId;
-    }
-
-    public void setParentId(Long parentId) {
-        this.parentId = parentId;
+    public Long getUserId() {
+        return userId;
     }
 
     public String getName() {
@@ -82,12 +79,20 @@ public class TopicEntity {
         this.name = name;
     }
 
-    public String getDescriptionHtml() {
-        return descriptionHtml;
+    public String getDescription() {
+        return description;
     }
 
-    public void setDescriptionHtml(String descriptionHtml) {
-        this.descriptionHtml = descriptionHtml;
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 
     public int getSortOrder() {
@@ -96,6 +101,22 @@ public class TopicEntity {
 
     public void setSortOrder(int sortOrder) {
         this.sortOrder = sortOrder;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
+
+    public Long getCatalogTopicId() {
+        return catalogTopicId;
+    }
+
+    public void setCatalogTopicId(Long catalogTopicId) {
+        this.catalogTopicId = catalogTopicId;
     }
 
     public Instant getCreatedAt() {

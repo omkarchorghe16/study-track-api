@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 QA and Test Automation Engineer,Testing Fundamentals,Software testing basics > Verification vs validation,What is the difference between verification and validation?,"Verification checks that the product is built right, against the specification (reviews, static checks). Validation checks that the right product was built for the user's needs (running and testing the software).",EASY
 QA and Test Automation Engineer,Testing Fundamentals,Test design techniques > Boundary value analysis,What is boundary value analysis?,"A technique that tests values at the edges of input ranges, where defects cluster. For a field accepting 18 to 60, test 17, 18, 19, 59, 60 and 61.",EASY
 QA and Test Automation Engineer,Testing Fundamentals,Test design techniques > Equivalence partitioning,What is equivalence partitioning?,"Dividing inputs into groups that should behave the same way and testing one value from each group, which reduces the number of test cases without losing coverage.",EASY

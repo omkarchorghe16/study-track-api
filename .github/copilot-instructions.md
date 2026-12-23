@@ -1,6 +1,6 @@
 # Repository instructions: study-track-api
 
-Spring Boot (Java 21, Maven) API on port 8083 for StudyTrack. It owns subjects, topics, study items,
+Spring Boot (Java 21, Maven) API on port 8083 for StudyTrack. It owns topics, subtopics, study items,
 media, progress, imports and LLM settings in the `study_track` PostgreSQL database. The build plan is
 in `docs/BUILD_PLAN.md`.
 

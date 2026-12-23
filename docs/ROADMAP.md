@@ -15,29 +15,29 @@ later. Size: S, M or L (relative).
 
 ## P1: content
 
-- [ ] Question coverage (L). Every subject has easy, medium and hard questions, but not every topic. Target one of each
-      per leaf topic (about 750 topics).
+- [ ] Question coverage (L). Every topic has easy, medium and hard questions, but not every subtopic. Target one of each
+      per leaf subtopic (about 750 subtopics).
 - [ ] Review AI-drafted answers (M): add a status (draft, reviewed, published) and show only published ones.
-- [ ] Edit, hide and delete catalog questions and topics on the Admin page (M). Import only adds.
-- [ ] Offer new catalog questions to people who already added the subject (M). Copies never update today.
-- [ ] Catalog difficulty filter and per-subject counts of easy, medium, hard (S).
+- [ ] Edit, hide and delete catalog questions and subtopics on the Admin page (M). Import only adds.
+- [ ] Offer new catalog questions to people who already added the topic (M). Copies never update today.
+- [ ] Catalog difficulty filter and per-topic counts of easy, medium, hard (S).
 - [ ] "Report a wrong answer" on a question (S).
 
 ## P1: learning features
 
-- [ ] Practice and mock-interview mode: pick subjects, difficulty and count; timed; score history (M).
+- [ ] Practice and mock-interview mode: pick topics, difficulty and count; timed; score history (M).
 - [ ] AI grading of a typed answer (M).
 - [ ] Better spaced repetition (SM-2 or FSRS) (M).
-- [ ] Weak-topic report and study plan with a target date (M).
+- [ ] Weak-subtopic report and study plan with a target date (M).
 - [ ] Code questions with syntax highlighting, and multiple-choice questions (M).
 
 ## P1: admin toggles
 
-Done: show or hide catalog tracks and subjects.
+Done: show or hide catalog tracks and topics.
 
 - [ ] Feature switches: AI explanations, imports, read-aloud, catalog (M).
-- [ ] Hide single topics or questions (S).
-- [ ] Per-subject switches, for example AI on or off (S).
+- [ ] Hide single subtopics or questions (S).
+- [ ] Per-topic switches, for example AI on or off (S).
 - [ ] User management and an audit log of admin changes (M, needs login).
 
 ## P1: quality and operations

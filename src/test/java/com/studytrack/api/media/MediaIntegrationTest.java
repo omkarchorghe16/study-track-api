@@ -56,7 +56,7 @@ class MediaIntegrationTest {
     @BeforeEach
     void resetData() {
         jdbcTemplate.update("DELETE FROM study_track.media_files");
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.tags");
         api = new StudyApiClient(mvc, objectMapper);
     }
@@ -121,29 +121,29 @@ class MediaIntegrationTest {
     @Test
     void itemSaveSanitisesHtmlAndLinksItsImagesAndItemDeleteRemovesThem() throws Exception {
         long mediaId = upload(new MockMultipartFile("file", "a.png", "image/png", pngBytes(1, 1))).get("id").asLong();
-        long subjectId = api.createSubject("Java");
-        long topicId = api.createTopic(subjectId, null, "JVM");
-        long itemId = api.createItem(topicId, "Memory", "EASY", "[]");
+        long topicId = api.createTopic("Java");
+        long subtopicId = api.createSubtopic(topicId, null, "JVM");
+        long itemId = api.createItem(subtopicId, "Memory", "EASY", "[]");
 
         String answer = "<p>Heap<script>alert(1)</script></p><img src=\\\"/api/v1/media/" + mediaId
                 + "\\\"><img src=\\\"https://tracker.test/p.gif\\\">";
         mvc.perform(put("/api/v1/items/" + itemId).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"topicId":%d,"itemType":"QUESTION","title":"Memory","answerHtml":"%s"}
-                        """.formatted(topicId, answer)))
+                        {"subtopicId":%d,"itemType":"QUESTION","title":"Memory","answerHtml":"%s"}
+                        """.formatted(subtopicId, answer)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.answerHtml").value("<p>Heap</p><img src=\"/api/v1/media/" + mediaId + "\">"));
         assertEquals(itemId, jdbcTemplate.queryForObject("SELECT question_id FROM study_track.media_files WHERE id = ?", Long.class, mediaId));
 
         // Removing the image from the HTML unlinks it.
         mvc.perform(put("/api/v1/items/" + itemId).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"topicId":%d,"itemType":"QUESTION","title":"Memory","answerHtml":"<p>Heap</p>"}
-                        """.formatted(topicId)))
+                        {"subtopicId":%d,"itemType":"QUESTION","title":"Memory","answerHtml":"<p>Heap</p>"}
+                        """.formatted(subtopicId)))
                 .andExpect(status().isOk());
         assertNull(jdbcTemplate.queryForObject("SELECT question_id FROM study_track.media_files WHERE id = ?", Long.class, mediaId));
 
         mvc.perform(put("/api/v1/items/" + itemId).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"topicId":%d,"itemType":"QUESTION","title":"Memory","notesHtml":"<img src=\\"/api/v1/media/%d\\">"}
-                        """.formatted(topicId, mediaId)))
+                        {"subtopicId":%d,"itemType":"QUESTION","title":"Memory","notesHtml":"<img src=\\"/api/v1/media/%d\\">"}
+                        """.formatted(subtopicId, mediaId)))
                 .andExpect(status().isOk());
         Path file = storedFile(mediaId);
         mvc.perform(delete("/api/v1/items/" + itemId)).andExpect(status().isNoContent());
@@ -156,18 +156,18 @@ class MediaIntegrationTest {
         long unused = uploadPng("unused.png");
         long recent = uploadPng("recent.png");
         long shared = uploadPng("shared.png");
-        long inTopic = uploadPng("topic.png");
-        long subjectId = api.createSubject("Java");
-        long topicId = api.createTopic(subjectId, null, "JVM");
-        long first = api.createItem(topicId, "First", "EASY", "[]");
-        long second = api.createItem(topicId, "Second", "EASY", "[]");
+        long inSubtopic = uploadPng("subtopic.png");
+        long topicId = api.createTopic("Java");
+        long subtopicId = api.createSubtopic(topicId, null, "JVM");
+        long first = api.createItem(subtopicId, "First", "EASY", "[]");
+        long second = api.createItem(subtopicId, "Second", "EASY", "[]");
         // The shared image is linked to the first item only; the second item uses it too.
-        replaceAnswer(topicId, first, "First", "<img src=\\\"/api/v1/media/" + shared + "\\\">");
-        replaceAnswer(topicId, second, "Second", "<p>Also</p><img src=\\\"/api/v1/media/" + shared + "\\\">");
-        replaceAnswer(topicId, first, "First", "<p>No image now</p>");
-        mvc.perform(put("/api/v1/topics/" + topicId).contentType(MediaType.APPLICATION_JSON).content("""
+        replaceAnswer(subtopicId, first, "First", "<img src=\\\"/api/v1/media/" + shared + "\\\">");
+        replaceAnswer(subtopicId, second, "Second", "<p>Also</p><img src=\\\"/api/v1/media/" + shared + "\\\">");
+        replaceAnswer(subtopicId, first, "First", "<p>No image now</p>");
+        mvc.perform(put("/api/v1/subtopics/" + subtopicId).contentType(MediaType.APPLICATION_JSON).content("""
                         {"name":"JVM","descriptionHtml":"<img src=\\"/api/v1/media/%d\\">"}
-                        """.formatted(inTopic)))
+                        """.formatted(inSubtopic)))
                 .andExpect(status().isOk());
         assertNull(jdbcTemplate.queryForObject("SELECT question_id FROM study_track.media_files WHERE id = ?", Long.class, shared));
         jdbcTemplate.update("UPDATE study_track.media_files SET created_at = DATEADD('DAY', -30, CURRENT_TIMESTAMP) WHERE id <> ?", recent);
@@ -176,7 +176,7 @@ class MediaIntegrationTest {
         int deleted = mediaService.deleteUnusedMedia(Instant.now().minus(Duration.ofDays(7)));
 
         assertEquals(1, deleted);
-        assertEquals(List.of(recent, shared, inTopic),
+        assertEquals(List.of(recent, shared, inSubtopic),
                 jdbcTemplate.queryForList("SELECT id FROM study_track.media_files ORDER BY id", Long.class));
         assertFalse(Files.exists(unusedFile));
     }
@@ -185,10 +185,10 @@ class MediaIntegrationTest {
         return upload(new MockMultipartFile("file", name, "image/png", pngBytes(1, 1))).get("id").asLong();
     }
 
-    private void replaceAnswer(long topicId, long itemId, String title, String answerJson) throws Exception {
+    private void replaceAnswer(long subtopicId, long itemId, String title, String answerJson) throws Exception {
         mvc.perform(put("/api/v1/items/" + itemId).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"topicId":%d,"itemType":"QUESTION","title":"%s","answerHtml":"%s"}
-                        """.formatted(topicId, title, answerJson)))
+                        {"subtopicId":%d,"itemType":"QUESTION","title":"%s","answerHtml":"%s"}
+                        """.formatted(subtopicId, title, answerJson)))
                 .andExpect(status().isOk());
     }
 

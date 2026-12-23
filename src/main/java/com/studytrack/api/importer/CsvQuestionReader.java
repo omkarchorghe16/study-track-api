@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Reads a CSV of questions: column 1 the question, column 2 the answer, optional column 3 the topic path
+ * Reads a CSV of questions: column 1 the question, column 2 the answer, optional column 3 the subtopic path
  * ("Java > Collections"). Quoting, delimiters and the byte order mark are handled by
  * {@link CsvRecordSplitter}. Blank lines and a header row (first cells starting with "question" and "answer")
  * are skipped, as are rows with an empty question.
@@ -20,7 +20,7 @@ public class CsvQuestionReader {
     static final int MAX_ROWS = 5000;
 
     /** One usable row; {@code lineNumber} is the 1-based line where the row starts, for messages. */
-    public record CsvQuestionRow(int lineNumber, String question, String answer, String topicPath) {
+    public record CsvQuestionRow(int lineNumber, String question, String answer, String subtopicPath) {
     }
 
     /** The rows that were read, and how many had no question and were skipped. */

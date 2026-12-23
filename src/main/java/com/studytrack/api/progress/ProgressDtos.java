@@ -25,7 +25,7 @@ public final class ProgressDtos {
             Boolean bookmarked) {
     }
 
-    public record TopicCompletionResponse(Long topicId, boolean completed, Instant completedAt) {
+    public record SubtopicCompletionResponse(Long subtopicId, boolean completed, Instant completedAt) {
     }
 
     public record ReviewRequest(@NotNull Long itemId, @NotNull ReviewResult result) {
@@ -39,8 +39,8 @@ public final class ProgressDtos {
     /** One flashcard. {@code status} is NOT_STARTED and {@code nextReviewAt} absent for new items. */
     public record DueItemResponse(
             Long id,
-            Long topicId,
-            String topicName,
+            Long subtopicId,
+            String subtopicName,
             ItemType itemType,
             String title,
             String questionHtml,
@@ -56,20 +56,20 @@ public final class ProgressDtos {
      * Flashcards for today. {@code dueCount} counts scheduled reviews due today or earlier and
      * {@code newCount} items never reviewed (not DONE); {@code items} holds at most {@code limit} of them.
      */
-    public record DueItemsResponse(Long subjectId, long dueCount, long newCount, List<DueItemResponse> items) {
+    public record DueItemsResponse(Long topicId, long dueCount, long newCount, List<DueItemResponse> items) {
     }
 
-    /** Opening a subject, topic or item saves it as the place to continue; the item must be in the topic. */
-    public record SaveSessionRequest(@NotNull Long subjectId, Long topicId, Long itemId) {
+    /** Opening a topic, subtopic or item saves it as the place to continue; the item must be in the subtopic. */
+    public record SaveSessionRequest(@NotNull Long topicId, Long subtopicId, Long itemId) {
     }
 
-    /** Where to continue. Topic and item are absent when none was opened yet, or they were deleted. */
+    /** Where to continue. Subtopic and item are absent when none was opened yet, or they were deleted. */
     public record ResumeResponse(
-            Long subjectId,
-            String subjectName,
-            String subjectIcon,
             Long topicId,
             String topicName,
+            String topicIcon,
+            Long subtopicId,
+            String subtopicName,
             Long itemId,
             String itemTitle,
             Instant updatedAt) {

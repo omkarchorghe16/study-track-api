@@ -1,6 +1,6 @@
 # StudyTrack API
 
-Spring Boot (Java 21) back end for **StudyTrack**, a study tracker: subjects, topics and Q&A items with rich content and
+Spring Boot (Java 21) back end for **StudyTrack**, a study tracker: topics, subtopics and Q&A items with rich content and
 images, progress and flashcards, a shared catalog, AI explanations and import of Word, PDF, Markdown, text and CSV notes.
 The front end is [`study-track-ui`](https://github.com/omkarchorghe16/study-track-ui).
 
@@ -18,10 +18,10 @@ Stop all three with `bash scripts/start-local.sh stop`; see what runs with `bash
 
 **There is no login.** Open the app and start using it; you act as user 1, who is an admin.
 
-Pages (add to any app address): `/dashboard`, `/catalog`, `/subjects`, `/import`, `/search`, `/settings`, `/admin`.
+Pages (add to any app address): `/dashboard`, `/catalog`, `/topics`, `/import`, `/search`, `/settings`, `/admin`.
 
 All three use the `study_track` database on your Mac. Add `--own-db` to `docker` or `k8s` for a separate, empty
-database inside Docker or the cluster (it gets the shared catalog, not your subjects).
+database inside Docker or the cluster (it gets the shared catalog, not your topics).
 
 | Also | Command |
 |---|---|

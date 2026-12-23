@@ -3,43 +3,57 @@ package com.studytrack.api.topic;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface TopicRepository extends JpaRepository<TopicEntity, Long> {
 
-    List<TopicEntity> findBySubjectIdOrderBySortOrderAscIdAsc(Long subjectId);
+    List<TopicEntity> findByUserIdOrderBySortOrderAscNameAsc(Long userId);
 
-    @Query("""
-            select t from TopicEntity t
-            where t.id = :topicId
-              and t.subjectId in (select s.id from SubjectEntity s where s.userId = :userId)
-            """)
-    Optional<TopicEntity> findOwnedTopic(Long topicId, Long userId);
+    Optional<TopicEntity> findByIdAndUserId(Long id, Long userId);
 
-    @Query("""
-            select coalesce(max(t.sortOrder), -1) from TopicEntity t
-            where t.subjectId = :subjectId
-              and ((:parentId is null and t.parentId is null) or t.parentId = :parentId)
-            """)
-    int findMaxSortOrder(Long subjectId, Long parentId);
+    boolean existsByUserIdAndNameIgnoreCase(Long userId, String name);
 
-    /** Own item count per topic of the subject, with how many of them the user has DONE. */
+    List<TopicEntity> findByUserIdAndCatalogTopicIdIn(Long userId, Collection<Long> catalogTopicIds);
+
+    boolean existsByUserIdAndNameIgnoreCaseAndIdNot(Long userId, String name, Long id);
+
+    @Query("select coalesce(max(s.sortOrder), -1) from TopicEntity s where s.userId = :userId")
+    int findMaxSortOrder(Long userId);
+
+    /** Subtopic and item totals per topic, read with grouped queries instead of one per topic. */
     @Query(value = """
-            SELECT i.topic_id AS topicId, COUNT(*) AS itemCount,
-                   SUM(CASE WHEN p.status = 'DONE' THEN 1 ELSE 0 END) AS doneCount
-            FROM study_track.questions i JOIN study_track.topics t ON t.id = i.topic_id
+            SELECT t.topic_id AS topicId, COUNT(*) AS subtopicCount
+            FROM study_track.subtopics t WHERE t.topic_id IN (:topicIds) GROUP BY t.topic_id
+            """, nativeQuery = true)
+    List<TopicCount> countSubtopicsByTopic(Collection<Long> topicIds);
+
+    /** Item totals per topic with the user's DONE and LEARNING counts (no progress row = NOT_STARTED). */
+    @Query(value = """
+            SELECT t.topic_id AS topicId, COUNT(*) AS itemCount,
+                   SUM(CASE WHEN p.status = 'DONE' THEN 1 ELSE 0 END) AS doneCount,
+                   SUM(CASE WHEN p.status = 'LEARNING' THEN 1 ELSE 0 END) AS learningCount
+            FROM study_track.questions i JOIN study_track.subtopics t ON t.id = i.subtopic_id
             LEFT JOIN study_track.question_progress p ON p.question_id = i.id AND p.user_id = :userId
-            WHERE t.subject_id = :subjectId GROUP BY i.topic_id
+            WHERE t.topic_id IN (:topicIds) GROUP BY t.topic_id
             """, nativeQuery = true)
-    List<TopicItemCount> countItemsByTopic(Long subjectId, Long userId);
+    List<TopicItemCount> countItemsByTopic(Collection<Long> topicIds, Long userId);
 
-    /** Topics of the subject the user marked complete. */
+    /** Subtopics the user marked complete, per topic. */
     @Query(value = """
-            SELECT tp.topic_id FROM study_track.topic_progress tp JOIN study_track.topics t ON t.id = tp.topic_id
-            WHERE t.subject_id = :subjectId AND tp.user_id = :userId AND tp.completed = TRUE
+            SELECT t.topic_id AS topicId, COUNT(*) AS subtopicCount
+            FROM study_track.subtopic_progress tp JOIN study_track.subtopics t ON t.id = tp.subtopic_id
+            WHERE t.topic_id IN (:topicIds) AND tp.user_id = :userId AND tp.completed = TRUE
+            GROUP BY t.topic_id
             """, nativeQuery = true)
-    List<Long> findCompletedTopicIds(Long subjectId, Long userId);
+    List<TopicCount> countCompletedSubtopicsByTopic(Collection<Long> topicIds, Long userId);
+
+    interface TopicCount {
+        Long getTopicId();
+
+        long getSubtopicCount();
+    }
 
     interface TopicItemCount {
         Long getTopicId();
@@ -47,5 +61,7 @@ public interface TopicRepository extends JpaRepository<TopicEntity, Long> {
         long getItemCount();
 
         long getDoneCount();
+
+        long getLearningCount();
     }
 }

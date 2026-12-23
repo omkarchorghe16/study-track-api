@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
                 title = "StudyTrack API",
                 version = "v1",
                 description = """
-                        REST API for StudyTrack: subjects, topics, study items, progress and LLM-assisted imports.
+                        REST API for StudyTrack: topics, subtopics, study items, progress and LLM-assisted imports.
                         Authentication is not implemented yet and every request acts as the configured user;
                         do not expose this development API publicly.
                         """

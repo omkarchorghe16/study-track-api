@@ -16,9 +16,9 @@ class CsvQuestionReaderTest {
     private final CsvQuestionReader reader = new CsvQuestionReader();
 
     @Test
-    void readsQuestionAnswerAndOptionalTopicSkippingHeaderAndBlankLines() {
+    void readsQuestionAnswerAndOptionalSubtopicSkippingHeaderAndBlankLines() {
         CsvQuestions questions = read("""
-                ﻿Question,Answer,Topic
+                ﻿Question,Answer,Subtopic
                 What is a HashMap?,A hash table,Java > Collections
 
                 What is the JVM?,The Java virtual machine
@@ -30,7 +30,7 @@ class CsvQuestionReaderTest {
         CsvQuestionRow second = questions.rows().get(1);
         assertEquals("What is the JVM?", second.question());
         assertEquals("The Java virtual machine", second.answer());
-        assertNull(second.topicPath());
+        assertNull(second.subtopicPath());
         assertEquals(4, second.lineNumber());
     }
 

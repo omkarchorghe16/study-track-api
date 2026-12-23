@@ -18,25 +18,25 @@ public final class StatsDtos {
             long learningItems,
             long notStartedItems,
             int percentDone,
-            long totalTopics,
-            long completedTopics,
+            long totalSubtopics,
+            long completedSubtopics,
             long dueToday,
             long newItems,
             long reviewsToday,
             int currentStreakDays,
             int longestStreakDays,
-            List<SubjectProgressResponse> subjects,
+            List<TopicProgressResponse> topics,
             List<DailyReviewCount> reviewsPerDay) {
     }
 
-    /** One subject's progress; {@code dueCount}/{@code newCount} are today's flashcards. */
-    public record SubjectProgressResponse(
+    /** One topic's progress; {@code dueCount}/{@code newCount} are today's flashcards. */
+    public record TopicProgressResponse(
             Long id,
             String name,
             String icon,
             boolean archived,
-            long topicCount,
-            long completedTopicCount,
+            long subtopicCount,
+            long completedSubtopicCount,
             long itemCount,
             long doneItemCount,
             long learningItemCount,

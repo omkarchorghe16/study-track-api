@@ -8,7 +8,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Creates subjects, topics and items through the real endpoints for integration tests. */
+/** Creates topics, subtopics and items through the real endpoints for integration tests. */
 public class StudyApiClient {
     private final MockMvc mvc;
     private final ObjectMapper objectMapper;
@@ -18,21 +18,21 @@ public class StudyApiClient {
         this.objectMapper = objectMapper;
     }
 
-    public long createSubject(String name) throws Exception {
-        return postForId("/api/v1/subjects", "{\"name\":\"" + name + "\"}");
+    public long createTopic(String name) throws Exception {
+        return postForId("/api/v1/topics", "{\"name\":\"" + name + "\"}");
     }
 
-    public long createTopic(long subjectId, Long parentId, String name) throws Exception {
+    public long createSubtopic(long topicId, Long parentId, String name) throws Exception {
         String parent = parentId == null ? "null" : parentId.toString();
-        return postForId("/api/v1/topics",
-                "{\"subjectId\":" + subjectId + ",\"parentId\":" + parent + ",\"name\":\"" + name + "\"}");
+        return postForId("/api/v1/subtopics",
+                "{\"topicId\":" + topicId + ",\"parentId\":" + parent + ",\"name\":\"" + name + "\"}");
     }
 
-    public long createItem(long topicId, String title, String difficulty, String tagsJson) throws Exception {
+    public long createItem(long subtopicId, String title, String difficulty, String tagsJson) throws Exception {
         return postForId("/api/v1/items", """
-                {"topicId":%d,"itemType":"QUESTION","title":"%s","questionHtml":"<p>%s?</p>",
+                {"subtopicId":%d,"itemType":"QUESTION","title":"%s","questionHtml":"<p>%s?</p>",
                  "answerHtml":"<p><b>Answer</b> to %s</p>","difficulty":"%s","tags":%s}
-                """.formatted(topicId, title, title, title, difficulty, tagsJson));
+                """.formatted(subtopicId, title, title, title, difficulty, tagsJson));
     }
 
     public JsonNode readJson(String body) throws Exception {

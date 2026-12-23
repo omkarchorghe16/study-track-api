@@ -6,7 +6,7 @@ Continues [`API_ENDPOINTS.md`](API_ENDPOINTS.md), which lists every endpoint and
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| POST | `/api/v1/imports` | `multipart/form-data`: `file` (.docx, .pdf, .md/.markdown, .txt, .csv, ≤20 MB), `subjectId` | `202` + `Location`, `ImportJobResponse` |
+| POST | `/api/v1/imports` | `multipart/form-data`: `file` (.docx, .pdf, .md/.markdown, .txt, .csv, ≤20 MB), `topicId` | `202` + `Location`, `ImportJobResponse` |
 | GET | `/api/v1/imports?limit=20` | | `200` list of `ImportJobResponse`, newest first (limit 1–100) |
 | GET | `/api/v1/imports/{importId}` | | `200` `ImportJobResponse` (poll every 2–3 s while running) |
 | GET | `/api/v1/imports/{importId}/candidates` | | `200` list of `CandidateResponse` in document order (the questions found, with `questionStatus` of each saved one) |
@@ -14,18 +14,18 @@ Continues [`API_ENDPOINTS.md`](API_ENDPOINTS.md), which lists every endpoint and
 | POST | `/api/v1/imports/{importId}/approve` | `CandidateSelectionRequest` | `200` `ApproveResponse`; saves drafts an older import left unsaved (new imports save everything themselves) |
 | POST | `/api/v1/imports/{importId}/reject` | `CandidateSelectionRequest` | `200` `RejectResponse`; drops unsaved drafts |
 
-**CSV** (`importer/CsvQuestionReader`): column 1 the question, column 2 the answer, optional column 3 the topic
+**CSV** (`importer/CsvQuestionReader`): column 1 the question, column 2 the answer, optional column 3 the subtopic
 path (`Java > Collections`). RFC 4180 quoting (commas, line breaks and `""` inside quotes), UTF-8 (a BOM is
 skipped), comma delimiter or semicolon/tab when the first line has no comma. A first row starting with
 `question`,`answer` is a header and skipped, as are blank lines and rows with no question; more than 5,000
 questions or an unclosed quote fails the job with the line number. No LLM is called, so a CSV works with LLM
 imports switched off or no API key; the job has no `llmProvider`/`llmModel` and zero tokens. Each row becomes a
 draft (cells are plain text, HTML is escaped; difficulty `MEDIUM`, no confidence) and is saved as a question at
-once, like every import (below). Rows without a topic go to a topic named after the file.
+once, like every import (below). Rows without a subtopic go to a subtopic named after the file.
 
 **No review step.** When an import ends (`COMPLETED`, or `FAILED` part-way, which keeps what was found), the
 processing thread publishes `ImportDraftsReadyEvent` and `ImportService.saveImportDrafts` saves every open draft
-as a question through the approve logic. A draft whose question the subject already has, or that repeats an
+as a question through the approve logic. A draft whose question the topic already has, or that repeats an
 earlier draft, is marked `DUPLICATE` and not saved again. The import page then lists the questions with a
 "completed" checkbox: ticking it is `PATCH /api/v1/items/{id}/progress` `{"status":"DONE"}` (unticking sends
 `NOT_STARTED`), stored in `question_progress` for the current user (1), and returned as `questionStatus`.
@@ -57,28 +57,28 @@ earlier draft, is marked `DUPLICATE` and not saved again. The import page then l
    and keys are never logged.
 6. A restart marks jobs that were still running as `FAILED` ("The server restarted …").
 
-- `ImportJobResponse`: `id`, `subjectId`, `fileName`, `fileType`, `status`, `llmProvider`, `llmModel`,
+- `ImportJobResponse`: `id`, `topicId`, `fileName`, `fileType`, `status`, `llmProvider`, `llmModel`,
   `totalChunks`, `processedChunks`, `failedChunks`, `percentComplete` (100 once finished), `inputTokens`,
   `outputTokens`, `errorMessage` (when `FAILED`), `candidates` (`total`, `open` = not saved yet, `approved` =
-  saved as questions, `rejected`, `duplicates` = skipped because the subject had them), `createdAt`, `updatedAt`.
+  saved as questions, `rejected`, `duplicates` = skipped because the topic had them), `createdAt`, `updatedAt`.
 - `CandidateResponse`: `id`, `chunkIndex`, `status`, `itemType`, `title`, `questionHtml`, `answerHtml`,
-  `notesHtml`, `difficulty`, `tags`, `imageIds`, `confidence` (the LLM's 0–1 estimate), `suggestedTopicPath`,
-  `targetTopicId`, `createdItemId` (the saved question), `questionStatus` (the user's status of that question;
-  `DONE` = ticked completed), and for open and `DUPLICATE` drafts `duplicateItemId` (the question of the subject
+  `notesHtml`, `difficulty`, `tags`, `imageIds`, `confidence` (the LLM's 0–1 estimate), `suggestedSubtopicPath`,
+  `targetSubtopicId`, `createdItemId` (the saved question), `questionStatus` (the user's status of that question;
+  `DONE` = ticked completed), and for open and `DUPLICATE` drafts `duplicateItemId` (the question of the topic
   with the same normalised question) or `duplicateOfCandidateId` (an earlier draft of the same import).
 - `CandidateRequest`: `itemType` and `title` (≤300) required; `questionHtml`, `answerHtml`, `notesHtml`
-  (sanitised), `difficulty`, `tags` (≤20, each ≤50), `topicPath` (≤500, `A > B`), `targetTopicId` (a topic of
-  the import's subject; wins over `topicPath`). Only `PENDING`/`EDITED` candidates can be edited (`409` otherwise).
+  (sanitised), `difficulty`, `tags` (≤20, each ≤50), `subtopicPath` (≤500, `A > B`), `targetSubtopicId` (a subtopic of
+  the import's topic; wins over `subtopicPath`). Only `PENDING`/`EDITED` candidates can be edited (`409` otherwise).
 - `CandidateSelectionRequest`: `candidateIds` (≤1000) or `"all": true` (every open candidate). Ids of
   another import are `404`; an empty list without `all` is `400`; approved or rejected candidates are skipped.
-- Approve, in document order: the target topic, else the topic path walked from the top level (matching
-  names case-insensitively, creating missing topics), else a topic named after the file (`notes.docx` →
+- Approve, in document order: the target subtopic, else the subtopic path walked from the top level (matching
+  names case-insensitively, creating missing subtopics), else a subtopic named after the file (`notes.docx` →
   `notes`). Items are created with `source = IMPORT` and `import_job_id`, and their images are linked; duplicates
-  become `DUPLICATE`. `ApproveResponse`: `approvedCount` (questions created), `createdTopicCount`, `createdItemIds`, `job`.
+  become `DUPLICATE`. `ApproveResponse`: `approvedCount` (questions created), `createdSubtopicCount`, `createdItemIds`, `job`.
   `RejectResponse`: `rejectedCount`, `job`. The job becomes `COMPLETED` when no candidate is open.
 - Approve, reject and edit while the job is `UPLOADED`/`PARSING`/`EXTRACTING` are `409`.
 
-Tables: `import_jobs`, `import_drafts`, `media_files`; saving writes `topics`, `questions`, `tags`,
+Tables: `import_jobs`, `import_drafts`, `media_files`; saving writes `subtopics`, `questions`, `tags`,
 `question_tags`.
 
 ## 12. LLM settings
@@ -115,35 +115,35 @@ key (HTTP 401): …`); response bodies are never logged.
 
 Tables: `llm_settings`.
 
-## 13. Catalog (shared tracks, subjects and topics)
+## 13. Catalog (shared tracks, topics and subtopics)
 
 A shared, read-only-for-users library of what to study: tracks (for example *Full-Stack Java Developer*, *DevOps Engineer*, *Data Engineer*, *QA and Test Automation Engineer*,
-*Python Developer*, *Angular Developer*, *React Developer*) hold subjects (*Core Java*), which hold a topic tree
-(*Collections › HashMap*). It holds topics and starter questions with answers. An empty catalog is filled at startup from
+*Python Developer*, *Angular Developer*, *React Developer*) hold topics (*Core Java*), which hold a subtopic tree
+(*Collections › HashMap*). It holds subtopics and starter questions with answers. An empty catalog is filled at startup from
 `src/main/resources/catalog/*.csv` (`app.catalog.seed-on-startup`, env `CATALOG_SEED_ON_STARTUP`); it runs once and
-never when a track already exists, so files added later are loaded by uploading them through the admin import (it only adds what is missing, so uploading all of them again is safe). Tables: `catalog_tracks`, `catalog_subjects`, `catalog_topics`, `catalog_questions` and
-`subjects.catalog_subject_id`. The seed files are `01`–`07` (topics) and `11`–`17` `*-questions.csv` (starter questions); the AI-drafted answers should be reviewed before relying on them.
+never when a track already exists, so files added later are loaded by uploading them through the admin import (it only adds what is missing, so uploading all of them again is safe). Tables: `catalog_tracks`, `catalog_topics`, `catalog_subtopics`, `catalog_questions` and
+`topics.catalog_topic_id`. The seed files are `01`–`07` (subtopics) and `11`–`17` `*-questions.csv` (starter questions); the AI-drafted answers should be reviewed before relying on them.
 
 | Method and path | What it does |
 |---|---|
 | `GET /api/v1/users/me` | `{id, displayName, admin}`; the UI shows the import-catalog button only to admins |
-| `GET /api/v1/catalog/tracks` | Tracks with `subjectCount`, by sort order |
-| `GET /api/v1/catalog/tracks/{trackId}/subjects` | Subjects with `topicCount`, `questionCount` and `copiedSubjectId` (id of the user's own subject when already added, else absent). `404` for an unknown track |
-| `GET /api/v1/catalog/subjects/{catalogSubjectId}/topics` | Topic tree `[{id, name, children}]`. `404` for an unknown subject |
-| `POST /api/v1/catalog/subjects/{catalogSubjectId}/enroll` | Creates the user's own subject (name, description, icon) with a copy of the whole topic tree and its starter questions (questions with `source` `CATALOG`, formatted as HTML); `201` with the subject (as in section 5). The copy is independent of later catalog changes. `409` when already added or when the user has a subject with that name; `404` for an unknown subject |
-| `GET /api/v1/admin/catalog/visibility` | Admin only. Every track with its subjects, hidden ones included: `[{id, name, visible, subjects: [{id, name, visible, questionCount}]}]` |
-| `PATCH /api/v1/admin/catalog/tracks/{trackId}` | Admin only. Body `{"visible": false}`; `204`. A hidden track leaves the catalog with its subjects |
-| `PATCH /api/v1/admin/catalog/subjects/{catalogSubjectId}` | Admin only. Body `{"visible": false}`; `204`. A hidden subject answers `404` to browse and enroll; copies users already made stay |
+| `GET /api/v1/catalog/tracks` | Tracks with `topicCount`, by sort order |
+| `GET /api/v1/catalog/tracks/{trackId}/topics` | Topics with `subtopicCount`, `questionCount` and `copiedTopicId` (id of the user's own topic when already added, else absent). `404` for an unknown track |
+| `GET /api/v1/catalog/topics/{catalogTopicId}/subtopics` | Subtopic tree `[{id, name, children}]`. `404` for an unknown topic |
+| `POST /api/v1/catalog/topics/{catalogTopicId}/enroll` | Creates the user's own topic (name, description, icon) with a copy of the whole subtopic tree and its starter questions (questions with `source` `CATALOG`, formatted as HTML); `201` with the topic (as in section 5). The copy is independent of later catalog changes. `409` when already added or when the user has a topic with that name; `404` for an unknown topic |
+| `GET /api/v1/admin/catalog/visibility` | Admin only. Every track with its topics, hidden ones included: `[{id, name, visible, topics: [{id, name, visible, questionCount}]}]` |
+| `PATCH /api/v1/admin/catalog/tracks/{trackId}` | Admin only. Body `{"visible": false}`; `204`. A hidden track leaves the catalog with its topics |
+| `PATCH /api/v1/admin/catalog/topics/{catalogTopicId}` | Admin only. Body `{"visible": false}`; `204`. A hidden topic answers `404` to browse and enroll; copies users already made stay |
 | `GET /api/v1/catalog/template.csv` | A sample catalog CSV (`catalog-template.csv`) |
-| `POST /api/v1/admin/catalog/import` | Admin only (`403` otherwise). Multipart field `file`: CSV with columns `track`, `subject`, optional `topic_path` (levels separated by `>`) and optional `question`, `answer`, `difficulty` (a starter question under that topic: needs a `topic_path`; answers use blank lines for paragraphs, `- ` lists, `` `code` `` and ``` fences; repeated questions, ignoring case and spacing, are skipped); a header row, blank lines, a UTF-8 BOM, quoted cells and `,` `;` or tab delimiters are accepted; at most 20,000 rows. Adds what is missing, matching names ignoring case; never changes or deletes existing rows or users' subjects. Response `{rowsRead, tracksAdded, subjectsAdded, topicsAdded, questionsAdded, rejectedRowCount, rejectedRows}`: rows without a track or subject, a question without a topic, a bad difficulty, or too-long text, are listed (first 20, `Line n: reason`) and skipped. `400` for an unreadable CSV (for example an unclosed quote) |
+| `POST /api/v1/admin/catalog/import` | Admin only (`403` otherwise). Multipart field `file`: CSV with columns `track`, `topic`, optional `subtopic_path` (levels separated by `>`) and optional `question`, `answer`, `difficulty` (a starter question under that subtopic: needs a `subtopic_path`; answers use blank lines for paragraphs, `- ` lists, `` `code` `` and ``` fences; repeated questions, ignoring case and spacing, are skipped); a header row, blank lines, a UTF-8 BOM, quoted cells and `,` `;` or tab delimiters are accepted; at most 20,000 rows. Adds what is missing, matching names ignoring case; never changes or deletes existing rows or users' topics. Response `{rowsRead, tracksAdded, topicsAdded, subtopicsAdded, questionsAdded, rejectedRowCount, rejectedRows}`: rows without a track or topic, a question without a subtopic, a bad difficulty, or too-long text, are listed (first 20, `Line n: reason`) and skipped. `400` for an unreadable CSV (for example an unclosed quote) |
 
 Until login exists the current user is user 1, who is an admin (`users.is_admin`).
 
 ## 14. Explanations (AI, detailed answers, shared)
 
 An AI-written, structured explanation of a question, kept **next to** the question's own answer (the answer is never
-changed). It is **saved once and shared by all users**: it is found by the subject name and the question text
-(ignoring case and spacing), so the same question in the same subject has one explanation. The AI is called **only
+changed). It is **saved once and shared by all users**: it is found by the topic name and the question text
+(ignoring case and spacing), so the same question in the same topic has one explanation. The AI is called **only
 when nothing is saved** and only when someone opens that question in the app, never in bulk; free API keys stay
 within their limits because calls run one at a time (a second user opening the same new question waits for the first
 call and then reads its result). The learner's own answer is not sent to the AI.
@@ -173,7 +173,7 @@ missing ones once. It is never started by itself.
 | `POST /api/v1/admin/catalog/explanations/prefill` | Admin only (`403` otherwise). `202`: writes, in the background and one question at a time, the explanation of every catalog question that has none saved; a run in progress is just reported. Paced for a free API key (`app.explanation.prefill-pause`, default 4 s, and 30 s after a failure); stops at once when AI is off or the key is missing (`409` reason), and after `app.explanation.max-consecutive-failures` (default 5) failures in a row, usually a rate or daily limit. Saved ones are kept, so starting it again continues where it stopped |
 | `GET /api/v1/admin/catalog/explanations/status` | Admin only. `{state, total, completed, failed, missing, questions, message}`: `state` is `IDLE`, `RUNNING`, `COMPLETED` or `FAILED` (see `message`); `missing` counts catalog questions without a saved explanation. Progress is in memory (lost on restart); saved explanations are not |
 
-A pre-filled explanation is found by every user's copy of the question, because it is saved under the same key (subject
-name + question text) that opening the copy looks up. A user who renamed the subject, or edited the question, simply
+A pre-filled explanation is found by every user's copy of the question, because it is saved under the same key (topic
+name + question text) that opening the copy looks up. A user who renamed the topic, or edited the question, simply
 gets the AI call on first open. Environment variables: `EXPLANATION_PREFILL_PAUSE`, `EXPLANATION_PREFILL_FAILURE_PAUSE`,
 `EXPLANATION_MAX_CONSECUTIVE_FAILURES`.

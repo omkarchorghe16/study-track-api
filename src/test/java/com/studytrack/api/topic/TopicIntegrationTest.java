@@ -15,9 +15,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -33,92 +33,84 @@ class TopicIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     private StudyApiClient api;
-    private long subjectId;
 
     @BeforeEach
-    void resetData() throws Exception {
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+    void resetData() {
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.tags");
+        jdbcTemplate.update("DELETE FROM study_track.users WHERE id <> 1");
         api = new StudyApiClient(mvc, objectMapper);
-        subjectId = api.createSubject("Spring Boot");
     }
 
     @Test
-    void buildsTreeWithOrderedChildrenAndItemCounts() throws Exception {
-        long security = api.createTopic(subjectId, null, "Security");
-        long web = api.createTopic(subjectId, null, "Web");
-        long jwt = api.createTopic(subjectId, security, "JWT");
-        api.createTopic(subjectId, security, "OAuth2");
-        api.createItem(security, "What is CSRF", "EASY", "[]");
-        api.createItem(jwt, "How is a JWT signed", "MEDIUM", "[]");
-        api.createItem(jwt, "Where to store a JWT", "HARD", "[]");
-
-        mvc.perform(get("/api/v1/subjects/" + subjectId + "/topics"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(security))
-                .andExpect(jsonPath("$[0].itemCount").value(1))
-                .andExpect(jsonPath("$[0].totalItemCount").value(3))
-                .andExpect(jsonPath("$[0].children[0].name").value("JWT"))
-                .andExpect(jsonPath("$[0].children[0].itemCount").value(2))
-                .andExpect(jsonPath("$[0].children[1].name").value("OAuth2"))
-                .andExpect(jsonPath("$[0].children[1].sortOrder").value(1))
-                .andExpect(jsonPath("$[1].id").value(web))
-                .andExpect(jsonPath("$[1].children.length()").value(0));
-    }
-
-    @Test
-    void rejectsParentFromAnotherSubject() throws Exception {
-        long otherSubject = api.createSubject("Other");
-        long foreignTopic = api.createTopic(otherSubject, null, "Foreign");
+    void createsTopicWithLocationAndListsItWithCounts() throws Exception {
         mvc.perform(post("/api/v1/topics").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"subjectId\":" + subjectId + ",\"parentId\":" + foreignTopic + ",\"name\":\"X\"}"))
-                .andExpect(status().isBadRequest());
-    }
+                        .content("{\"name\":\"  Java Interview \",\"description\":\"Core Java\",\"icon\":\"☕\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("/api/v1/topics/")))
+                .andExpect(jsonPath("$.name").value("Java Interview"))
+                .andExpect(jsonPath("$.sortOrder").value(0))
+                .andExpect(jsonPath("$.archived").value(false));
+        long topicId = api.createTopic("Spring Boot");
+        long subtopicId = api.createSubtopic(topicId, null, "Security");
+        api.createSubtopic(topicId, subtopicId, "JWT");
+        api.createItem(subtopicId, "What is CSRF", "EASY", "[]");
 
-    @Test
-    void replacesNameAndDescription() throws Exception {
-        long topicId = api.createTopic(subjectId, null, "Old");
-        mvc.perform(put("/api/v1/topics/" + topicId).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"New\",\"descriptionHtml\":\"<p>About</p>\"}"))
+        mvc.perform(get("/api/v1/topics"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("New"))
-                .andExpect(jsonPath("$.descriptionHtml").value("<p>About</p>"))
-                .andExpect(jsonPath("$.sortOrder").value(0));
-    }
-
-    @Test
-    void movesTopicButNeverUnderItsOwnSubtree() throws Exception {
-        long parent = api.createTopic(subjectId, null, "Parent");
-        long child = api.createTopic(subjectId, parent, "Child");
-        long grandchild = api.createTopic(subjectId, child, "Grandchild");
-
-        mvc.perform(patch("/api/v1/topics/" + parent + "/move").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"parentId\":" + grandchild + ",\"sortOrder\":0}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(patch("/api/v1/topics/" + parent + "/move").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"parentId\":" + parent + ",\"sortOrder\":0}"))
-                .andExpect(status().isBadRequest());
-
-        mvc.perform(patch("/api/v1/topics/" + grandchild + "/move").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"parentId\":null,\"sortOrder\":5}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.parentId").doesNotExist())
-                .andExpect(jsonPath("$.sortOrder").value(5));
-        mvc.perform(get("/api/v1/subjects/" + subjectId + "/topics"))
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[1].name").value("Grandchild"));
+                .andExpect(jsonPath("$[0].name").value("Java Interview"))
+                .andExpect(jsonPath("$[0].subtopicCount").value(0))
+                .andExpect(jsonPath("$[1].name").value("Spring Boot"))
+                .andExpect(jsonPath("$[1].sortOrder").value(1))
+                .andExpect(jsonPath("$[1].subtopicCount").value(2))
+                .andExpect(jsonPath("$[1].itemCount").value(1));
     }
 
     @Test
-    void deletingTopicDeletesSubtopicsAndItems() throws Exception {
-        long parent = api.createTopic(subjectId, null, "Parent");
-        long child = api.createTopic(subjectId, parent, "Child");
-        api.createItem(child, "Question", "EASY", "[]");
+    void rejectsBlankNameAndDuplicateName() throws Exception {
+        mvc.perform(post("/api/v1/topics").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.name").exists());
+        api.createTopic("Java");
+        mvc.perform(post("/api/v1/topics").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"java\"}"))
+                .andExpect(status().isConflict());
+    }
 
-        mvc.perform(delete("/api/v1/topics/" + parent)).andExpect(status().isNoContent());
+    @Test
+    void replacesTopicAndKeepsSortOrderWhenOmitted() throws Exception {
+        api.createTopic("First");
+        long topicId = api.createTopic("Second");
+        mvc.perform(put("/api/v1/topics/" + topicId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Renamed\",\"archived\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Renamed"))
+                .andExpect(jsonPath("$.archived").value(true))
+                .andExpect(jsonPath("$.sortOrder").value(1));
+    }
 
-        mvc.perform(get("/api/v1/topics/" + child)).andExpect(status().isNotFound());
+    @Test
+    void deletesTopicWithItsSubtopicsAndItems() throws Exception {
+        long topicId = api.createTopic("Temporary");
+        long subtopicId = api.createSubtopic(topicId, null, "Subtopic");
+        api.createItem(subtopicId, "Question", "HARD", "[\"temp\"]");
+
+        mvc.perform(delete("/api/v1/topics/" + topicId)).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/v1/topics/" + topicId)).andExpect(status().isNotFound());
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM study_track.subtopics", Integer.class));
         assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM study_track.questions", Integer.class));
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM study_track.question_tags", Integer.class));
+    }
+
+    @Test
+    void hidesOtherUsersTopics() throws Exception {
+        jdbcTemplate.update("INSERT INTO study_track.users (id, display_name, email) VALUES (2, 'Other', 'other@example.test')");
+        jdbcTemplate.update("INSERT INTO study_track.topics (id, user_id, name) VALUES (900, 2, 'Not mine')");
+
+        mvc.perform(get("/api/v1/topics")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/v1/topics/900")).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/topics/900")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/topics/900/subtopics")).andExpect(status().isNotFound());
     }
 }

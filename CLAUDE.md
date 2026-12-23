@@ -1,6 +1,6 @@
 # study-track-api — guide for Claude Code
 
-Spring Boot (Java 21, Maven) API on port **8083** for StudyTrack, a study tracker for subjects, topics
+Spring Boot (Java 21, Maven) API on port **8083** for StudyTrack, a study tracker for topics, subtopics
 and Q&A items with progress tracking and LLM-assisted imports of Word/PDF notes. Data lives in the
 `study_track` PostgreSQL database. The Angular app (`../study-track-ui`, port 4201) calls its
 `/api/v1/*` endpoints through its dev proxy.
@@ -33,7 +33,7 @@ It loads the project rules, which live in `.github/` and are shared with GitHub 
 
 ## Layout
 
-Package by feature under `com.studytrack.api` (`status`, `user`, later `subject`, `topic`, `item`,
+Package by feature under `com.studytrack.api` (`status`, `user`, later `topic`, `subtopic`, `item`,
 `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`). Inside each feature: `*Controller` (HTTP) →
 `*Service` (use cases, transactions) → `*Repository` / `*Entity` (JPA), with DTOs in `*Dtos`.
 Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`, OpenAPI) and

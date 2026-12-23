@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 DevOps Engineer,Linux and Shell,Linux fundamentals > File system and permissions,What does chmod 640 mean?,"Owner reads and writes, group reads, others nothing.",EASY
 DevOps Engineer,Linux and Shell,"Shell scripting > Text processing: grep, sed and awk",How do you count the top client IPs in a log?,"awk '{print $1}' log, then sort, uniq -c and sort -rn.",MEDIUM
 DevOps Engineer,Linux and Shell,"Troubleshooting > CPU, memory and disk analysis",Load is high but CPU is idle. Why?,"Processes are waiting on I/O; check iowait, iostat and processes in state D.",HARD

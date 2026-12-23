@@ -8,20 +8,20 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 
 | Controller | Package | Endpoints | Tables |
 |---|---|---|---|
-| `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/subjects/{id}` | catalog_* |
-| `CatalogController` | `catalog` | `/catalog/*` | catalog_*, subjects, topics, questions |
+| `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/topics/{id}` | catalog_* |
+| `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |
 | `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
 | `ImportController` | `importer` | `/imports/*` | import_jobs, import_drafts, media_files |
-| `ItemController` | `item` | `/items`, `/topics/{id}/items`, `/subjects/{id}/items` | questions, tags, question_tags |
+| `ItemController` | `item` | `/items`, `/subtopics/{id}/items`, `/topics/{id}/items` | questions, tags, question_tags |
 | `LlmSettingsController` | `llm` | `/settings/llm` | llm_settings |
 | `MediaController` | `media` | `/media` | media_files |
-| `ProgressController` | `progress` | `/items/{id}/progress`, `/topics/{id}/complete`, `/reviews`, `/sessions` | question_progress, topic_progress, flashcard_reviews, resume_points |
+| `ProgressController` | `progress` | `/items/{id}/progress`, `/subtopics/{id}/complete`, `/reviews`, `/sessions` | question_progress, subtopic_progress, flashcard_reviews, resume_points |
 | `SearchController` | `search` | `/items/search` | questions |
 | `StatsController` | `stats` | `/stats/overview` | read only, through other services |
 | `StatusController` | `status` | `/status` | users |
-| `SubjectController` | `subject` | `/subjects` | subjects |
-| `TopicController` | `topic` | `/topics`, `/subjects/{id}/topics` | topics |
+| `TopicController` | `topic` | `/topics` | topics |
+| `SubtopicController` | `subtopic` | `/subtopics`, `/topics/{id}/subtopics` | subtopics |
 | `UserController` | `user` | `/users/me` | users |
 
 Each package holds its service, repository, entity and DTO classes. Without a controller: `llm` also holds the provider
@@ -32,7 +32,7 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | Migration | Purpose |
 |---|---|
 | `V1__create_users.sql` | Users, seeds user 1 |
-| `V2__create_subjects_topics.sql` | Subjects and topic tree |
+| `V2__create_subjects_topics.sql` | Topics and subtopic tree |
 | `V3__create_items.sql` | Items and tags |
 | `V4__create_media.sql` | Uploaded media |
 | `V5__create_progress.sql` | Progress, reviews, resume point |
@@ -42,10 +42,11 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V9__add_groq_provider.sql` | Groq provider |
 | `V10__move_to_study_track_schema.sql` | Move tables to the `study_track` schema and rename them |
 | `V11__allow_csv_imports.sql` | CSV imports |
-| `V12__link_questions_to_subject_and_user.sql` | Subject and user on questions |
+| `V12__link_questions_to_subject_and_user.sql` | Topic and user on questions |
 | `V13__import_drafts_duplicate_status.sql` | `DUPLICATE` draft status |
 | `V14__create_catalog.sql` | Shared catalog and admin flag |
 | `V15__create_catalog_questions.sql` | Catalog starter questions |
 | `V16__create_question_explanations.sql` | Per-user explanations (replaced by V17) |
 | `V17__share_explanations.sql` | Shared explanations |
-| `V18__add_catalog_visibility.sql` | `visible` flag on catalog tracks and subjects |
+| `V18__add_catalog_visibility.sql` | `visible` flag on catalog tracks and topics |
+| `V19__rename_subjects_to_topics.sql` | Subjects renamed to topics, topics to subtopics |

@@ -1,4 +1,4 @@
-track,subject,topic_path
+track,topic,subtopic_path
 Python Developer,Python Core,Language basics > Variables and data types
 Python Developer,Python Core,Language basics > Operators and control flow
 Python Developer,Python Core,Language basics > Strings and formatting

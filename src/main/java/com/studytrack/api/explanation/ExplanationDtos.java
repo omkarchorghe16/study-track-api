@@ -16,7 +16,7 @@ public final class ExplanationDtos {
     public record ExplanationStep(String title, String detail) {
     }
 
-    /** A short code example; {@code code} is empty when the topic needs none. */
+    /** A short code example; {@code code} is empty when the subtopic needs none. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CodeExample(String title, String language, String code, String explanation) {
     }

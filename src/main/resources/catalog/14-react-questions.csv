@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 React Developer,JavaScript for React,Closures and scope,What is a closure?,"A function that remembers the variables of the scope where it was created, even after that scope has finished. Closures explain why a React event handler sees the state of the render in which it was created.",MEDIUM
 React Developer,JavaScript for React,Promises and async/await,What is the difference between a Promise and async/await?,A Promise represents a value that will be available later. `async/await` is syntax on top of Promises that lets you write asynchronous code that reads like synchronous code; an `async` function always returns a Promise.,EASY
 React Developer,JavaScript for React,Event loop,How does the JavaScript event loop work?,"JavaScript runs one call stack. Completed async work queues callbacks: promise callbacks go to the microtask queue, which is emptied before the next task from the macrotask queue (timers, events) runs.",MEDIUM

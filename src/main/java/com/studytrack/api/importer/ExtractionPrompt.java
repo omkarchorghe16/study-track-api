@@ -17,7 +17,7 @@ final class ExtractionPrompt {
 
             Return a JSON object {"items": [...]} with one entry per question, note, example or diagram in \
             the excerpt, in document order:
-            - topicPath: where the item belongs, as headings joined with " > " (for example \
+            - subtopicPath: where the item belongs, as headings joined with " > " (for example \
             "Spring Boot > Security"). Use the document's own headings, continuing from the heading path \
             given with the excerpt; an empty string when there is none.
             - type: QUESTION for a question (answered or not); NOTE for explanation that is not phrased as \
@@ -30,7 +30,7 @@ final class ExtractionPrompt {
             yourself.
             - notesHtml: remarks the author attached to the item (tips, caveats) as HTML, otherwise an \
             empty string.
-            - difficulty: EASY, MEDIUM or HARD, your estimate for someone learning the topic.
+            - difficulty: EASY, MEDIUM or HARD, your estimate for someone learning the subtopic.
             - tags: up to 5 short lower-case keywords.
             - imageRefs: the numbers n of the [[IMG:n]] placeholders the item uses.
             - confidence: from 0 to 1, how sure you are that the item's boundaries and answer are right.
@@ -58,7 +58,7 @@ final class ExtractionPrompt {
                   "items": {
                     "type": "object",
                     "properties": {
-                      "topicPath": {"type": "string"},
+                      "subtopicPath": {"type": "string"},
                       "type": {"type": "string", "enum": ["QUESTION", "NOTE", "EXAMPLE", "DIAGRAM"]},
                       "question": {"type": "string"},
                       "answerHtml": {"type": "string"},
@@ -68,7 +68,7 @@ final class ExtractionPrompt {
                       "imageRefs": {"type": "array", "items": {"type": "integer"}},
                       "confidence": {"type": "number"}
                     },
-                    "required": ["topicPath", "type", "question", "answerHtml", "notesHtml", "difficulty",
+                    "required": ["subtopicPath", "type", "question", "answerHtml", "notesHtml", "difficulty",
                                  "tags", "imageRefs", "confidence"],
                     "additionalProperties": false
                   }

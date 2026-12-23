@@ -21,7 +21,7 @@ public final class ImportDtos {
      */
     public record ImportJobResponse(
             Long id,
-            Long subjectId,
+            Long topicId,
             String fileName,
             ImportFileType fileType,
             ImportJobStatus status,
@@ -40,14 +40,14 @@ public final class ImportDtos {
     }
 
     /** {@code open} counts PENDING and EDITED candidates, which still wait for review. */
-    /** {@code approved}: saved as questions; {@code duplicates}: not saved because the subject already had them. */
+    /** {@code approved}: saved as questions; {@code duplicates}: not saved because the topic already had them. */
     public record CandidateCounts(long total, long open, long approved, long rejected, long duplicates) {
         public static final CandidateCounts NONE = new CandidateCounts(0, 0, 0, 0, 0);
     }
 
     /**
      * A candidate for review. HTML is sanitised; {@code imageIds} are the media ids it shows.
-     * {@code duplicateItemId} is an existing item of the subject with the same question;
+     * {@code duplicateItemId} is an existing item of the topic with the same question;
      * {@code duplicateOfCandidateId} an earlier open candidate of this import with the same question.
      * {@code confidence} is the LLM's own 0-1 estimate. {@code questionStatus} is the current user's status of the
      * saved question ({@code createdItemId}); DONE means the user ticked it as completed.
@@ -65,8 +65,8 @@ public final class ImportDtos {
             List<String> tags,
             List<Long> imageIds,
             Double confidence,
-            String suggestedTopicPath,
-            Long targetTopicId,
+            String suggestedSubtopicPath,
+            Long targetSubtopicId,
             Long createdItemId,
             Long duplicateItemId,
             Long duplicateOfCandidateId,
@@ -75,8 +75,8 @@ public final class ImportDtos {
 
     /**
      * Body of PUT /imports/{id}/candidates/{candidateId}: replaces the editable fields and marks the
-     * candidate EDITED. {@code targetTopicId} (a topic of the import's subject) wins over
-     * {@code topicPath} ("Spring Boot > Security", created on approval if missing).
+     * candidate EDITED. {@code targetSubtopicId} (a subtopic of the import's topic) wins over
+     * {@code subtopicPath} ("Spring Boot > Security", created on approval if missing).
      */
     public record CandidateRequest(
             @NotNull ItemType itemType,
@@ -86,8 +86,8 @@ public final class ImportDtos {
             @Size(max = 500_000) String notesHtml,
             Difficulty difficulty,
             @Size(max = 20) List<@NotBlank @Size(max = 50) String> tags,
-            @Size(max = 500) String topicPath,
-            Long targetTopicId) {
+            @Size(max = 500) String subtopicPath,
+            Long targetSubtopicId) {
     }
 
     /** Candidates to approve or reject: the listed ids, or every open candidate when {@code all} is true. */
@@ -96,7 +96,7 @@ public final class ImportDtos {
 
     public record ApproveResponse(
             int approvedCount,
-            int createdTopicCount,
+            int createdSubtopicCount,
             List<Long> createdItemIds,
             ImportJobResponse job) {
     }

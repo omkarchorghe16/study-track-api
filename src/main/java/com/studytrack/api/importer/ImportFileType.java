@@ -13,7 +13,7 @@ public enum ImportFileType {
     PDF("application/pdf"),
     MD("text/markdown"),
     TXT("text/plain"),
-    /** Questions in rows: question, answer, optional topic path. Read directly, without an LLM. */
+    /** Questions in rows: question, answer, optional subtopic path. Read directly, without an LLM. */
     CSV("text/csv");
 
     private final String contentType;

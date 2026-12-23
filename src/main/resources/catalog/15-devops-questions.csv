@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 DevOps Engineer,Linux and Shell,Linux fundamentals > File system and permissions,How do Linux file permissions work?,"Each file has read (4), write (2) and execute (1) permissions for the owner, the group and others, shown as `rwxr-xr--` or as numbers such as `754`. Change them with `chmod` and the owner with `chown`.",EASY
 DevOps Engineer,Networking,DNS,What happens when you type a URL in the browser?,"The browser resolves the name through DNS to an IP address, opens a TCP connection (and a TLS handshake for HTTPS), sends an HTTP request, receives the response and renders it. Caches at each step can skip work.",EASY
 DevOps Engineer,Git and Version Control,Merge vs rebase,When do you use merge and when rebase?,"Merge preserves history and is safe for shared branches. Rebase rewrites your local commits on top of the target branch for a linear history, and should not be used on commits others already pulled.",MEDIUM

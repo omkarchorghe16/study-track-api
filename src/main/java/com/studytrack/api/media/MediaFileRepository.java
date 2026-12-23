@@ -30,7 +30,7 @@ public interface MediaFileRepository extends JpaRepository<MediaFileEntity, Long
 
     /**
      * Images created before {@code createdBefore} that nothing uses: not linked to an item, not an import's
-     * document, and not referenced as {@code src="/api/v1/media/{id}"} by any item, topic description or
+     * document, and not referenced as {@code src="/api/v1/media/{id}"} by any item, subtopic description or
      * open (PENDING or EDITED) import candidate. The HTML check catches images shared by several items,
      * since an image is linked to only one of them.
      */
@@ -42,7 +42,7 @@ public interface MediaFileRepository extends JpaRepository<MediaFileEntity, Long
                               where i.question_html like concat('%/api/v1/media/', m.id, '"%')
                                  or i.answer_html like concat('%/api/v1/media/', m.id, '"%')
                                  or i.notes_html like concat('%/api/v1/media/', m.id, '"%'))
-              and not exists (select 1 from study_track.topics t where t.description_html like concat('%/api/v1/media/', m.id, '"%'))
+              and not exists (select 1 from study_track.subtopics t where t.description_html like concat('%/api/v1/media/', m.id, '"%'))
               and not exists (select 1 from study_track.import_drafts c
                               where c.status in ('PENDING', 'EDITED')
                                 and (c.question_html like concat('%/api/v1/media/', m.id, '"%')

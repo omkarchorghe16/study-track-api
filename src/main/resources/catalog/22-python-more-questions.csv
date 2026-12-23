@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Python Developer,Python Core,Data structures > Lists and tuples,What is the difference between a list and a tuple?,A list is mutable. A tuple is immutable and can be a dictionary key if its items are hashable.,EASY
 Python Developer,Python Core,Decorators and closures,What is a decorator?,"A callable that takes a function and returns a replacement, used for logging, caching or access checks. functools.wraps keeps the original metadata.",MEDIUM
 Python Developer,Python Core,Memory management > Reference counting and garbage collection,How does CPython free memory?,Objects are freed when their reference count reaches zero. A generational collector also finds reference cycles.,HARD

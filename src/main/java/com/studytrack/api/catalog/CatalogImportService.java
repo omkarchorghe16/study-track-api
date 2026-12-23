@@ -15,34 +15,34 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Adds tracks, subjects and topics from a catalog CSV. Additive and repeatable: rows that already exist
+ * Adds tracks, topics and subtopics from a catalog CSV. Additive and repeatable: rows that already exist
  * (matched by name, ignoring case) are left alone, nothing is ever deleted. Callers check who may import;
  * this class does not.
  */
 @Service
 public class CatalogImportService {
-    private static final String TOPIC_PATH_SEPARATOR = ">";
+    private static final String SUBTOPIC_PATH_SEPARATOR = ">";
     private static final int MAX_TRACK_NAME_LENGTH = 120;
-    private static final int MAX_SUBJECT_NAME_LENGTH = 120;
-    private static final int MAX_TOPIC_NAME_LENGTH = 200;
+    private static final int MAX_TOPIC_NAME_LENGTH = 120;
+    private static final int MAX_SUBTOPIC_NAME_LENGTH = 200;
     private static final int MAX_QUESTION_LENGTH = 1000;
     private static final int MAX_ANSWER_LENGTH = 20000;
     private static final int MAX_REJECTED_MESSAGES = 20;
 
     private final CatalogCsvReader catalogCsvReader;
     private final CatalogTrackRepository catalogTrackRepository;
-    private final CatalogSubjectRepository catalogSubjectRepository;
     private final CatalogTopicRepository catalogTopicRepository;
+    private final CatalogSubtopicRepository catalogSubtopicRepository;
     private final CatalogQuestionRepository catalogQuestionRepository;
 
     public CatalogImportService(CatalogCsvReader catalogCsvReader, CatalogTrackRepository catalogTrackRepository,
-                                CatalogSubjectRepository catalogSubjectRepository,
                                 CatalogTopicRepository catalogTopicRepository,
+                                CatalogSubtopicRepository catalogSubtopicRepository,
                                 CatalogQuestionRepository catalogQuestionRepository) {
         this.catalogCsvReader = catalogCsvReader;
         this.catalogTrackRepository = catalogTrackRepository;
-        this.catalogSubjectRepository = catalogSubjectRepository;
         this.catalogTopicRepository = catalogTopicRepository;
+        this.catalogSubtopicRepository = catalogSubtopicRepository;
         this.catalogQuestionRepository = catalogQuestionRepository;
     }
 
@@ -58,11 +58,11 @@ public class CatalogImportService {
                 continue;
             }
             CatalogTrackEntity track = run.findOrCreateTrack(row.track());
-            CatalogSubjectEntity subject = run.findOrCreateSubject(track, row.subject());
-            if (row.topicPath() != null) {
-                CatalogTopicEntity topic = run.addTopicPath(subject, splitTopicPath(row.topicPath()));
-                if (row.question() != null && topic != null) {
-                    run.addQuestion(topic, row);
+            CatalogTopicEntity topic = run.findOrCreateTopic(track, row.topic());
+            if (row.subtopicPath() != null) {
+                CatalogSubtopicEntity subtopic = run.addSubtopicPath(topic, splitSubtopicPath(row.subtopicPath()));
+                if (row.question() != null && subtopic != null) {
+                    run.addQuestion(subtopic, row);
                 }
             }
         }
@@ -70,11 +70,11 @@ public class CatalogImportService {
     }
 
     private static String findRowProblem(CatalogCsvRow row) {
-        if (row.track() == null || row.subject() == null) {
-            return "needs a track and a subject";
+        if (row.track() == null || row.topic() == null) {
+            return "needs a track and a topic";
         }
-        if (row.question() != null && (row.topicPath() == null || splitTopicPath(row.topicPath()).isEmpty())) {
-            return "a question needs a topic_path";
+        if (row.question() != null && (row.subtopicPath() == null || splitSubtopicPath(row.subtopicPath()).isEmpty())) {
+            return "a question needs a subtopic_path";
         }
         if (row.question() != null && row.question().length() > MAX_QUESTION_LENGTH) {
             return "the question is longer than " + MAX_QUESTION_LENGTH + " characters";
@@ -85,18 +85,18 @@ public class CatalogImportService {
         if (row.difficulty() != null && parseDifficulty(row.difficulty()) == null) {
             return "difficulty must be EASY, MEDIUM or HARD";
         }
-        if (row.track().length() > MAX_TRACK_NAME_LENGTH || row.subject().length() > MAX_SUBJECT_NAME_LENGTH) {
-            return "track or subject name is longer than " + MAX_SUBJECT_NAME_LENGTH + " characters";
+        if (row.track().length() > MAX_TRACK_NAME_LENGTH || row.topic().length() > MAX_TOPIC_NAME_LENGTH) {
+            return "track or topic name is longer than " + MAX_TOPIC_NAME_LENGTH + " characters";
         }
-        if (row.topicPath() != null && splitTopicPath(row.topicPath()).stream()
-                .anyMatch(name -> name.length() > MAX_TOPIC_NAME_LENGTH)) {
-            return "a topic name is longer than " + MAX_TOPIC_NAME_LENGTH + " characters";
+        if (row.subtopicPath() != null && splitSubtopicPath(row.subtopicPath()).stream()
+                .anyMatch(name -> name.length() > MAX_SUBTOPIC_NAME_LENGTH)) {
+            return "a subtopic name is longer than " + MAX_SUBTOPIC_NAME_LENGTH + " characters";
         }
         return null;
     }
 
-    private static List<String> splitTopicPath(String topicPath) {
-        return Arrays.stream(topicPath.split(TOPIC_PATH_SEPARATOR))
+    private static List<String> splitSubtopicPath(String subtopicPath) {
+        return Arrays.stream(subtopicPath.split(SUBTOPIC_PATH_SEPARATOR))
                 .map(String::strip)
                 .filter(name -> !name.isEmpty())
                 .toList();
@@ -119,17 +119,17 @@ public class CatalogImportService {
         return text.strip().replaceAll("\\s+", " ");
     }
 
-    /** State of one import: what exists (loaded once per track or subject) and what was added. */
+    /** State of one import: what exists (loaded once per track or topic) and what was added. */
     private final class ImportRun {
         private final Map<String, CatalogTrackEntity> tracksByName = new HashMap<>();
-        private final Map<Long, List<CatalogSubjectEntity>> subjectsByTrackId = new HashMap<>();
-        private final Map<Long, List<CatalogTopicEntity>> topicsBySubjectId = new HashMap<>();
-        private final Map<Long, List<CatalogQuestionEntity>> questionsByTopicId = new HashMap<>();
+        private final Map<Long, List<CatalogTopicEntity>> topicsByTrackId = new HashMap<>();
+        private final Map<Long, List<CatalogSubtopicEntity>> subtopicsByTopicId = new HashMap<>();
+        private final Map<Long, List<CatalogQuestionEntity>> questionsBySubtopicId = new HashMap<>();
         private final List<String> rejectedMessages = new ArrayList<>();
         private int rejectedRowCount;
         private int tracksAdded;
-        private int subjectsAdded;
         private int topicsAdded;
+        private int subtopicsAdded;
         private int questionsAdded;
 
         ImportRun() {
@@ -153,44 +153,44 @@ public class CatalogImportService {
             int sortOrder = tracksByName.values().stream().mapToInt(CatalogTrackEntity::getSortOrder).max().orElse(-1) + 1;
             CatalogTrackEntity created = catalogTrackRepository.save(new CatalogTrackEntity(name, sortOrder));
             tracksByName.put(keyOf(name), created);
-            subjectsByTrackId.put(created.getId(), new ArrayList<>());
+            topicsByTrackId.put(created.getId(), new ArrayList<>());
             tracksAdded++;
             return created;
         }
 
-        CatalogSubjectEntity findOrCreateSubject(CatalogTrackEntity track, String name) {
-            List<CatalogSubjectEntity> subjects = subjectsByTrackId.computeIfAbsent(track.getId(),
-                    trackId -> new ArrayList<>(catalogSubjectRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId)));
-            for (CatalogSubjectEntity subject : subjects) {
-                if (subject.getName().equalsIgnoreCase(name)) {
-                    return subject;
+        CatalogTopicEntity findOrCreateTopic(CatalogTrackEntity track, String name) {
+            List<CatalogTopicEntity> topics = topicsByTrackId.computeIfAbsent(track.getId(),
+                    trackId -> new ArrayList<>(catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId)));
+            for (CatalogTopicEntity topic : topics) {
+                if (topic.getName().equalsIgnoreCase(name)) {
+                    return topic;
                 }
             }
-            int sortOrder = subjects.stream().mapToInt(CatalogSubjectEntity::getSortOrder).max().orElse(-1) + 1;
-            CatalogSubjectEntity created = catalogSubjectRepository.save(
-                    new CatalogSubjectEntity(track.getId(), name, sortOrder));
-            subjects.add(created);
-            topicsBySubjectId.put(created.getId(), new ArrayList<>());
-            subjectsAdded++;
+            int sortOrder = topics.stream().mapToInt(CatalogTopicEntity::getSortOrder).max().orElse(-1) + 1;
+            CatalogTopicEntity created = catalogTopicRepository.save(
+                    new CatalogTopicEntity(track.getId(), name, sortOrder));
+            topics.add(created);
+            subtopicsByTopicId.put(created.getId(), new ArrayList<>());
+            topicsAdded++;
             return created;
         }
 
-        /** Creates what is missing of the path and returns its last topic, or null for an empty path. */
-        CatalogTopicEntity addTopicPath(CatalogSubjectEntity subject, List<String> names) {
-            List<CatalogTopicEntity> topics = topicsBySubjectId.computeIfAbsent(subject.getId(),
-                    subjectId -> new ArrayList<>(
-                            catalogTopicRepository.findByCatalogSubjectIdOrderBySortOrderAscIdAsc(subjectId)));
-            CatalogTopicEntity topic = null;
+        /** Creates what is missing of the path and returns its last subtopic, or null for an empty path. */
+        CatalogSubtopicEntity addSubtopicPath(CatalogTopicEntity topic, List<String> names) {
+            List<CatalogSubtopicEntity> subtopics = subtopicsByTopicId.computeIfAbsent(topic.getId(),
+                    topicId -> new ArrayList<>(
+                            catalogSubtopicRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(topicId)));
+            CatalogSubtopicEntity subtopic = null;
             for (String name : names) {
-                topic = findOrCreateTopic(subject.getId(), topics, topic == null ? null : topic.getId(), name);
+                subtopic = findOrCreateSubtopic(topic.getId(), subtopics, subtopic == null ? null : subtopic.getId(), name);
             }
-            return topic;
+            return subtopic;
         }
 
-        void addQuestion(CatalogTopicEntity topic, CatalogCsvRow row) {
-            List<CatalogQuestionEntity> questions = questionsByTopicId.computeIfAbsent(topic.getId(),
-                    topicId -> new ArrayList<>(
-                            catalogQuestionRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(topicId)));
+        void addQuestion(CatalogSubtopicEntity subtopic, CatalogCsvRow row) {
+            List<CatalogQuestionEntity> questions = questionsBySubtopicId.computeIfAbsent(subtopic.getId(),
+                    subtopicId -> new ArrayList<>(
+                            catalogQuestionRepository.findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(subtopicId)));
             String normalizedQuestion = normalizeSpaces(row.question());
             int nextSortOrder = 0;
             for (CatalogQuestionEntity existing : questions) {
@@ -200,32 +200,32 @@ public class CatalogImportService {
                 nextSortOrder = Math.max(nextSortOrder, existing.getSortOrder() + 1);
             }
             Difficulty difficulty = row.difficulty() == null ? Difficulty.MEDIUM : parseDifficulty(row.difficulty());
-            questions.add(catalogQuestionRepository.save(new CatalogQuestionEntity(topic.getId(), row.question(),
+            questions.add(catalogQuestionRepository.save(new CatalogQuestionEntity(subtopic.getId(), row.question(),
                     row.answer(), difficulty, nextSortOrder)));
             questionsAdded++;
         }
 
-        private CatalogTopicEntity findOrCreateTopic(Long subjectId, List<CatalogTopicEntity> topics, Long parentId,
+        private CatalogSubtopicEntity findOrCreateSubtopic(Long topicId, List<CatalogSubtopicEntity> subtopics, Long parentId,
                                                      String name) {
             int nextSortOrder = 0;
-            for (CatalogTopicEntity topic : topics) {
-                if (!Objects.equals(topic.getParentId(), parentId)) {
+            for (CatalogSubtopicEntity subtopic : subtopics) {
+                if (!Objects.equals(subtopic.getParentId(), parentId)) {
                     continue;
                 }
-                if (topic.getName().equalsIgnoreCase(name)) {
-                    return topic;
+                if (subtopic.getName().equalsIgnoreCase(name)) {
+                    return subtopic;
                 }
-                nextSortOrder = Math.max(nextSortOrder, topic.getSortOrder() + 1);
+                nextSortOrder = Math.max(nextSortOrder, subtopic.getSortOrder() + 1);
             }
-            CatalogTopicEntity created = catalogTopicRepository.save(
-                    new CatalogTopicEntity(subjectId, parentId, name, nextSortOrder));
-            topics.add(created);
-            topicsAdded++;
+            CatalogSubtopicEntity created = catalogSubtopicRepository.save(
+                    new CatalogSubtopicEntity(topicId, parentId, name, nextSortOrder));
+            subtopics.add(created);
+            subtopicsAdded++;
             return created;
         }
 
         CatalogImportResponse toResponse(int rowsRead) {
-            return new CatalogImportResponse(rowsRead, tracksAdded, subjectsAdded, topicsAdded, questionsAdded,
+            return new CatalogImportResponse(rowsRead, tracksAdded, topicsAdded, subtopicsAdded, questionsAdded,
                     rejectedRowCount, List.copyOf(rejectedMessages));
         }
     }

@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 QA and Test Automation Engineer,Testing Fundamentals,Types of testing > Smoke and sanity,Smoke or sanity testing?,Smoke checks a build is testable; sanity checks a specific change makes sense.,EASY
 QA and Test Automation Engineer,Testing Fundamentals,Test design techniques > Boundary value analysis,Which values do you test for a field accepting 1 to 100?,"0, 1, 2, 99, 100 and 101.",MEDIUM
 QA and Test Automation Engineer,Testing Fundamentals,Test documentation > Test plan and strategy,How do you decide what to test with little time?,"Rank by risk, meaning likelihood and impact, and state what is left untested.",HARD

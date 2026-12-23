@@ -2,66 +2,44 @@ package com.studytrack.api.topic;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
-import java.util.List;
 
 public final class TopicDtos {
     private TopicDtos() {
     }
 
-    /** A missing {@code sortOrder} puts the topic after its siblings. A null {@code parentId} makes it top-level. */
-    public record CreateTopicRequest(
-            @NotNull Long subjectId,
-            Long parentId,
-            @NotBlank @Size(max = 200) String name,
-            @Size(max = 200_000) String descriptionHtml,
-            @Min(0) Integer sortOrder) {
-    }
-
-    /** Replaces name and description. A missing {@code sortOrder} keeps the current position; use move to re-parent. */
-    public record ReplaceTopicRequest(
-            @NotBlank @Size(max = 200) String name,
-            @Size(max = 200_000) String descriptionHtml,
-            @Min(0) Integer sortOrder) {
-    }
-
-    /** A null {@code parentId} moves the topic to the top level. */
-    public record MoveTopicRequest(Long parentId, @NotNull @Min(0) Integer sortOrder) {
-    }
-
-    public record TopicResponse(
-            Long id,
-            Long subjectId,
-            Long parentId,
-            String name,
-            String descriptionHtml,
-            int sortOrder,
-            Instant createdAt,
-            Instant updatedAt) {
+    /**
+     * Body of create and replace. A missing {@code sortOrder} on create puts the topic last; on
+     * replace it keeps the current position. A missing {@code archived} means false.
+     */
+    public record TopicRequest(
+            @NotBlank @Size(max = 120) String name,
+            @Size(max = 1000) String description,
+            @Size(max = 16) String icon,
+            @Min(0) Integer sortOrder,
+            Boolean archived) {
     }
 
     /**
-     * One node of the topic tree. {@code itemCount}/{@code doneCount} count the topic's own items and
-     * the {@code total*} fields add those of all its subtopics. {@code percentDone} uses the totals,
-     * rounded down. {@code completed} is the user's own "mark complete"; {@code allItemsDone} is the
-     * hint that every item in the topic and its subtopics is DONE.
+     * A topic with the current user's progress. {@code percentDone} is DONE items / all items, rounded
+     * down (0 when there are no items); {@code completedSubtopicCount} counts subtopics marked complete.
      */
-    public record TopicNodeResponse(
+    public record TopicResponse(
             Long id,
-            Long parentId,
             String name,
-            String descriptionHtml,
+            String description,
+            String icon,
             int sortOrder,
+            boolean archived,
+            long subtopicCount,
+            long completedSubtopicCount,
             long itemCount,
-            long totalItemCount,
-            long doneCount,
-            long totalDoneCount,
+            long doneItemCount,
+            long learningItemCount,
             int percentDone,
-            boolean completed,
-            boolean allItemsDone,
-            List<TopicNodeResponse> children) {
+            Instant createdAt,
+            Instant updatedAt) {
     }
 }

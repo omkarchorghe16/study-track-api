@@ -63,7 +63,7 @@ public class CatalogExplanationPrefillService {
     private List<CatalogQuestionRef> findMissingQuestions() {
         return catalogService.listCatalogQuestions().stream()
                 .filter(question -> !sharedExplanationRepository
-                        .existsByExplanationKey(ExplanationKeys.of(question.subjectName(), question.questionText())))
+                        .existsByExplanationKey(ExplanationKeys.of(question.topicName(), question.questionText())))
                 .toList();
     }
 

@@ -1,4 +1,4 @@
-track,subject,topic_path,question,answer,difficulty
+track,topic,subtopic_path,question,answer,difficulty
 Python Developer,Python Core,Language basics > Functions and arguments,What are *args and **kwargs?,`*args` collects extra positional arguments into a tuple and `**kwargs` collects extra keyword arguments into a dict. They let a function accept a flexible number of arguments and forward them to another call.,EASY
 Python Developer,Python Core,Language basics > Functions and arguments,Why is a mutable default argument a bug?,"Default values are evaluated once when the function is defined, so `def add(item, items=[])` shares one list between all calls. Use `None` as the default and create the list inside the function.",MEDIUM
 Python Developer,Python Core,Language basics > Scope and LEGB rule,What is the LEGB rule?,"Python looks up a name in this order: Local, Enclosing function, Global, then Built-in. Use `global` or `nonlocal` to assign to a name in an outer scope.",MEDIUM

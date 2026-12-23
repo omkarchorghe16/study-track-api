@@ -35,7 +35,7 @@ class CatalogExplanationPrefillIntegrationTest {
              "realWorldExample":{"title":"Cart","scenario":"A cart.","howItApplies":"Fast."},
              "commonMistakes":[],"interviewTip":""}""";
     private static final String CATALOG_CSV = """
-            track,subject,topic_path,question,answer,difficulty
+            track,topic,subtopic_path,question,answer,difficulty
             Java,Core Java,Collections > HashMap,How does a HashMap work?,A hash table.,MEDIUM
             Java,Core Java,Collections > HashMap,Why override `hashCode` with equals?,Keeps the contract.,MEDIUM
             Java,Core Java,Multithreading,What is a deadlock?,Threads wait forever.,HARD
@@ -53,7 +53,7 @@ class CatalogExplanationPrefillIntegrationTest {
     @BeforeEach
     void resetData() throws Exception {
         jdbcTemplate.update("DELETE FROM study_track.llm_settings");
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.catalog_tracks");
         jdbcTemplate.update("DELETE FROM study_track.shared_explanations");
         jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
@@ -66,7 +66,7 @@ class CatalogExplanationPrefillIntegrationTest {
     }
 
     @Test
-    void prefilledExplanationsAreFoundByUsersWhoAddTheSubjectWithoutCallingTheAi() throws Exception {
+    void prefilledExplanationsAreFoundByUsersWhoAddTheTopicWithoutCallingTheAi() throws Exception {
         mvc.perform(get("/api/v1/admin/catalog/explanations/status"))
                 .andExpect(jsonPath("$.missing").value(3))
                 .andExpect(jsonPath("$.questions").value(3));
@@ -80,10 +80,10 @@ class CatalogExplanationPrefillIntegrationTest {
         assertEquals(3, fakeLlm.getRequests().size());
 
         long coreJavaId = findCoreJavaCatalogId();
-        String subject = mvc.perform(post("/api/v1/catalog/subjects/" + coreJavaId + "/enroll"))
+        String topic = mvc.perform(post("/api/v1/catalog/topics/" + coreJavaId + "/enroll"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        long subjectId = objectMapper.readTree(subject).get("id").asLong();
-        String items = mvc.perform(get("/api/v1/subjects/" + subjectId + "/items"))
+        long topicId = objectMapper.readTree(topic).get("id").asLong();
+        String items = mvc.perform(get("/api/v1/topics/" + topicId + "/items"))
                 .andReturn().getResponse().getContentAsString();
         JsonNode list = objectMapper.readTree(items).get("items");
         assertEquals(3, list.size());
@@ -162,9 +162,9 @@ class CatalogExplanationPrefillIntegrationTest {
     private long findCoreJavaCatalogId() throws Exception {
         String tracks = mvc.perform(get("/api/v1/catalog/tracks")).andReturn().getResponse().getContentAsString();
         long trackId = objectMapper.readTree(tracks).get(0).get("id").asLong();
-        String subjects = mvc.perform(get("/api/v1/catalog/tracks/" + trackId + "/subjects"))
+        String topics = mvc.perform(get("/api/v1/catalog/tracks/" + trackId + "/topics"))
                 .andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(subjects).get(0).get("id").asLong();
+        return objectMapper.readTree(topics).get(0).get("id").asLong();
     }
 
     private JsonNode waitUntilFinished() throws Exception {

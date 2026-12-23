@@ -56,7 +56,7 @@ app:
     # Uploaded images are stored here (relative paths resolve against the working directory).
     storage-dir: ${MEDIA_STORAGE_DIR:./data/media}
     max-image-bytes: ${MEDIA_MAX_IMAGE_BYTES:5242880}
-    # Images no item, topic, open import candidate or import uses are deleted once they are this old
+    # Images no item, subtopic, open import candidate or import uses are deleted once they are this old
     # (an editor upload that was never saved, or an image removed by an edit). Daily at 03:30 server time.
     cleanup-cron: ${MEDIA_CLEANUP_CRON:0 30 3 * * *}
     cleanup-grace: ${MEDIA_CLEANUP_GRACE:P7D}

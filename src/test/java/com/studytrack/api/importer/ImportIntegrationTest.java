@@ -57,7 +57,7 @@ class ImportIntegrationTest {
     @BeforeEach
     void resetData() {
         jdbcTemplate.update("DELETE FROM study_track.llm_settings");
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.media_files");
         jdbcTemplate.update("DELETE FROM study_track.tags");
         fakeLlm.reset();
@@ -66,13 +66,13 @@ class ImportIntegrationTest {
 
     @Test
     void markdownImportSavesSanitisedQuestionsAtOnce() throws Exception {
-        long subjectId = api.createSubject("Java");
+        long topicId = api.createTopic("Java");
         fakeLlm.answerWith(request -> """
-                {"items":[{"topicPath":"Java > Collections","type":"QUESTION","question":"What is a HashMap?",
+                {"items":[{"subtopicPath":"Java > Collections","type":"QUESTION","question":"What is a HashMap?",
                   "answerHtml":"<p>A <b>hash</b> table</p><script>alert(1)</script>","notesHtml":"",
                   "difficulty":"easy","tags":["Java"," Maps ","java"],"imageRefs":[],"confidence":0.85}]}""");
 
-        JsonNode job = upload(subjectId, "notes.md", "# Java\n## Collections\nWhat is a HashMap?\n\nA hash table.\n"
+        JsonNode job = upload(topicId, "notes.md", "# Java\n## Collections\nWhat is a HashMap?\n\nA hash table.\n"
                 .getBytes(StandardCharsets.UTF_8));
         assertEquals("MD", job.get("fileType").asText());
         assertEquals("ANTHROPIC", job.get("llmProvider").asText());
@@ -97,7 +97,7 @@ class ImportIntegrationTest {
         assertEquals("EASY", candidate.get("difficulty").asText());
         assertEquals("[\"java\",\"maps\"]", candidate.get("tags").toString());
         assertEquals(0.85, candidate.get("confidence").asDouble(), 0.0001);
-        assertEquals("Java > Collections", candidate.get("suggestedTopicPath").asText());
+        assertEquals("Java > Collections", candidate.get("suggestedSubtopicPath").asText());
 
         LlmExtractionRequest request = fakeLlm.getRequests().getFirst();
         assertTrue(request.systemPrompt().contains("never write an answer"));
@@ -109,13 +109,13 @@ class ImportIntegrationTest {
 
     @Test
     void invalidJsonIsRetriedOnceWithACorrection() throws Exception {
-        long subjectId = api.createSubject("Retry");
+        long topicId = api.createTopic("Retry");
         AtomicInteger calls = new AtomicInteger();
         fakeLlm.answerWith(request -> calls.incrementAndGet() == 1
                 ? "Sure! Here are the items: {"
                 : "```json\n{\"items\":[{\"question\":\"Q?\",\"answerHtml\":\"A\"}]}\n```");
 
-        JsonNode finished = awaitImport(upload(subjectId, "a.txt", "Q?\nA".getBytes(StandardCharsets.UTF_8))
+        JsonNode finished = awaitImport(upload(topicId, "a.txt", "Q?\nA".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
 
         assertEquals("COMPLETED", finished.get("status").asText());
@@ -132,13 +132,13 @@ class ImportIntegrationTest {
 
     @Test
     void chunkStillInvalidAfterRetryIsSkippedAndCounted() throws Exception {
-        long subjectId = api.createSubject("Chunks");
+        long topicId = api.createTopic("Chunks");
         String markdown = "# Alpha\n" + "alpha text ".repeat(60) + "\n\n# Beta\n" + "beta text ".repeat(60) + "\n";
         fakeLlm.answerWith(request -> request.userPrompt().contains("# Alpha")
                 ? "not json"
-                : "{\"items\":[{\"topicPath\":\"Beta\",\"type\":\"NOTE\",\"question\":\"Beta\",\"answerHtml\":\"<p>b</p>\"}]}");
+                : "{\"items\":[{\"subtopicPath\":\"Beta\",\"type\":\"NOTE\",\"question\":\"Beta\",\"answerHtml\":\"<p>b</p>\"}]}");
 
-        JsonNode finished = awaitImport(upload(subjectId, "two.md", markdown.getBytes(StandardCharsets.UTF_8))
+        JsonNode finished = awaitImport(upload(topicId, "two.md", markdown.getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
 
         assertEquals("COMPLETED", finished.get("status").asText());
@@ -150,12 +150,12 @@ class ImportIntegrationTest {
 
     @Test
     void providerFailureFailsTheJobWithItsMessage() throws Exception {
-        long subjectId = api.createSubject("Failing");
+        long topicId = api.createTopic("Failing");
         fakeLlm.answerWith(request -> {
             throw new LlmException(LlmException.Reason.CONFIGURATION, "Anthropic rejected the API key (HTTP 401)");
         });
 
-        JsonNode finished = awaitImport(upload(subjectId, "a.txt", "text".getBytes(StandardCharsets.UTF_8))
+        JsonNode finished = awaitImport(upload(topicId, "a.txt", "text".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
 
         assertEquals("FAILED", finished.get("status").asText());
@@ -164,39 +164,39 @@ class ImportIntegrationTest {
 
     @Test
     void importThatFailsPartWayKeepsTheQuestionsFoundBeforeTheFailure() throws Exception {
-        long subjectId = api.createSubject("Partial");
+        long topicId = api.createTopic("Partial");
         String markdown = "# Alpha\n" + "alpha text ".repeat(60) + "\n\n# Beta\n" + "beta text ".repeat(60) + "\n";
         fakeLlm.answerWith(request -> {
             if (request.userPrompt().contains("# Beta")) {
                 throw new LlmException(LlmException.Reason.CONFIGURATION, "Groq rejected the API key (HTTP 401)");
             }
-            return "{\"items\":[{\"topicPath\":\"Alpha\",\"question\":\"What is alpha?\",\"answerHtml\":\"<p>a</p>\"}]}";
+            return "{\"items\":[{\"subtopicPath\":\"Alpha\",\"question\":\"What is alpha?\",\"answerHtml\":\"<p>a</p>\"}]}";
         });
 
-        JsonNode finished = awaitImport(upload(subjectId, "two.md", markdown.getBytes(StandardCharsets.UTF_8))
+        JsonNode finished = awaitImport(upload(topicId, "two.md", markdown.getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
 
         assertEquals("FAILED", finished.get("status").asText());
         assertEquals("Groq rejected the API key (HTTP 401)", finished.get("errorMessage").asText());
         assertEquals(1, readJson(get("/api/v1/imports/" + finished.get("id").asLong())).get("candidates").get("approved").asInt());
-        assertEquals(1, readJson(get("/api/v1/subjects/" + subjectId + "/items")).get("totalItems").asInt());
+        assertEquals(1, readJson(get("/api/v1/topics/" + topicId + "/items")).get("totalItems").asInt());
     }
 
     @Test
     void docxImagesBecomeMediaAndSavedQuestionsUseThem() throws Exception {
-        long subjectId = api.createSubject("Word");
+        long topicId = api.createTopic("Word");
         byte[] docx = TestDocuments.docxWithImage("Diagrams", "What does the flow look like?",
                 TestDocuments.pngBytes(2, 2));
         fakeLlm.answerWith(request -> {
             Matcher placeholder = PLACEHOLDER.matcher(request.userPrompt());
             String image = placeholder.find() ? placeholder.group() : "";
             return """
-                    {"items":[{"topicPath":"Diagrams > Flows","type":"DIAGRAM","question":"What does the flow look like?",
+                    {"items":[{"subtopicPath":"Diagrams > Flows","type":"DIAGRAM","question":"What does the flow look like?",
                       "answerHtml":"<p>%s</p>","notesHtml":"","difficulty":"MEDIUM","tags":[],"imageRefs":[],
                       "confidence":0.9}]}""".formatted(image);
         });
 
-        JsonNode job = upload(subjectId, "flows.docx", docx);
+        JsonNode job = upload(topicId, "flows.docx", docx);
         assertEquals("DOCX", job.get("fileType").asText());
         long jobId = awaitImport(job.get("id").asLong()).get("id").asLong();
 
@@ -220,7 +220,7 @@ class ImportIntegrationTest {
         assertEquals("DIAGRAM", item.get("itemType").asText());
         assertEquals(itemId, jdbcTemplate.queryForObject("SELECT question_id FROM study_track.media_files WHERE id = ?", Long.class, imageId));
         assertEquals(jobId, jdbcTemplate.queryForObject("SELECT import_job_id FROM study_track.questions WHERE id = ?", Long.class, itemId));
-        JsonNode tree = readJson(get("/api/v1/subjects/" + subjectId + "/topics"));
+        JsonNode tree = readJson(get("/api/v1/topics/" + topicId + "/subtopics"));
         assertEquals("Diagrams", tree.get(0).get("name").asText());
         assertEquals("Flows", tree.get(0).get("children").get(0).get("name").asText());
         assertEquals(1, tree.get(0).get("children").get(0).get("itemCount").asInt());
@@ -228,15 +228,15 @@ class ImportIntegrationTest {
 
     @Test
     void duplicatesAreNotSavedAgainAndSavedQuestionsCanBeTickedCompleted() throws Exception {
-        long subjectId = api.createSubject("Review");
-        long topicId = api.createTopic(subjectId, null, "JVM");
-        long existingItemId = api.createItem(topicId, "What is the JVM", "EASY", "[]");
+        long topicId = api.createTopic("Review");
+        long subtopicId = api.createSubtopic(topicId, null, "JVM");
+        long existingItemId = api.createItem(subtopicId, "What is the JVM", "EASY", "[]");
         fakeLlm.answerWith(request -> """
                 {"items":[
-                  {"topicPath":"JVM","type":"QUESTION","question":"What is the JVM?","answerHtml":"<p>A VM</p>"},
-                  {"topicPath":"JIT","type":"QUESTION","question":"What is JIT?","answerHtml":"<p>Compiler</p>"},
-                  {"topicPath":"JIT","type":"QUESTION","question":"what is  JIT?","answerHtml":"<p>Again</p>"}]}""");
-        JsonNode finished = awaitImport(upload(subjectId, "jvm.txt", "notes".getBytes(StandardCharsets.UTF_8))
+                  {"subtopicPath":"JVM","type":"QUESTION","question":"What is the JVM?","answerHtml":"<p>A VM</p>"},
+                  {"subtopicPath":"JIT","type":"QUESTION","question":"What is JIT?","answerHtml":"<p>Compiler</p>"},
+                  {"subtopicPath":"JIT","type":"QUESTION","question":"what is  JIT?","answerHtml":"<p>Again</p>"}]}""");
+        JsonNode finished = awaitImport(upload(topicId, "jvm.txt", "notes".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
         long jobId = finished.get("id").asLong();
 
@@ -251,7 +251,7 @@ class ImportIntegrationTest {
         assertEquals("DUPLICATE", candidates.get(2).get("status").asText());
         long savedItemId = candidates.get(1).get("createdItemId").asLong();
         assertEquals(savedItemId, candidates.get(2).get("duplicateItemId").asLong());
-        assertEquals(2, readJson(get("/api/v1/subjects/" + subjectId + "/items")).get("totalItems").asInt());
+        assertEquals(2, readJson(get("/api/v1/topics/" + topicId + "/items")).get("totalItems").asInt());
 
         // Ticking a saved question as completed stores DONE for the user, shown on the import page too.
         mvc.perform(patch("/api/v1/items/" + savedItemId + "/progress").contentType(MediaType.APPLICATION_JSON)
@@ -269,32 +269,32 @@ class ImportIntegrationTest {
     }
 
     @Test
-    void candidatesWithoutTopicPathGoToATopicNamedAfterTheFile() throws Exception {
-        long subjectId = api.createSubject("Fallback");
+    void candidatesWithoutSubtopicPathGoToASubtopicNamedAfterTheFile() throws Exception {
+        long topicId = api.createTopic("Fallback");
         fakeLlm.answerWith(request -> "{\"items\":[{\"question\":\"Loose question?\",\"answerHtml\":\"\"}]}");
-        awaitImport(upload(subjectId, "loose-notes.txt", "Loose question?".getBytes(StandardCharsets.UTF_8))
+        awaitImport(upload(topicId, "loose-notes.txt", "Loose question?".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
 
-        JsonNode tree = readJson(get("/api/v1/subjects/" + subjectId + "/topics"));
+        JsonNode tree = readJson(get("/api/v1/topics/" + topicId + "/subtopics"));
         assertEquals("loose-notes", tree.get(0).get("name").asText());
     }
 
     @Test
     void csvRowsAreSavedAsQuestionsWithoutAnLlmAndDuplicatesAreSkipped() throws Exception {
-        long subjectId = api.createSubject("Core Java");
+        long topicId = api.createTopic("Core Java");
         // CSV needs no LLM: it works even when LLM imports are off and no API key is set.
         putJson("/api/v1/settings/llm", "{\"provider\":\"ANTHROPIC\",\"model\":\"claude-opus-5-5\",\"enabled\":false}",
                 status().isOk());
         fakeLlm.failClientCreation(new LlmException(LlmException.Reason.CONFIGURATION, "no key"));
         String csv = """
-                question,answer,topic
+                question,answer,subtopic
                 What is a HashMap?,"A hash table, keyed by hashCode()",Collections
                 "What does <b>final</b> do?",It allows one assignment,Java > Keywords
                 What is the JVM?,The Java virtual machine,
                 ,An answer without a question,
                 """;
 
-        JsonNode job = upload(subjectId, "java-questions.csv", csv.getBytes(StandardCharsets.UTF_8));
+        JsonNode job = upload(topicId, "java-questions.csv", csv.getBytes(StandardCharsets.UTF_8));
         assertEquals("CSV", job.get("fileType").asText());
         assertFalse(job.has("llmProvider"));
         JsonNode finished = awaitImport(job.get("id").asLong());
@@ -307,45 +307,45 @@ class ImportIntegrationTest {
         JsonNode drafts = candidates(job.get("id").asLong());
         assertEquals("What is a HashMap?", drafts.get(0).get("title").asText());
         assertEquals("<p>A hash table, keyed by hashCode()</p>", drafts.get(0).get("answerHtml").asText());
-        assertEquals("Collections", drafts.get(0).get("suggestedTopicPath").asText());
+        assertEquals("Collections", drafts.get(0).get("suggestedSubtopicPath").asText());
         assertEquals("<p>What does &lt;b&gt;final&lt;/b&gt; do?</p>", drafts.get(1).get("questionHtml").asText());
-        assertEquals("Java > Keywords", drafts.get(1).get("suggestedTopicPath").asText());
-        assertFalse(drafts.get(2).has("suggestedTopicPath"));
+        assertEquals("Java > Keywords", drafts.get(1).get("suggestedSubtopicPath").asText());
+        assertFalse(drafts.get(2).has("suggestedSubtopicPath"));
         assertFalse(drafts.get(0).has("confidence"));
 
         assertEquals("APPROVED", drafts.get(0).get("status").asText());
-        JsonNode questions = readJson(get("/api/v1/subjects/" + subjectId + "/items"));
+        JsonNode questions = readJson(get("/api/v1/topics/" + topicId + "/items"));
         assertEquals(3, questions.get("totalItems").asInt());
-        JsonNode tree = readJson(get("/api/v1/subjects/" + subjectId + "/topics"));
-        List<String> topicNames = new java.util.ArrayList<>();
-        tree.forEach(node -> topicNames.add(node.get("name").asText()));
-        assertTrue(topicNames.containsAll(List.of("Collections", "Java", "java-questions")), topicNames.toString());
+        JsonNode tree = readJson(get("/api/v1/topics/" + topicId + "/subtopics"));
+        List<String> subtopicNames = new java.util.ArrayList<>();
+        tree.forEach(node -> subtopicNames.add(node.get("name").asText()));
+        assertTrue(subtopicNames.containsAll(List.of("Collections", "Java", "java-questions")), subtopicNames.toString());
         assertEquals(1, jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM study_track.import_jobs WHERE file_type = 'CSV' AND llm_provider IS NULL", Integer.class));
         assertEquals(3, jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM study_track.questions WHERE subject_id = ? AND user_id = 1", Integer.class, subjectId));
+                "SELECT COUNT(*) FROM study_track.questions WHERE topic_id = ? AND user_id = 1", Integer.class, topicId));
 
         // Uploading the same questions again saves only the new one; the repeats are marked DUPLICATE.
         String again = "What is a HashMap?,Same question again\nWhat is a HashMap?,And once more\nBrand new?,Yes\n";
-        JsonNode second = awaitImport(upload(subjectId, "again.csv", again.getBytes(StandardCharsets.UTF_8))
+        JsonNode second = awaitImport(upload(topicId, "again.csv", again.getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
         assertEquals("COMPLETED", second.get("status").asText());
         assertEquals(1, second.get("candidates").get("approved").asInt());
         assertEquals(2, second.get("candidates").get("duplicates").asInt());
         assertEquals(0, second.get("candidates").get("open").asInt());
-        assertEquals(4, readJson(get("/api/v1/subjects/" + subjectId + "/items")).get("totalItems").asInt());
+        assertEquals(4, readJson(get("/api/v1/topics/" + topicId + "/items")).get("totalItems").asInt());
     }
 
     @Test
     void csvWithoutQuestionsOrWithAnOpenQuoteFails() throws Exception {
-        long subjectId = api.createSubject("Bad CSV");
+        long topicId = api.createTopic("Bad CSV");
 
-        JsonNode empty = awaitImport(upload(subjectId, "empty.csv", "question,answer\n".getBytes(StandardCharsets.UTF_8))
+        JsonNode empty = awaitImport(upload(topicId, "empty.csv", "question,answer\n".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
         assertEquals("FAILED", empty.get("status").asText());
         assertTrue(empty.get("errorMessage").asText().startsWith("No questions were found"));
 
-        JsonNode broken = awaitImport(upload(subjectId, "broken.csv", "q,\"never closed\n".getBytes(StandardCharsets.UTF_8))
+        JsonNode broken = awaitImport(upload(topicId, "broken.csv", "q,\"never closed\n".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
         assertEquals("FAILED", broken.get("status").asText());
         assertEquals("The CSV could not be read: Line 1 opens a quote (\") that is never closed.",
@@ -354,10 +354,10 @@ class ImportIntegrationTest {
 
     @Test
     void pdfPagesAreSentAsText() throws Exception {
-        long subjectId = api.createSubject("Pdf");
+        long topicId = api.createTopic("Pdf");
         byte[] pdf = TestDocuments.pdfWithPages(List.of("First page question", "Second page answer"));
 
-        JsonNode finished = awaitImport(upload(subjectId, "scan.pdf", pdf).get("id").asLong());
+        JsonNode finished = awaitImport(upload(topicId, "scan.pdf", pdf).get("id").asLong());
 
         assertEquals("COMPLETED", finished.get("status").asText());
         String prompt = fakeLlm.getRequests().getFirst().userPrompt();
@@ -368,24 +368,24 @@ class ImportIntegrationTest {
 
     @Test
     void rejectsUnsupportedFilesAndUnavailableLlm() throws Exception {
-        long subjectId = api.createSubject("Rejects");
-        uploadExpecting(subjectId, "tool.exe", new byte[]{1, 2, 3}, status().isUnsupportedMediaType());
-        uploadExpecting(subjectId, "fake.pdf", "plain text".getBytes(StandardCharsets.UTF_8),
+        long topicId = api.createTopic("Rejects");
+        uploadExpecting(topicId, "tool.exe", new byte[]{1, 2, 3}, status().isUnsupportedMediaType());
+        uploadExpecting(topicId, "fake.pdf", "plain text".getBytes(StandardCharsets.UTF_8),
                 status().isUnsupportedMediaType());
-        uploadExpecting(subjectId, "empty.txt", new byte[0], status().isBadRequest());
-        uploadExpecting(subjectId, "big.txt", "x".repeat(1_048_577).getBytes(StandardCharsets.UTF_8),
+        uploadExpecting(topicId, "empty.txt", new byte[0], status().isBadRequest());
+        uploadExpecting(topicId, "big.txt", "x".repeat(1_048_577).getBytes(StandardCharsets.UTF_8),
                 status().isPayloadTooLarge());
         uploadExpecting(999_999L, "a.txt", "a".getBytes(StandardCharsets.UTF_8), status().isNotFound());
 
         fakeLlm.failClientCreation(new LlmException(LlmException.Reason.CONFIGURATION,
                 "ANTHROPIC_API_KEY is not set on the server"));
-        uploadExpecting(subjectId, "a.txt", "a".getBytes(StandardCharsets.UTF_8), status().isConflict())
+        uploadExpecting(topicId, "a.txt", "a".getBytes(StandardCharsets.UTF_8), status().isConflict())
                 .andExpect(jsonPath("$.message").value("ANTHROPIC_API_KEY is not set on the server"));
         fakeLlm.reset();
 
         putJson("/api/v1/settings/llm", "{\"provider\":\"OLLAMA\",\"model\":\"llama3.1\",\"enabled\":false}",
                 status().isOk());
-        uploadExpecting(subjectId, "a.txt", "a".getBytes(StandardCharsets.UTF_8), status().isConflict())
+        uploadExpecting(topicId, "a.txt", "a".getBytes(StandardCharsets.UTF_8), status().isConflict())
                 .andExpect(jsonPath("$.message").value("Imports are switched off in Settings"));
         assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM study_track.import_jobs", Integer.class));
         mvc.perform(get("/api/v1/imports/999999")).andExpect(status().isNotFound());
@@ -393,11 +393,11 @@ class ImportIntegrationTest {
 
     @Test
     void importUsesTheSavedProviderAndModel() throws Exception {
-        long subjectId = api.createSubject("Ollama");
+        long topicId = api.createTopic("Ollama");
         putJson("/api/v1/settings/llm", "{\"provider\":\"OLLAMA\",\"model\":\"qwen2.5\",\"baseUrl\":\"http://gpu-box:11434/\"}",
                 status().isOk());
 
-        JsonNode finished = awaitImport(upload(subjectId, "a.txt", "a".getBytes(StandardCharsets.UTF_8))
+        JsonNode finished = awaitImport(upload(topicId, "a.txt", "a".getBytes(StandardCharsets.UTF_8))
                 .get("id").asLong());
 
         assertEquals("OLLAMA", finished.get("llmProvider").asText());
@@ -405,18 +405,18 @@ class ImportIntegrationTest {
         assertEquals("http://gpu-box:11434", fakeLlm.getCreatedFor().getLast().baseUrl());
     }
 
-    private JsonNode upload(long subjectId, String fileName, byte[] content) throws Exception {
-        String body = uploadExpecting(subjectId, fileName, content, status().isAccepted())
+    private JsonNode upload(long topicId, String fileName, byte[] content) throws Exception {
+        String body = uploadExpecting(topicId, fileName, content, status().isAccepted())
                 .andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(body);
     }
 
-    private org.springframework.test.web.servlet.ResultActions uploadExpecting(long subjectId, String fileName,
+    private org.springframework.test.web.servlet.ResultActions uploadExpecting(long topicId, String fileName,
                                                                               byte[] content, ResultMatcher expected)
             throws Exception {
         return mvc.perform(multipart("/api/v1/imports")
                         .file(new MockMultipartFile("file", fileName, "application/octet-stream", content))
-                        .param("subjectId", String.valueOf(subjectId)))
+                        .param("topicId", String.valueOf(topicId)))
                 .andExpect(expected);
     }
 

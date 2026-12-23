@@ -25,14 +25,14 @@ public class StudyItemEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "subtopic_id", nullable = false)
+    private Long subtopicId;
+
+    /** Always the subtopic's topic; set together with the subtopic by {@link #placeInSubtopic}. */
     @Column(name = "topic_id", nullable = false)
     private Long topicId;
 
-    /** Always the topic's subject; set together with the topic by {@link #placeInTopic}. */
-    @Column(name = "subject_id", nullable = false)
-    private Long subjectId;
-
-    /** Always the owner of the subject. */
+    /** Always the owner of the topic. */
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
@@ -113,22 +113,22 @@ public class StudyItemEntity {
         return id;
     }
 
-    public Long getTopicId() {
-        return topicId;
+    public Long getSubtopicId() {
+        return subtopicId;
     }
 
-    public Long getSubjectId() {
-        return subjectId;
+    public Long getTopicId() {
+        return topicId;
     }
 
     public Long getUserId() {
         return userId;
     }
 
-    /** Puts the item in a topic and keeps the subject and owner columns in step with it. */
-    public void placeInTopic(Long topicId, Long subjectId, Long userId) {
+    /** Puts the item in a subtopic and keeps the topic and owner columns in step with it. */
+    public void placeInSubtopic(Long subtopicId, Long topicId, Long userId) {
+        this.subtopicId = subtopicId;
         this.topicId = topicId;
-        this.subjectId = subjectId;
         this.userId = userId;
     }
 

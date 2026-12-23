@@ -10,8 +10,8 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 @Entity
-@Table(name = "topic_progress")
-public class TopicProgressEntity {
+@Table(name = "subtopic_progress")
+public class SubtopicProgressEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -19,8 +19,8 @@ public class TopicProgressEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long userId;
 
-    @Column(name = "topic_id", nullable = false, updatable = false)
-    private Long topicId;
+    @Column(name = "subtopic_id", nullable = false, updatable = false)
+    private Long subtopicId;
 
     @Column(nullable = false)
     private boolean completed;
@@ -28,16 +28,16 @@ public class TopicProgressEntity {
     @Column(name = "completed_at")
     private Instant completedAt;
 
-    protected TopicProgressEntity() {
+    protected SubtopicProgressEntity() {
     }
 
-    public TopicProgressEntity(Long userId, Long topicId) {
+    public SubtopicProgressEntity(Long userId, Long subtopicId) {
         this.userId = userId;
-        this.topicId = topicId;
+        this.subtopicId = subtopicId;
     }
 
-    public Long getTopicId() {
-        return topicId;
+    public Long getSubtopicId() {
+        return subtopicId;
     }
 
     public boolean isCompleted() {
@@ -48,7 +48,7 @@ public class TopicProgressEntity {
         return completedAt;
     }
 
-    /** Marks the topic complete at {@code completedAt}, or clears the mark when it is null. */
+    /** Marks the subtopic complete at {@code completedAt}, or clears the mark when it is null. */
     public void setCompletedAt(Instant completedAt) {
         this.completed = completedAt != null;
         this.completedAt = completedAt;

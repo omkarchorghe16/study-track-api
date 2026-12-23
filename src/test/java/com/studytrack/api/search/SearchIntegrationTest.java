@@ -33,22 +33,22 @@ class SearchIntegrationTest {
     @Autowired
     private ItemSearchRepository itemSearchRepository;
 
-    private long javaSubject;
+    private long javaTopic;
     private long hashMapItem;
 
     @BeforeEach
     void createItems() throws Exception {
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.tags");
         StudyApiClient api = new StudyApiClient(mvc, objectMapper);
-        javaSubject = api.createSubject("Java");
-        long collections = api.createTopic(javaSubject, null, "Collections");
+        javaTopic = api.createTopic("Java");
+        long collections = api.createSubtopic(javaTopic, null, "Collections");
         hashMapItem = createItem(collections, "HashMap internals", "<p>How does a HashMap store entries?</p>",
                 "<p>An array of buckets; each bucket holds a linked list or a tree.</p>");
         createItem(collections, "ArrayList growth", "<p>How does an ArrayList grow?</p>",
                 "<p>It copies into an array about 1.5 times larger, unlike a hash table.</p>");
-        long pythonTopic = api.createTopic(api.createSubject("Python"), null, "Dicts");
-        createItem(pythonTopic, "Dict lookup", "<p>How is a dict implemented?</p>", "<p>As a hash table with open addressing.</p>");
+        long pythonSubtopic = api.createSubtopic(api.createTopic("Python"), null, "Dicts");
+        createItem(pythonSubtopic, "Dict lookup", "<p>How is a dict implemented?</p>", "<p>As a hash table with open addressing.</p>");
     }
 
     @Test
@@ -62,8 +62,8 @@ class SearchIntegrationTest {
                 .andExpect(jsonPath("$.query").value("bucket"))
                 .andExpect(jsonPath("$.totalItems").value(1))
                 .andExpect(jsonPath("$.items[0].itemId").value(hashMapItem))
-                .andExpect(jsonPath("$.items[0].subjectName").value("Java"))
-                .andExpect(jsonPath("$.items[0].topicName").value("Collections"))
+                .andExpect(jsonPath("$.items[0].topicName").value("Java"))
+                .andExpect(jsonPath("$.items[0].subtopicName").value("Collections"))
                 .andExpect(jsonPath("$.items[0].status").value("LEARNING"))
                 .andExpect(jsonPath("$.items[0].itemType").value("QUESTION"))
                 .andExpect(jsonPath("$.items[0].snippet[0].text").value("An array of "))
@@ -85,14 +85,14 @@ class SearchIntegrationTest {
     }
 
     @Test
-    void filtersBySubjectAndPages() throws Exception {
-        mvc.perform(get("/api/v1/items/search").param("q", "hash").param("subjectId", String.valueOf(javaSubject))
+    void filtersByTopicAndPages() throws Exception {
+        mvc.perform(get("/api/v1/items/search").param("q", "hash").param("topicId", String.valueOf(javaTopic))
                         .param("size", "1").param("page", "1"))
                 .andExpect(jsonPath("$.totalItems").value(2))
                 .andExpect(jsonPath("$.totalPages").value(2))
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].title").value("ArrayList growth"));
-        mvc.perform(get("/api/v1/items/search").param("q", "hash").param("subjectId", "999999"))
+        mvc.perform(get("/api/v1/items/search").param("q", "hash").param("topicId", "999999"))
                 .andExpect(status().isNotFound());
     }
 
@@ -107,9 +107,9 @@ class SearchIntegrationTest {
         assertFalse(itemSearchRepository.isFullTextSearch());
     }
 
-    private long createItem(long topicId, String title, String questionHtml, String answerHtml) throws Exception {
+    private long createItem(long subtopicId, String title, String questionHtml, String answerHtml) throws Exception {
         String body = mvc.perform(post("/api/v1/items").contentType(MediaType.APPLICATION_JSON).content(
-                        objectMapper.writeValueAsString(java.util.Map.of("topicId", topicId, "itemType", "QUESTION",
+                        objectMapper.writeValueAsString(java.util.Map.of("subtopicId", subtopicId, "itemType", "QUESTION",
                                 "title", title, "questionHtml", questionHtml, "answerHtml", answerHtml))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();

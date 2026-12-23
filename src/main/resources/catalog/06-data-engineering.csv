@@ -1,4 +1,4 @@
-track,subject,topic_path
+track,topic,subtopic_path
 Data Engineer,SQL and Databases,SQL fundamentals > Joins
 Data Engineer,SQL and Databases,SQL fundamentals > Aggregations and GROUP BY
 Data Engineer,SQL and Databases,SQL fundamentals > Subqueries and CTEs

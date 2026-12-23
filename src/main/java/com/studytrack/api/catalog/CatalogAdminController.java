@@ -34,10 +34,10 @@ public class CatalogAdminController {
     }
 
     @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Import tracks, subjects and topics from a CSV",
-            description = "Columns: track, subject, optional topic_path, and optional question, answer, difficulty (a starter "
-                    + "question under that topic). Adds what is missing; existing rows and "
-                    + "user data are never changed or deleted. Rows without a track or subject are reported, not imported.")
+    @Operation(summary = "Import tracks, topics and subtopics from a CSV",
+            description = "Columns: track, topic, optional subtopic_path, and optional question, answer, difficulty (a starter "
+                    + "question under that subtopic). Adds what is missing; existing rows and "
+                    + "user data are never changed or deleted. Rows without a track or topic are reported, not imported.")
     @ApiResponse(responseCode = "400", description = "Not a readable CSV (for example an unclosed quote)")
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")
     public CatalogImportResponse importCatalogCsv(@RequestPart("file") MultipartFile file) throws IOException {
@@ -45,7 +45,7 @@ public class CatalogAdminController {
     }
 
     @GetMapping("/visibility")
-    @Operation(summary = "Every track and subject with its visibility, hidden ones included")
+    @Operation(summary = "Every track and topic with its visibility, hidden ones included")
     public List<AdminCatalogTrackResponse> listCatalogVisibility() {
         return catalogAdminService.listCatalogVisibility();
     }
@@ -57,10 +57,10 @@ public class CatalogAdminController {
         catalogAdminService.setTrackVisible(trackId, request.visible());
     }
 
-    @PatchMapping("/subjects/{catalogSubjectId}")
+    @PatchMapping("/topics/{catalogTopicId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Show or hide a catalog subject")
-    public void setSubjectVisible(@PathVariable Long catalogSubjectId, @Valid @RequestBody VisibilityRequest request) {
-        catalogAdminService.setSubjectVisible(catalogSubjectId, request.visible());
+    @Operation(summary = "Show or hide a catalog topic")
+    public void setTopicVisible(@PathVariable Long catalogTopicId, @Valid @RequestBody VisibilityRequest request) {
+        catalogAdminService.setTopicVisible(catalogTopicId, request.visible());
     }
 }

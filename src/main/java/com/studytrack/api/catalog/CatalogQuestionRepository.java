@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface CatalogQuestionRepository extends JpaRepository<CatalogQuestionEntity, Long> {
 
-    List<CatalogQuestionEntity> findByCatalogTopicIdOrderBySortOrderAscIdAsc(Long catalogTopicId);
+    List<CatalogQuestionEntity> findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(Long catalogSubtopicId);
 
-    List<CatalogQuestionEntity> findByCatalogTopicIdInOrderBySortOrderAscIdAsc(Collection<Long> catalogTopicIds);
+    List<CatalogQuestionEntity> findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(Collection<Long> catalogSubtopicIds);
 }

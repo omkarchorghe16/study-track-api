@@ -16,47 +16,47 @@ public interface ItemProgressRepository extends JpaRepository<ItemProgressEntity
     Optional<ItemProgressEntity> findByUserIdAndItemId(Long userId, Long itemId);
 
     /**
-     * Flashcards of a subject that are due before {@code dueBefore}: reviews scheduled before then
-     * (overdue first), then items never reviewed that are not DONE, in topic and item order.
+     * Flashcards of a topic that are due before {@code dueBefore}: reviews scheduled before then
+     * (overdue first), then items never reviewed that are not DONE, in subtopic and item order.
      */
     @Query("""
-            select i.id as id, i.topicId as topicId, t.name as topicName, i.itemType as itemType,
+            select i.id as id, i.subtopicId as subtopicId, t.name as subtopicName, i.itemType as itemType,
                    i.title as title, i.questionHtml as questionHtml, i.answerHtml as answerHtml,
                    i.notesHtml as notesHtml, i.difficulty as difficulty, p.status as status,
                    p.reviewCount as reviewCount, p.nextReviewAt as nextReviewAt
             from StudyItemEntity i
-            join TopicEntity t on t.id = i.topicId
+            join SubtopicEntity t on t.id = i.subtopicId
             left join ItemProgressEntity p on p.itemId = i.id and p.userId = :userId
-            where t.subjectId = :subjectId
+            where t.topicId = :topicId
               and (p.nextReviewAt < :dueBefore
                    or (p.nextReviewAt is null and (p.id is null or p.status <> com.studytrack.api.item.ItemStatus.DONE)))
             order by case when p.nextReviewAt is null then 1 else 0 end, p.nextReviewAt,
                      t.sortOrder, t.id, i.sortOrder, i.id
             """)
-    List<DueItemRow> findDueItems(Long subjectId, Long userId, Instant dueBefore, Pageable pageable);
+    List<DueItemRow> findDueItems(Long topicId, Long userId, Instant dueBefore, Pageable pageable);
 
-    /** Due and new flashcard counts per subject, with the same rule as {@link #findDueItems}. */
+    /** Due and new flashcard counts per topic, with the same rule as {@link #findDueItems}. */
     @Query("""
-            select t.subjectId as subjectId,
+            select t.topicId as topicId,
                    sum(case when p.nextReviewAt < :dueBefore then 1 else 0 end) as dueCount,
                    sum(case when p.nextReviewAt is null then 1 else 0 end) as newCount
             from StudyItemEntity i
-            join TopicEntity t on t.id = i.topicId
-            join SubjectEntity s on s.id = t.subjectId
+            join SubtopicEntity t on t.id = i.subtopicId
+            join TopicEntity s on s.id = t.topicId
             left join ItemProgressEntity p on p.itemId = i.id and p.userId = :userId
             where s.userId = :userId
               and (p.nextReviewAt < :dueBefore
                    or (p.nextReviewAt is null and (p.id is null or p.status <> com.studytrack.api.item.ItemStatus.DONE)))
-            group by t.subjectId
+            group by t.topicId
             """)
-    List<SubjectDueCount> countDueItemsBySubject(Long userId, Instant dueBefore);
+    List<TopicDueCount> countDueItemsByTopic(Long userId, Instant dueBefore);
 
     interface DueItemRow {
         Long getId();
 
-        Long getTopicId();
+        Long getSubtopicId();
 
-        String getTopicName();
+        String getSubtopicName();
 
         ItemType getItemType();
 
@@ -77,8 +77,8 @@ public interface ItemProgressRepository extends JpaRepository<ItemProgressEntity
         Instant getNextReviewAt();
     }
 
-    interface SubjectDueCount {
-        Long getSubjectId();
+    interface TopicDueCount {
+        Long getTopicId();
 
         long getDueCount();
 

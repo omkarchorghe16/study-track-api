@@ -42,14 +42,14 @@ public class ImportController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Start an import",
-            description = "Uploads a .docx, .pdf, .md or .txt file (at most 20 MB) for a subject. Processing runs in the background; poll GET /imports/{id}.")
+            description = "Uploads a .docx, .pdf, .md or .txt file (at most 20 MB) for a topic. Processing runs in the background; poll GET /imports/{id}.")
     @ApiResponse(responseCode = "202", description = "Job created; processing has started")
     @ApiResponse(responseCode = "409", description = "Imports are switched off, or the LLM is not configured (for example a missing API key)")
     @ApiResponse(responseCode = "413", description = "File too large")
     @ApiResponse(responseCode = "415", description = "Not a supported document")
     public ResponseEntity<ImportJobResponse> createImport(@RequestPart("file") MultipartFile file,
-                                                          @RequestParam Long subjectId) {
-        ImportJobResponse job = importService.createImport(file, subjectId);
+                                                          @RequestParam Long topicId) {
+        ImportJobResponse job = importService.createImport(file, topicId);
         return ResponseEntity.accepted().location(URI.create("/api/v1/imports/" + job.id())).body(job);
     }
 
@@ -72,7 +72,7 @@ public class ImportController {
     }
 
     @PutMapping("/{importId}/candidates/{candidateId}")
-    @Operation(summary = "Edit a candidate", description = "Replaces its content and target topic and marks it EDITED. HTML is sanitised.")
+    @Operation(summary = "Edit a candidate", description = "Replaces its content and target subtopic and marks it EDITED. HTML is sanitised.")
     @ApiResponse(responseCode = "409", description = "Still running, or the candidate was already approved or rejected")
     public CandidateResponse updateCandidate(@PathVariable Long importId, @PathVariable Long candidateId,
                                              @Valid @RequestBody CandidateRequest request) {
@@ -80,7 +80,7 @@ public class ImportController {
     }
 
     @PostMapping("/{importId}/approve")
-    @Operation(summary = "Approve candidates", description = "Creates missing topics and the items, and links their images. Already approved or rejected candidates are skipped.")
+    @Operation(summary = "Approve candidates", description = "Creates missing subtopics and the items, and links their images. Already approved or rejected candidates are skipped.")
     public ApproveResponse approveCandidates(@PathVariable Long importId,
                                              @Valid @RequestBody CandidateSelectionRequest request) {
         return importService.approveCandidates(importId, request);

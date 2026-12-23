@@ -9,10 +9,10 @@ import com.studytrack.api.item.ItemDtos.ItemRequest;
 import com.studytrack.api.item.ItemDtos.ItemResponse;
 import com.studytrack.api.item.ItemDtos.ItemSummaryResponse;
 import com.studytrack.api.media.MediaService;
-import com.studytrack.api.subject.SubjectEntity;
-import com.studytrack.api.subject.SubjectService;
 import com.studytrack.api.topic.TopicEntity;
 import com.studytrack.api.topic.TopicService;
+import com.studytrack.api.subtopic.SubtopicEntity;
+import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.user.CurrentUser;
 import java.util.HashMap;
 import org.springframework.data.domain.Page;
@@ -37,47 +37,47 @@ public class ItemService {
 
     private final StudyItemRepository studyItemRepository;
     private final TagRepository tagRepository;
+    private final SubtopicService subtopicService;
     private final TopicService topicService;
-    private final SubjectService subjectService;
     private final MediaService mediaService;
     private final HtmlSanitizer htmlSanitizer;
     private final CurrentUser currentUser;
 
     public ItemService(StudyItemRepository studyItemRepository, TagRepository tagRepository,
-                       TopicService topicService, SubjectService subjectService, MediaService mediaService,
+                       SubtopicService subtopicService, TopicService topicService, MediaService mediaService,
                        HtmlSanitizer htmlSanitizer, CurrentUser currentUser) {
         this.studyItemRepository = studyItemRepository;
         this.tagRepository = tagRepository;
+        this.subtopicService = subtopicService;
         this.topicService = topicService;
-        this.subjectService = subjectService;
         this.mediaService = mediaService;
         this.htmlSanitizer = htmlSanitizer;
         this.currentUser = currentUser;
     }
 
     /**
-     * One page of the topic's items. With {@code includeSubtopics} the items of all its subtopics (at every depth)
-     * are listed too, ordered by topic, then item.
+     * One page of the subtopic's items. With {@code includeSubtopics} the items of all its subtopics (at every depth)
+     * are listed too, ordered by subtopic, then item.
      */
     @Transactional(readOnly = true)
-    public ItemPageResponse listTopicItems(Long topicId, boolean includeSubtopics, Difficulty difficulty, String tag,
+    public ItemPageResponse listSubtopicItems(Long subtopicId, boolean includeSubtopics, Difficulty difficulty, String tag,
                                           ItemStatus status, int page, int size) {
-        TopicEntity topic = topicService.findOwnedTopic(topicId);
-        List<Long> topicIds = includeSubtopics ? topicService.findSubtreeTopicIds(topic.getId()) : List.of(topic.getId());
+        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
+        List<Long> subtopicIds = includeSubtopics ? subtopicService.findSubtreeSubtopicIds(subtopic.getId()) : List.of(subtopic.getId());
         String tagName = tag == null || tag.isBlank() ? null : normalizeTag(tag);
         long userId = currentUser.getUserId();
-        Page<StudyItemEntity> items = studyItemRepository.findTopicItems(topicIds, difficulty, tagName, status,
+        Page<StudyItemEntity> items = studyItemRepository.findSubtopicItems(subtopicIds, difficulty, tagName, status,
                 status == ItemStatus.NOT_STARTED, userId, PageRequest.of(page, size));
         return toPage(items, page, size);
     }
 
-    /** One page of the items of all the subject's topics, ordered by topic, then item. */
+    /** One page of the items of all the topic's subtopics, ordered by subtopic, then item. */
     @Transactional(readOnly = true)
-    public ItemPageResponse listSubjectItems(Long subjectId, Difficulty difficulty, String tag, ItemStatus status,
+    public ItemPageResponse listTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
                                             int page, int size) {
-        SubjectEntity subject = subjectService.findOwnedSubject(subjectId);
+        TopicEntity topic = topicService.findOwnedTopic(topicId);
         String tagName = tag == null || tag.isBlank() ? null : normalizeTag(tag);
-        Page<StudyItemEntity> items = studyItemRepository.findSubjectItems(subject.getId(), difficulty, tagName, status,
+        Page<StudyItemEntity> items = studyItemRepository.findTopicItems(topic.getId(), difficulty, tagName, status,
                 status == ItemStatus.NOT_STARTED, currentUser.getUserId(), PageRequest.of(page, size));
         return toPage(items, page, size);
     }
@@ -94,7 +94,7 @@ public class ItemService {
     @Transactional(readOnly = true)
     public ItemResponse getItem(Long itemId) {
         StudyItemEntity item = findOwnedItem(itemId);
-        return toResponse(item, topicService.findOwnedTopic(item.getTopicId()));
+        return toResponse(item, subtopicService.findOwnedSubtopic(item.getSubtopicId()));
     }
 
     @Transactional
@@ -113,11 +113,11 @@ public class ItemService {
                                           Difficulty difficulty) {
     }
 
-    /** Creates the questions in the topic after its existing items, source CATALOG; returns how many were created. */
+    /** Creates the questions in the subtopic after its existing items, source CATALOG; returns how many were created. */
     @Transactional
-    public int createCatalogQuestions(Long topicId, List<CatalogQuestionTemplate> questions) {
+    public int createCatalogQuestions(Long subtopicId, List<CatalogQuestionTemplate> questions) {
         for (CatalogQuestionTemplate question : questions) {
-            ItemRequest request = new ItemRequest(topicId, ItemType.QUESTION, question.title(),
+            ItemRequest request = new ItemRequest(subtopicId, ItemType.QUESTION, question.title(),
                     question.questionHtml(), question.answerHtml(), null, question.difficulty(), List.of(), null);
             createItem(request, new StudyItemEntity(ItemSource.CATALOG));
         }
@@ -125,61 +125,61 @@ public class ItemService {
     }
 
     /**
-     * Ids of existing items in the subject with the given content hashes ({@link ItemContent#computeContentHash}),
+     * Ids of existing items in the topic with the given content hashes ({@link ItemContent#computeContentHash}),
      * keyed by hash; used to flag duplicate import candidates.
      */
     @Transactional(readOnly = true)
-    public Map<String, Long> findItemIdsByContentHash(Long subjectId, Collection<String> contentHashes) {
+    public Map<String, Long> findItemIdsByContentHash(Long topicId, Collection<String> contentHashes) {
         if (contentHashes.isEmpty()) {
             return Map.of();
         }
-        return studyItemRepository.findContentHashMatches(subjectId, contentHashes).stream()
+        return studyItemRepository.findContentHashMatches(topicId, contentHashes).stream()
                 .collect(Collectors.toMap(StudyItemRepository.ContentHashMatch::getContentHash,
                         StudyItemRepository.ContentHashMatch::getItemId));
     }
 
     /**
-     * Items of the topic's subject that have the same question as the one being written (same
+     * Items of the subtopic's topic that have the same question as the one being written (same
      * {@link ItemContent#computeContentHash content hash}), at most {@value #MAX_DUPLICATES}.
      */
     @Transactional(readOnly = true)
     public List<DuplicateItemResponse> findDuplicateItems(DuplicateCheckRequest request) {
-        TopicEntity topic = topicService.findOwnedTopic(request.topicId());
+        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(request.subtopicId());
         String contentHash = ItemContent.computeContentHash(request.title(),
                 htmlSanitizer.sanitizeHtml(request.questionHtml()));
         Long excludedItemId = request.itemId() == null ? -1L : request.itemId();
-        return studyItemRepository.findDuplicates(topic.getSubjectId(), contentHash, excludedItemId,
+        return studyItemRepository.findDuplicates(subtopic.getTopicId(), contentHash, excludedItemId,
                         PageRequest.of(0, MAX_DUPLICATES)).stream()
-                .map(row -> new DuplicateItemResponse(row.getId(), row.getTitle(), row.getTopicId(), row.getTopicName()))
+                .map(row -> new DuplicateItemResponse(row.getId(), row.getTitle(), row.getSubtopicId(), row.getSubtopicName()))
                 .toList();
     }
 
     private ItemResponse createItem(ItemRequest request, StudyItemEntity item) {
-        TopicEntity topic = topicService.findOwnedTopic(request.topicId());
-        applyRequest(item, request, topic);
+        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(request.subtopicId());
+        applyRequest(item, request, subtopic);
         item.setSortOrder(request.sortOrder() != null
                 ? request.sortOrder()
-                : studyItemRepository.findMaxSortOrder(topic.getId()) + 1);
+                : studyItemRepository.findMaxSortOrder(subtopic.getId()) + 1);
         StudyItemEntity saved = studyItemRepository.save(item);
         linkMedia(saved);
-        return toResponse(saved, topic);
+        return toResponse(saved, subtopic);
     }
 
-    /** Replaces every field; changing {@code topicId} moves the item to another topic of the current user. */
+    /** Replaces every field; changing {@code subtopicId} moves the item to another subtopic of the current user. */
     @Transactional
     public ItemResponse replaceItem(Long itemId, ItemRequest request) {
         StudyItemEntity item = findOwnedItem(itemId);
-        TopicEntity topic = topicService.findOwnedTopic(request.topicId());
-        boolean topicChanged = !topic.getId().equals(item.getTopicId());
-        applyRequest(item, request, topic);
+        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(request.subtopicId());
+        boolean subtopicChanged = !subtopic.getId().equals(item.getSubtopicId());
+        applyRequest(item, request, subtopic);
         if (request.sortOrder() != null) {
             item.setSortOrder(request.sortOrder());
-        } else if (topicChanged) {
-            item.setSortOrder(studyItemRepository.findMaxSortOrder(topic.getId()) + 1);
+        } else if (subtopicChanged) {
+            item.setSortOrder(studyItemRepository.findMaxSortOrder(subtopic.getId()) + 1);
         }
         StudyItemEntity saved = studyItemRepository.saveAndFlush(item);
         linkMedia(saved);
-        return toResponse(saved, topic);
+        return toResponse(saved, subtopic);
     }
 
     /** Deletes the item and the images used in it. */
@@ -198,13 +198,13 @@ public class ItemService {
         mediaService.linkItemMedia(item.getId(), mediaIds);
     }
 
-    /** Returns the item if its topic belongs to the current user; other users' items are reported as missing. */
+    /** Returns the item if its subtopic belongs to the current user; other users' items are reported as missing. */
     @Transactional(readOnly = true)
     public StudyItemEntity findOwnedItem(Long itemId) {
         StudyItemEntity item = studyItemRepository.findById(itemId)
                 .orElseThrow(() -> itemNotFound(itemId));
         try {
-            topicService.findOwnedTopic(item.getTopicId());
+            subtopicService.findOwnedSubtopic(item.getSubtopicId());
         } catch (NoSuchElementException exception) {
             throw itemNotFound(itemId);
         }
@@ -215,11 +215,11 @@ public class ItemService {
         return new NoSuchElementException("Item " + itemId + " not found");
     }
 
-    private void applyRequest(StudyItemEntity item, ItemRequest request, TopicEntity topic) {
+    private void applyRequest(StudyItemEntity item, ItemRequest request, SubtopicEntity subtopic) {
         String title = request.title().strip();
         String questionHtml = htmlSanitizer.sanitizeHtml(request.questionHtml());
         String answerHtml = htmlSanitizer.sanitizeHtml(request.answerHtml());
-        item.placeInTopic(topic.getId(), topic.getSubjectId(), currentUser.getUserId());
+        item.placeInSubtopic(subtopic.getId(), subtopic.getTopicId(), currentUser.getUserId());
         item.setItemType(request.itemType());
         item.setTitle(title);
         item.setQuestionHtml(questionHtml);
@@ -282,19 +282,19 @@ public class ItemService {
 
     private ItemSummaryResponse toSummary(StudyItemEntity item, ItemProgressResponse progress) {
         boolean hasAnswer = item.getAnswerPlain() != null || item.getAnswerHtml() != null;
-        return new ItemSummaryResponse(item.getId(), item.getTopicId(), item.getItemType(), item.getTitle(),
+        return new ItemSummaryResponse(item.getId(), item.getSubtopicId(), item.getItemType(), item.getTitle(),
                 item.getDifficulty(), sortedTagNames(item), item.getSortOrder(), hasAnswer, progress.status(),
                 progress.bookmarked(), item.getUpdatedAt());
     }
 
-    private ItemResponse toResponse(StudyItemEntity item, TopicEntity topic) {
-        List<Long> itemIds = studyItemRepository.findItemIdsInOrder(topic.getId());
+    private ItemResponse toResponse(StudyItemEntity item, SubtopicEntity subtopic) {
+        List<Long> itemIds = studyItemRepository.findItemIdsInOrder(subtopic.getId());
         int position = itemIds.indexOf(item.getId());
         Long previousItemId = position > 0 ? itemIds.get(position - 1) : null;
         Long nextItemId = position >= 0 && position < itemIds.size() - 1 ? itemIds.get(position + 1) : null;
         ItemProgressResponse progress = findProgress(List.of(item.getId()))
                 .getOrDefault(item.getId(), ItemProgressResponse.NOT_STARTED);
-        return new ItemResponse(item.getId(), topic.getId(), topic.getSubjectId(), item.getItemType(),
+        return new ItemResponse(item.getId(), subtopic.getId(), subtopic.getTopicId(), item.getItemType(),
                 item.getTitle(), item.getQuestionHtml(), item.getAnswerHtml(), item.getNotesHtml(),
                 item.getDifficulty(), item.getSource(), sortedTagNames(item), item.getSortOrder(),
                 previousItemId, nextItemId, progress, item.getCreatedAt(), item.getUpdatedAt());

@@ -18,7 +18,7 @@ public final class ItemDtos {
      * {@code sortOrder} puts a new item last, or keeps an existing item's position.
      */
     public record ItemRequest(
-            @NotNull Long topicId,
+            @NotNull Long subtopicId,
             @NotNull ItemType itemType,
             @NotBlank @Size(max = 300) String title,
             @Size(max = 500_000) String questionHtml,
@@ -29,11 +29,11 @@ public final class ItemDtos {
             @Min(0) Integer sortOrder) {
     }
 
-    /** One item in full. {@code previousItemId}/{@code nextItemId} are its neighbours in the topic, or null. */
+    /** One item in full. {@code previousItemId}/{@code nextItemId} are its neighbours in the subtopic, or null. */
     public record ItemResponse(
             Long id,
+            Long subtopicId,
             Long topicId,
-            Long subjectId,
             ItemType itemType,
             String title,
             String questionHtml,
@@ -68,7 +68,7 @@ public final class ItemDtos {
 
     public record ItemSummaryResponse(
             Long id,
-            Long topicId,
+            Long subtopicId,
             ItemType itemType,
             String title,
             Difficulty difficulty,
@@ -80,7 +80,7 @@ public final class ItemDtos {
             Instant updatedAt) {
     }
 
-    /** A page of a topic's items; {@code page} starts at 0. */
+    /** A page of a subtopic's items; {@code page} starts at 0. */
     public record ItemPageResponse(
             List<ItemSummaryResponse> items,
             int page,
@@ -94,13 +94,13 @@ public final class ItemDtos {
      * edited, which is not reported as its own duplicate.
      */
     public record DuplicateCheckRequest(
-            @NotNull Long topicId,
+            @NotNull Long subtopicId,
             @NotBlank @Size(max = 300) String title,
             @Size(max = 500_000) String questionHtml,
             Long itemId) {
     }
 
-    /** An existing item of the same subject with the same question (same content hash). */
-    public record DuplicateItemResponse(Long id, String title, Long topicId, String topicName) {
+    /** An existing item of the same topic with the same question (same content hash). */
+    public record DuplicateItemResponse(Long id, String title, Long subtopicId, String subtopicName) {
     }
 }

@@ -29,8 +29,8 @@ public class ImportCandidateEntity {
     @Column(name = "chunk_index", nullable = false, updatable = false)
     private int chunkIndex;
 
-    @Column(name = "suggested_topic_path", length = 500)
-    private String suggestedTopicPath;
+    @Column(name = "suggested_subtopic_path", length = 500)
+    private String suggestedSubtopicPath;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "question_type", nullable = false, length = 20)
@@ -68,8 +68,8 @@ public class ImportCandidateEntity {
     @Column(nullable = false, length = 10)
     private CandidateStatus status;
 
-    @Column(name = "target_topic_id")
-    private Long targetTopicId;
+    @Column(name = "target_subtopic_id")
+    private Long targetSubtopicId;
 
     @Column(name = "created_question_id")
     private Long createdItemId;
@@ -123,12 +123,12 @@ public class ImportCandidateEntity {
         return chunkIndex;
     }
 
-    public String getSuggestedTopicPath() {
-        return suggestedTopicPath;
+    public String getSuggestedSubtopicPath() {
+        return suggestedSubtopicPath;
     }
 
-    public void setSuggestedTopicPath(String suggestedTopicPath) {
-        this.suggestedTopicPath = suggestedTopicPath;
+    public void setSuggestedSubtopicPath(String suggestedSubtopicPath) {
+        this.suggestedSubtopicPath = suggestedSubtopicPath;
     }
 
     public ItemType getItemType() {
@@ -203,12 +203,12 @@ public class ImportCandidateEntity {
         this.status = status;
     }
 
-    public Long getTargetTopicId() {
-        return targetTopicId;
+    public Long getTargetSubtopicId() {
+        return targetSubtopicId;
     }
 
-    public void setTargetTopicId(Long targetTopicId) {
-        this.targetTopicId = targetTopicId;
+    public void setTargetSubtopicId(Long targetSubtopicId) {
+        this.targetSubtopicId = targetSubtopicId;
     }
 
     public Long getCreatedItemId() {

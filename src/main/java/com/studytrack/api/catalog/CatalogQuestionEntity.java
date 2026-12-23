@@ -10,7 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** A starter question with its answer under a catalog topic; both are plain text. */
+/** A starter question with its answer under a catalog subtopic; both are plain text. */
 @Entity
 @Table(name = "catalog_questions")
 public class CatalogQuestionEntity {
@@ -18,8 +18,8 @@ public class CatalogQuestionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "catalog_topic_id", nullable = false, updatable = false)
-    private Long catalogTopicId;
+    @Column(name = "catalog_subtopic_id", nullable = false, updatable = false)
+    private Long catalogSubtopicId;
 
     @Column(nullable = false, length = 1000)
     private String question;
@@ -37,9 +37,9 @@ public class CatalogQuestionEntity {
     protected CatalogQuestionEntity() {
     }
 
-    public CatalogQuestionEntity(Long catalogTopicId, String question, String answer, Difficulty difficulty,
+    public CatalogQuestionEntity(Long catalogSubtopicId, String question, String answer, Difficulty difficulty,
                                  int sortOrder) {
-        this.catalogTopicId = catalogTopicId;
+        this.catalogSubtopicId = catalogSubtopicId;
         this.question = question;
         this.answer = answer;
         this.difficulty = difficulty;
@@ -50,8 +50,8 @@ public class CatalogQuestionEntity {
         return id;
     }
 
-    public Long getCatalogTopicId() {
-        return catalogTopicId;
+    public Long getCatalogSubtopicId() {
+        return catalogSubtopicId;
     }
 
     public String getQuestion() {

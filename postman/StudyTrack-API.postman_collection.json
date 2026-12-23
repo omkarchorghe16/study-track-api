@@ -105,137 +105,26 @@
       ]
     },
     {
-      "name": "Subjects",
+      "name": "Topics",
       "item": [
         {
-          "name": "List subjects",
+          "name": "List topics",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects",
+              "raw": "{{baseUrl}}/api/v1/topics",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "subjects"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Create subject",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "subjects"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Core Java and Spring questions\",\n  \"icon\": \"\u2615\"\n}"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Subject created', function () { pm.response.to.have.status(201); });",
-                  "pm.environment.set('subjectId', pm.response.json().id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get subject",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects/{{subjectId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "subjects",
-                "{{subjectId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Replace subject",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects/{{subjectId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "subjects",
-                "{{subjectId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Updated description\",\n  \"icon\": \"\u2615\",\n  \"archived\": false\n}"
-            }
-          }
-        },
-        {
-          "name": "Get topic tree",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects/{{subjectId}}/topics",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "subjects",
-                "{{subjectId}}",
                 "topics"
               ]
             }
           }
-        }
-      ]
-    },
-    {
-      "name": "Topics",
-      "item": [
+        },
         {
           "name": "Create topic",
           "request": {
@@ -259,7 +148,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"subjectId\": {{subjectId}},\n  \"parentId\": null,\n  \"name\": \"Collections\"\n}"
+              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Core Java and Spring questions\",\n  \"icon\": \"\u2615\"\n}"
             }
           },
           "event": [
@@ -318,12 +207,123 @@
             },
             "body": {
               "mode": "raw",
+              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Updated description\",\n  \"icon\": \"\u2615\",\n  \"archived\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Get subtopic tree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/subtopics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "topics",
+                "{{topicId}}",
+                "subtopics"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subtopics",
+      "item": [
+        {
+          "name": "Create subtopic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subtopics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subtopics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topicId\": {{topicId}},\n  \"parentId\": null,\n  \"name\": \"Collections\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Subtopic created', function () { pm.response.to.have.status(201); });",
+                  "pm.environment.set('subtopicId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get subtopic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subtopics",
+                "{{subtopicId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace subtopic",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subtopics",
+                "{{subtopicId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
               "raw": "{\n  \"name\": \"Collections\",\n  \"descriptionHtml\": \"<p>Lists, sets and maps</p>\"\n}"
             }
           }
         },
         {
-          "name": "Move topic to top level",
+          "name": "Move subtopic to top level",
           "request": {
             "method": "PATCH",
             "header": [
@@ -333,15 +333,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/move",
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}/move",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "topics",
-                "{{topicId}}",
+                "subtopics",
+                "{{subtopicId}}",
                 "move"
               ]
             },
@@ -379,7 +379,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"topicId\": {{topicId}},\n  \"itemType\": \"QUESTION\",\n  \"title\": \"How does HashMap work?\",\n  \"questionHtml\": \"<p>How does a <b>HashMap</b> work?</p>\",\n  \"answerHtml\": \"<p>An array of buckets; <code>hashCode()</code> picks the bucket and <code>equals()</code> finds the key.</p>\",\n  \"difficulty\": \"MEDIUM\",\n  \"tags\": [\n    \"java\",\n    \"collections\"\n  ]\n}"
+              "raw": "{\n  \"subtopicId\": {{subtopicId}},\n  \"itemType\": \"QUESTION\",\n  \"title\": \"How does HashMap work?\",\n  \"questionHtml\": \"<p>How does a <b>HashMap</b> work?</p>\",\n  \"answerHtml\": \"<p>An array of buckets; <code>hashCode()</code> picks the bucket and <code>equals()</code> finds the key.</p>\",\n  \"difficulty\": \"MEDIUM\",\n  \"tags\": [\n    \"java\",\n    \"collections\"\n  ]\n}"
             }
           },
           "event": [
@@ -396,20 +396,20 @@
           ]
         },
         {
-          "name": "List topic items",
+          "name": "List subtopic items",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/items?difficulty=MEDIUM&tag=java&page=0&size=20&includeSubtopics=true",
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}/items?difficulty=MEDIUM&tag=java&page=0&size=20&includeSubtopics=true",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "topics",
-                "{{topicId}}",
+                "subtopics",
+                "{{subtopicId}}",
                 "items"
               ],
               "query": [
@@ -439,20 +439,20 @@
           }
         },
         {
-          "name": "List subject items",
+          "name": "List topic items",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects/{{subjectId}}/items?page=0&size=20",
+              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/items?page=0&size=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "subjects",
-                "{{subjectId}}",
+                "topics",
+                "{{topicId}}",
                 "items"
               ],
               "query": [
@@ -511,7 +511,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"topicId\": {{topicId}},\n  \"itemType\": \"QUESTION\",\n  \"title\": \"How does HashMap work internally?\",\n  \"questionHtml\": \"<p>How does a <b>HashMap</b> work?</p>\",\n  \"answerHtml\": \"<p>Buckets, hashing and tree bins (Java 8+).</p>\",\n  \"difficulty\": \"HARD\",\n  \"tags\": [\n    \"java\"\n  ]\n}"
+              "raw": "{\n  \"subtopicId\": {{subtopicId}},\n  \"itemType\": \"QUESTION\",\n  \"title\": \"How does HashMap work internally?\",\n  \"questionHtml\": \"<p>How does a <b>HashMap</b> work?</p>\",\n  \"answerHtml\": \"<p>Buckets, hashing and tree bins (Java 8+).</p>\",\n  \"difficulty\": \"HARD\",\n  \"tags\": [\n    \"java\"\n  ]\n}"
             }
           }
         },
@@ -558,7 +558,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"topicId\": {{topicId}},\n  \"title\": \"How does HashMap work?\",\n  \"questionHtml\": \"<p>How does a <b>HashMap</b> work?</p>\"\n}"
+              "raw": "{\n  \"subtopicId\": {{subtopicId}},\n  \"title\": \"How does HashMap work?\",\n  \"questionHtml\": \"<p>How does a <b>HashMap</b> work?</p>\"\n}"
             }
           },
           "event": [
@@ -719,7 +719,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"topicId\": {{topicId}},\n  \"itemType\": \"DIAGRAM\",\n  \"title\": \"Diagram with an image\",\n  \"questionHtml\": \"<p>What does this diagram show?</p>\",\n  \"answerHtml\": \"<p><img src=\\\"/api/v1/media/{{mediaId}}\\\" alt=\\\"Example diagram\\\"></p>\"\n}"
+              "raw": "{\n  \"subtopicId\": {{subtopicId}},\n  \"itemType\": \"DIAGRAM\",\n  \"title\": \"Diagram with an image\",\n  \"questionHtml\": \"<p>What does this diagram show?</p>\",\n  \"answerHtml\": \"<p><img src=\\\"/api/v1/media/{{mediaId}}\\\" alt=\\\"Example diagram\\\"></p>\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/items",
@@ -788,40 +788,40 @@
           }
         },
         {
-          "name": "Mark topic complete",
+          "name": "Mark subtopic complete",
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/complete",
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}/complete",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "topics",
-                "{{topicId}}",
+                "subtopics",
+                "{{subtopicId}}",
                 "complete"
               ]
             }
           }
         },
         {
-          "name": "Unmark topic complete",
+          "name": "Unmark subtopic complete",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/complete",
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}/complete",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "topics",
-                "{{topicId}}",
+                "subtopics",
+                "{{subtopicId}}",
                 "complete"
               ]
             }
@@ -860,7 +860,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/reviews/due?subjectId={{subjectId}}&limit=50",
+              "raw": "{{baseUrl}}/api/v1/reviews/due?topicId={{topicId}}&limit=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -872,8 +872,8 @@
               ],
               "query": [
                 {
-                  "key": "subjectId",
-                  "value": "{{subjectId}}"
+                  "key": "topicId",
+                  "value": "{{topicId}}"
                 },
                 {
                   "key": "limit",
@@ -895,7 +895,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"subjectId\": {{subjectId}},\n  \"itemId\": {{itemId}}\n}"
+              "raw": "{\n  \"topicId\": {{topicId}},\n  \"itemId\": {{itemId}}\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/sessions",
@@ -911,7 +911,7 @@
           }
         },
         {
-          "name": "Resume point (most recent subject)",
+          "name": "Resume point (most recent topic)",
           "request": {
             "method": "GET",
             "header": [],
@@ -935,15 +935,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/topics/{{topicId}}/items?status=LEARNING&includeSubtopics=true",
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}/items?status=LEARNING&includeSubtopics=true",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "topics",
-                "{{topicId}}",
+                "subtopics",
+                "{{subtopicId}}",
                 "items"
               ],
               "query": [
@@ -1051,12 +1051,12 @@
           ]
         },
         {
-          "name": "List subjects of a track",
+          "name": "List topics of a track",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/catalog/tracks/{{catalogTrackId}}/subjects",
+              "raw": "{{baseUrl}}/api/v1/catalog/tracks/{{catalogTrackId}}/topics",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1066,7 +1066,7 @@
                 "catalog",
                 "tracks",
                 "{{catalogTrackId}}",
-                "subjects"
+                "topics"
               ]
             }
           },
@@ -1077,19 +1077,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "var subjects = pm.response.json(); if (subjects.length) { pm.collectionVariables.set('catalogSubjectId', subjects[0].id); }"
+                  "var topics = pm.response.json(); if (topics.length) { pm.collectionVariables.set('catalogTopicId', topics[0].id); }"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get topic tree of a catalog subject",
+          "name": "Get subtopic tree of a catalog topic",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/catalog/subjects/{{catalogSubjectId}}/topics",
+              "raw": "{{baseUrl}}/api/v1/catalog/topics/{{catalogTopicId}}/subtopics",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1097,9 +1097,9 @@
                 "api",
                 "v1",
                 "catalog",
-                "subjects",
-                "{{catalogSubjectId}}",
-                "topics"
+                "topics",
+                "{{catalogTopicId}}",
+                "subtopics"
               ]
             }
           },
@@ -1116,12 +1116,12 @@
           ]
         },
         {
-          "name": "Add a catalog subject to my subjects",
+          "name": "Add a catalog topic to my topics",
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/catalog/subjects/{{catalogSubjectId}}/enroll",
+              "raw": "{{baseUrl}}/api/v1/catalog/topics/{{catalogTopicId}}/enroll",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1129,8 +1129,8 @@
                 "api",
                 "v1",
                 "catalog",
-                "subjects",
-                "{{catalogSubjectId}}",
+                "topics",
+                "{{catalogTopicId}}",
                 "enroll"
               ]
             }
@@ -1408,11 +1408,11 @@
                   "key": "file",
                   "type": "file",
                   "src": [],
-                  "description": "Choose a .docx, .pdf, .md, .txt or .csv file (max 20 MB). CSV: question, answer, optional topic."
+                  "description": "Choose a .docx, .pdf, .md, .txt or .csv file (max 20 MB). CSV: question, answer, optional subtopic."
                 },
                 {
-                  "key": "subjectId",
-                  "value": "{{subjectId}}",
+                  "key": "topicId",
+                  "value": "{{topicId}}",
                   "type": "text"
                 }
               ]
@@ -1555,7 +1555,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"itemType\": \"QUESTION\",\n  \"title\": \"What is dependency injection?\",\n  \"questionHtml\": \"<p>What is dependency injection?</p>\",\n  \"answerHtml\": \"<p>The container <b>supplies</b> a bean's dependencies.</p>\",\n  \"difficulty\": \"MEDIUM\",\n  \"tags\": [\n    \"spring\"\n  ],\n  \"topicPath\": \"Spring Boot > Core\"\n}"
+              "raw": "{\n  \"itemType\": \"QUESTION\",\n  \"title\": \"What is dependency injection?\",\n  \"questionHtml\": \"<p>What is dependency injection?</p>\",\n  \"answerHtml\": \"<p>The container <b>supplies</b> a bean's dependencies.</p>\",\n  \"difficulty\": \"MEDIUM\",\n  \"tags\": [\n    \"spring\"\n  ],\n  \"subtopicPath\": \"Spring Boot > Core\"\n}"
             }
           },
           "event": [
@@ -1801,6 +1801,25 @@
       "name": "Cleanup",
       "item": [
         {
+          "name": "Delete subtopic",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/subtopics/{{subtopicId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "subtopics",
+                "{{subtopicId}}"
+              ]
+            }
+          }
+        },
+        {
           "name": "Delete topic",
           "request": {
             "method": "DELETE",
@@ -1815,25 +1834,6 @@
                 "v1",
                 "topics",
                 "{{topicId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Delete subject",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/subjects/{{subjectId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "subjects",
-                "{{subjectId}}"
               ]
             }
           }
@@ -1869,7 +1869,7 @@
           }
         },
         {
-          "name": "Show or hide a subject",
+          "name": "Show or hide a topic",
           "request": {
             "method": "PATCH",
             "header": [
@@ -1878,7 +1878,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/admin/catalog/subjects/1",
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1",
             "body": {
               "mode": "raw",
               "raw": "{\"visible\": true}"
@@ -1894,7 +1894,7 @@
       "value": ""
     },
     {
-      "key": "catalogSubjectId",
+      "key": "catalogTopicId",
       "value": ""
     }
   ]

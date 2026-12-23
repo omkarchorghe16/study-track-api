@@ -11,13 +11,13 @@ import com.studytrack.api.progress.ProgressDtos.ResumeResponse;
 import com.studytrack.api.progress.ProgressDtos.ReviewRequest;
 import com.studytrack.api.progress.ProgressDtos.ReviewResponse;
 import com.studytrack.api.progress.ProgressDtos.SaveSessionRequest;
-import com.studytrack.api.progress.ProgressDtos.TopicCompletionResponse;
+import com.studytrack.api.progress.ProgressDtos.SubtopicCompletionResponse;
 import com.studytrack.api.progress.ProgressDtos.UpdateItemProgressRequest;
 import com.studytrack.api.progress.ReviewScheduler.ScheduledReview;
-import com.studytrack.api.subject.SubjectEntity;
-import com.studytrack.api.subject.SubjectService;
 import com.studytrack.api.topic.TopicEntity;
 import com.studytrack.api.topic.TopicService;
+import com.studytrack.api.subtopic.SubtopicEntity;
+import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.user.CurrentUser;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -32,33 +32,33 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Item status, topic completion, flashcard reviews and the "continue where you left off" pointer. */
+/** Item status, subtopic completion, flashcard reviews and the "continue where you left off" pointer. */
 @Service
 public class ProgressService {
     private final ItemProgressRepository itemProgressRepository;
-    private final TopicProgressRepository topicProgressRepository;
+    private final SubtopicProgressRepository subtopicProgressRepository;
     private final ReviewLogRepository reviewLogRepository;
     private final StudySessionRepository studySessionRepository;
     private final ReviewScheduler reviewScheduler;
     private final ItemService itemService;
+    private final SubtopicService subtopicService;
     private final TopicService topicService;
-    private final SubjectService subjectService;
     private final StudyCalendar studyCalendar;
     private final CurrentUser currentUser;
 
     public ProgressService(ItemProgressRepository itemProgressRepository,
-                           TopicProgressRepository topicProgressRepository, ReviewLogRepository reviewLogRepository,
+                           SubtopicProgressRepository subtopicProgressRepository, ReviewLogRepository reviewLogRepository,
                            StudySessionRepository studySessionRepository, ReviewScheduler reviewScheduler,
-                           ItemService itemService, TopicService topicService, SubjectService subjectService,
+                           ItemService itemService, SubtopicService subtopicService, TopicService topicService,
                            StudyCalendar studyCalendar, CurrentUser currentUser) {
         this.itemProgressRepository = itemProgressRepository;
-        this.topicProgressRepository = topicProgressRepository;
+        this.subtopicProgressRepository = subtopicProgressRepository;
         this.reviewLogRepository = reviewLogRepository;
         this.studySessionRepository = studySessionRepository;
         this.reviewScheduler = reviewScheduler;
         this.itemService = itemService;
+        this.subtopicService = subtopicService;
         this.topicService = topicService;
-        this.subjectService = subjectService;
         this.studyCalendar = studyCalendar;
         this.currentUser = currentUser;
     }
@@ -80,13 +80,13 @@ public class ProgressService {
     }
 
     @Transactional
-    public TopicCompletionResponse markTopicComplete(Long topicId) {
-        return setTopicCompletion(topicId, studyCalendar.now());
+    public SubtopicCompletionResponse markSubtopicComplete(Long subtopicId) {
+        return setSubtopicCompletion(subtopicId, studyCalendar.now());
     }
 
     @Transactional
-    public TopicCompletionResponse unmarkTopicComplete(Long topicId) {
-        return setTopicCompletion(topicId, null);
+    public SubtopicCompletionResponse unmarkSubtopicComplete(Long subtopicId) {
+        return setSubtopicCompletion(subtopicId, null);
     }
 
     /** Logs a flashcard rating and schedules the next review with {@link ReviewScheduler}. */
@@ -108,28 +108,28 @@ public class ProgressService {
                 toResponse(saved));
     }
 
-    /** Flashcards of the subject due today (in {@code app.time-zone}), overdue first, then new items. */
+    /** Flashcards of the topic due today (in {@code app.time-zone}), overdue first, then new items. */
     @Transactional(readOnly = true)
-    public DueItemsResponse listDueItems(Long subjectId, int limit) {
-        SubjectEntity subject = subjectService.findOwnedSubject(subjectId);
+    public DueItemsResponse listDueItems(Long topicId, int limit) {
+        TopicEntity topic = topicService.findOwnedTopic(topicId);
         long userId = currentUser.getUserId();
         Instant dueBefore = studyCalendar.startOfTomorrow();
         List<DueItemResponse> items = itemProgressRepository
-                .findDueItems(subject.getId(), userId, dueBefore, PageRequest.of(0, limit)).stream()
+                .findDueItems(topic.getId(), userId, dueBefore, PageRequest.of(0, limit)).stream()
                 .map(ProgressService::toDueItem)
                 .toList();
-        ItemProgressRepository.SubjectDueCount counts = countDueItemsBySubject().get(subject.getId());
+        ItemProgressRepository.TopicDueCount counts = countDueItemsByTopic().get(topic.getId());
         long dueCount = counts == null ? 0 : counts.getDueCount();
         long newCount = counts == null ? 0 : counts.getNewCount();
-        return new DueItemsResponse(subject.getId(), dueCount, newCount, items);
+        return new DueItemsResponse(topic.getId(), dueCount, newCount, items);
     }
 
-    /** Due and new flashcard counts per subject id; subjects with neither are missing. */
+    /** Due and new flashcard counts per topic id; topics with neither are missing. */
     @Transactional(readOnly = true)
-    public Map<Long, ItemProgressRepository.SubjectDueCount> countDueItemsBySubject() {
-        return itemProgressRepository.countDueItemsBySubject(currentUser.getUserId(), studyCalendar.startOfTomorrow())
+    public Map<Long, ItemProgressRepository.TopicDueCount> countDueItemsByTopic() {
+        return itemProgressRepository.countDueItemsByTopic(currentUser.getUserId(), studyCalendar.startOfTomorrow())
                 .stream()
-                .collect(Collectors.toMap(ItemProgressRepository.SubjectDueCount::getSubjectId, Function.identity()));
+                .collect(Collectors.toMap(ItemProgressRepository.TopicDueCount::getTopicId, Function.identity()));
     }
 
     /** Days (in {@code app.time-zone}) of the user's reviews from {@code firstDay} on, one entry per review. */
@@ -141,46 +141,46 @@ public class ProgressService {
                 .toList();
     }
 
-    /** The subject's resume point, or the most recently used subject's when {@code subjectId} is null. */
+    /** The topic's resume point, or the most recently used topic's when {@code topicId} is null. */
     @Transactional(readOnly = true)
-    public Optional<ResumeResponse> findResumePoint(Long subjectId) {
+    public Optional<ResumeResponse> findResumePoint(Long topicId) {
         long userId = currentUser.getUserId();
-        Optional<StudySessionEntity> session = subjectId == null
+        Optional<StudySessionEntity> session = topicId == null
                 ? studySessionRepository.findFirstByUserIdOrderByUpdatedAtDescIdDesc(userId)
-                : studySessionRepository.findByUserIdAndSubjectId(userId,
-                subjectService.findOwnedSubject(subjectId).getId());
+                : studySessionRepository.findByUserIdAndTopicId(userId,
+                topicService.findOwnedTopic(topicId).getId());
         return session.map(this::toResumeResponse);
     }
 
     @Transactional
     public ResumeResponse saveResumePoint(SaveSessionRequest request) {
-        SubjectEntity subject = subjectService.findOwnedSubject(request.subjectId());
-        Long topicId = request.topicId();
+        TopicEntity topic = topicService.findOwnedTopic(request.topicId());
+        Long subtopicId = request.subtopicId();
         if (request.itemId() != null) {
             StudyItemEntity item = itemService.findOwnedItem(request.itemId());
-            if (topicId != null && !topicId.equals(item.getTopicId())) {
-                throw new IllegalArgumentException("Item " + item.getId() + " is not in topic " + topicId);
+            if (subtopicId != null && !subtopicId.equals(item.getSubtopicId())) {
+                throw new IllegalArgumentException("Item " + item.getId() + " is not in subtopic " + subtopicId);
             }
-            topicId = item.getTopicId();
+            subtopicId = item.getSubtopicId();
         }
-        if (topicId != null && !topicService.findOwnedTopic(topicId).getSubjectId().equals(subject.getId())) {
-            throw new IllegalArgumentException("Topic " + topicId + " belongs to another subject");
+        if (subtopicId != null && !subtopicService.findOwnedSubtopic(subtopicId).getTopicId().equals(topic.getId())) {
+            throw new IllegalArgumentException("Subtopic " + subtopicId + " belongs to another topic");
         }
         long userId = currentUser.getUserId();
-        StudySessionEntity session = studySessionRepository.findByUserIdAndSubjectId(userId, subject.getId())
-                .orElseGet(() -> new StudySessionEntity(userId, subject.getId()));
-        session.moveTo(topicId, request.itemId(), studyCalendar.now());
+        StudySessionEntity session = studySessionRepository.findByUserIdAndTopicId(userId, topic.getId())
+                .orElseGet(() -> new StudySessionEntity(userId, topic.getId()));
+        session.moveTo(subtopicId, request.itemId(), studyCalendar.now());
         return toResumeResponse(studySessionRepository.save(session));
     }
 
-    private TopicCompletionResponse setTopicCompletion(Long topicId, Instant completedAt) {
-        TopicEntity topic = topicService.findOwnedTopic(topicId);
+    private SubtopicCompletionResponse setSubtopicCompletion(Long subtopicId, Instant completedAt) {
+        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
         long userId = currentUser.getUserId();
-        TopicProgressEntity progress = topicProgressRepository.findByUserIdAndTopicId(userId, topic.getId())
-                .orElseGet(() -> new TopicProgressEntity(userId, topic.getId()));
+        SubtopicProgressEntity progress = subtopicProgressRepository.findByUserIdAndSubtopicId(userId, subtopic.getId())
+                .orElseGet(() -> new SubtopicProgressEntity(userId, subtopic.getId()));
         progress.setCompletedAt(completedAt);
-        TopicProgressEntity saved = topicProgressRepository.save(progress);
-        return new TopicCompletionResponse(saved.getTopicId(), saved.isCompleted(), saved.getCompletedAt());
+        SubtopicProgressEntity saved = subtopicProgressRepository.save(progress);
+        return new SubtopicCompletionResponse(saved.getSubtopicId(), saved.isCompleted(), saved.getCompletedAt());
     }
 
     private ItemProgressEntity findOrCreateProgress(Long itemId) {
@@ -200,22 +200,22 @@ public class ProgressService {
         return run;
     }
 
-    /** Topic and item are dropped if they were deleted or no longer belong to the user. */
+    /** Subtopic and item are dropped if they were deleted or no longer belong to the user. */
     private ResumeResponse toResumeResponse(StudySessionEntity session) {
-        SubjectEntity subject = subjectService.findOwnedSubject(session.getSubjectId());
-        TopicEntity topic = findTopicOrNull(session.getLastTopicId());
-        StudyItemEntity item = topic == null ? null : findItemOrNull(session.getLastItemId());
-        return new ResumeResponse(subject.getId(), subject.getName(), subject.getIcon(),
-                topic == null ? null : topic.getId(), topic == null ? null : topic.getName(),
+        TopicEntity topic = topicService.findOwnedTopic(session.getTopicId());
+        SubtopicEntity subtopic = findSubtopicOrNull(session.getLastSubtopicId());
+        StudyItemEntity item = subtopic == null ? null : findItemOrNull(session.getLastItemId());
+        return new ResumeResponse(topic.getId(), topic.getName(), topic.getIcon(),
+                subtopic == null ? null : subtopic.getId(), subtopic == null ? null : subtopic.getName(),
                 item == null ? null : item.getId(), item == null ? null : item.getTitle(), session.getUpdatedAt());
     }
 
-    private TopicEntity findTopicOrNull(Long topicId) {
-        if (topicId == null) {
+    private SubtopicEntity findSubtopicOrNull(Long subtopicId) {
+        if (subtopicId == null) {
             return null;
         }
         try {
-            return topicService.findOwnedTopic(topicId);
+            return subtopicService.findOwnedSubtopic(subtopicId);
         } catch (NoSuchElementException exception) {
             return null;
         }
@@ -241,7 +241,7 @@ public class ProgressService {
     private static DueItemResponse toDueItem(ItemProgressRepository.DueItemRow row) {
         ItemStatus status = row.getStatus() == null ? ItemStatus.NOT_STARTED : row.getStatus();
         int reviewCount = row.getReviewCount() == null ? 0 : row.getReviewCount();
-        return new DueItemResponse(row.getId(), row.getTopicId(), row.getTopicName(), row.getItemType(),
+        return new DueItemResponse(row.getId(), row.getSubtopicId(), row.getSubtopicName(), row.getItemType(),
                 row.getTitle(), row.getQuestionHtml(), row.getAnswerHtml(), row.getNotesHtml(), row.getDifficulty(),
                 status, reviewCount, row.getNextReviewAt());
     }

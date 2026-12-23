@@ -50,25 +50,25 @@ class ExplanationIntegrationTest {
     private FakeLlmClientFactory fakeLlm;
 
     private StudyApiClient api;
-    private long subjectId;
     private long topicId;
+    private long subtopicId;
 
     @BeforeEach
     void resetData() throws Exception {
         jdbcTemplate.update("DELETE FROM study_track.llm_settings");
-        jdbcTemplate.update("DELETE FROM study_track.subjects");
+        jdbcTemplate.update("DELETE FROM study_track.topics");
         jdbcTemplate.update("DELETE FROM study_track.shared_explanations");
         jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
         fakeLlm.reset();
         fakeLlm.answerWith(request -> EXPLANATION_JSON);
         api = new StudyApiClient(mvc, objectMapper);
-        subjectId = api.createSubject("Java");
-        topicId = api.createTopic(subjectId, null, "Collections");
+        topicId = api.createTopic("Java");
+        subtopicId = api.createSubtopic(topicId, null, "Collections");
     }
 
     @Test
     void getNeverCallsTheAiAndPostWritesOnceThenServesTheSavedOne() throws Exception {
-        long questionId = api.createItem(topicId, "How does a HashMap work", "MEDIUM", "[]");
+        long questionId = api.createItem(subtopicId, "How does a HashMap work", "MEDIUM", "[]");
         mvc.perform(get("/api/v1/items/" + questionId + "/explanation")).andExpect(status().isNotFound());
         assertEquals(0, fakeLlm.getRequests().size());
 
@@ -88,22 +88,22 @@ class ExplanationIntegrationTest {
 
         assertEquals(1, fakeLlm.getRequests().size());
         String prompt = fakeLlm.getRequests().getFirst().userPrompt();
-        assertTrue(prompt.contains("Subject: Java") && prompt.contains("Topic: Collections")
+        assertTrue(prompt.contains("Topic: Java") && prompt.contains("Subtopic: Collections")
                 && prompt.contains("How does a HashMap work"), prompt);
         assertFalse(prompt.contains("Answer"), "the learner's own answer must not be sent: " + prompt);
     }
 
     @Test
-    void sameQuestionInTheSameSubjectSharesOneExplanationEvenAfterTheFirstCopyIsDeleted() throws Exception {
-        long second = api.createTopic(subjectId, null, "Maps");
-        long first = api.createItem(topicId, "What is a HashMap", "EASY", "[]");
+    void sameQuestionInTheSameTopicSharesOneExplanationEvenAfterTheFirstCopyIsDeleted() throws Exception {
+        long second = api.createSubtopic(topicId, null, "Maps");
+        long first = api.createItem(subtopicId, "What is a HashMap", "EASY", "[]");
         long copy = api.createItem(second, "What is a HashMap", "EASY", "[]");
         mvc.perform(post("/api/v1/items/" + first + "/explanation")).andExpect(status().isOk());
 
         mvc.perform(get("/api/v1/items/" + copy + "/explanation")).andExpect(status().isOk());
         mvc.perform(delete("/api/v1/items/" + first)).andExpect(status().isNoContent());
         mvc.perform(delete("/api/v1/items/" + copy)).andExpect(status().isNoContent());
-        long again = api.createItem(topicId, "What is a HashMap", "EASY", "[]");
+        long again = api.createItem(subtopicId, "What is a HashMap", "EASY", "[]");
         mvc.perform(post("/api/v1/items/" + again + "/explanation")).andExpect(status().isOk());
 
         assertEquals(1, fakeLlm.getRequests().size());
@@ -111,10 +111,10 @@ class ExplanationIntegrationTest {
     }
 
     @Test
-    void theSameQuestionInAnotherSubjectGetsItsOwnExplanation() throws Exception {
-        long javaQuestion = api.createItem(topicId, "What is polymorphism", "EASY", "[]");
-        long pythonSubject = api.createSubject("Python");
-        long pythonQuestion = api.createItem(api.createTopic(pythonSubject, null, "OOP"), "What is polymorphism", "EASY", "[]");
+    void theSameQuestionInAnotherTopicGetsItsOwnExplanation() throws Exception {
+        long javaQuestion = api.createItem(subtopicId, "What is polymorphism", "EASY", "[]");
+        long pythonTopic = api.createTopic("Python");
+        long pythonQuestion = api.createItem(api.createSubtopic(pythonTopic, null, "OOP"), "What is polymorphism", "EASY", "[]");
         mvc.perform(post("/api/v1/items/" + javaQuestion + "/explanation")).andExpect(status().isOk());
 
         mvc.perform(get("/api/v1/items/" + pythonQuestion + "/explanation")).andExpect(status().isNotFound());
@@ -124,8 +124,8 @@ class ExplanationIntegrationTest {
 
     @Test
     void twoUsersOpeningTheSameNewQuestionAtOnceCauseOneAiCall() throws Exception {
-        long first = api.createItem(topicId, "What is a deadlock", "EASY", "[]");
-        long copy = api.createItem(api.createTopic(subjectId, null, "Threads"), "What is a deadlock", "EASY", "[]");
+        long first = api.createItem(subtopicId, "What is a deadlock", "EASY", "[]");
+        long copy = api.createItem(api.createSubtopic(topicId, null, "Threads"), "What is a deadlock", "EASY", "[]");
         AtomicInteger calls = new AtomicInteger();
         fakeLlm.answerWith(request -> {
             calls.incrementAndGet();
@@ -152,7 +152,7 @@ class ExplanationIntegrationTest {
 
     @Test
     void asksOnceMoreWhenTheFirstReplyIsNotJsonAndFailsAfterTwoBadRepliesWithoutSavingAnything() throws Exception {
-        long questionId = api.createItem(topicId, "What is a HashMap", "EASY", "[]");
+        long questionId = api.createItem(subtopicId, "What is a HashMap", "EASY", "[]");
         AtomicInteger calls = new AtomicInteger();
         fakeLlm.answerWith(request -> calls.incrementAndGet() == 1 ? "not json" : EXPLANATION_JSON);
         mvc.perform(post("/api/v1/items/" + questionId + "/explanation")).andExpect(status().isOk());
@@ -169,7 +169,7 @@ class ExplanationIntegrationTest {
 
     @Test
     void reportsProviderProblemsAndAiBeingOffWithMessagesTheAppCanShow() throws Exception {
-        long questionId = api.createItem(topicId, "What is a HashMap", "EASY", "[]");
+        long questionId = api.createItem(subtopicId, "What is a HashMap", "EASY", "[]");
         fakeLlm.answerWith(request -> {
             throw new LlmException(LlmException.Reason.UNAVAILABLE, "Groq is busy, try again later");
         });
@@ -193,7 +193,7 @@ class ExplanationIntegrationTest {
 
     @Test
     void savedExplanationIsServedEvenWhenAiIsTurnedOff() throws Exception {
-        long questionId = api.createItem(topicId, "What is a HashMap", "EASY", "[]");
+        long questionId = api.createItem(subtopicId, "What is a HashMap", "EASY", "[]");
         mvc.perform(post("/api/v1/items/" + questionId + "/explanation")).andExpect(status().isOk());
         jdbcTemplate.update("INSERT INTO study_track.llm_settings (user_id, provider, model, enabled) VALUES (1, 'GROQ', 'm', FALSE)");
 
@@ -203,7 +203,7 @@ class ExplanationIntegrationTest {
 
     @Test
     void onlyAnAdminCanRemoveASavedExplanationAndTheNextPostWritesAgain() throws Exception {
-        long questionId = api.createItem(topicId, "What is a HashMap", "EASY", "[]");
+        long questionId = api.createItem(subtopicId, "What is a HashMap", "EASY", "[]");
         mvc.perform(post("/api/v1/items/" + questionId + "/explanation")).andExpect(status().isOk());
 
         jdbcTemplate.update("UPDATE study_track.users SET is_admin = FALSE WHERE id = 1");
