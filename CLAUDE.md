@@ -1,6 +1,6 @@
 # study-track-api — guide for Claude Code
 
-Spring Boot (Java 21, Maven) API on port **8083** for StudyTrack, a study tracker for topics, subtopics
+Spring Boot (Java 21, Maven) API on port **8084** for StudyTrack, a study tracker for topics, subtopics
 and Q&A items with progress tracking and LLM-assisted imports of Word/PDF notes. Data lives in the
 `study_track` PostgreSQL database. The Angular app (`../study-track-ui`, port 4201) calls its
 `/api/v1/*` endpoints through its dev proxy.
@@ -45,7 +45,7 @@ Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`, Ope
 mvn test                                         # H2 in-memory; Flyway is off in tests
 bash scripts/check-docs.sh                       # docs match the code
 bash scripts/create-local-db.sh                  # once: create the study_track role and database
-mvn spring-boot:run                              # http://localhost:8083/swagger-ui.html
+mvn spring-boot:run                              # http://localhost:8084/swagger-ui.html
 docker compose up --build -d                     # API only (PostgreSQL on the host), reads .env
 bash scripts/start-local.sh k8s|docker|stop|status   # one command for the whole app (also Start-StudyTrack-*.command and .run/)
 docker compose -f compose.stack.yaml up --build -d   # API + UI in Docker on the Mac database (UI at :8088)

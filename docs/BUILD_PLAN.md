@@ -40,7 +40,7 @@ This plan follows the same conventions as Omkar's Folio Pro repositories (folio-
 
 - LLM calls with Spring RestClient behind an interface (no vendor SDK lock-in)
 
-- Port **8083**, database study_track on the same local PostgreSQL
+- Port **8084**, database study_track on the same local PostgreSQL
 
 - Dockerfile, compose.yaml, .env.example, k8s/ folder copied from the Folio pattern
 
@@ -48,7 +48,7 @@ This plan follows the same conventions as Omkar's Folio Pro repositories (folio-
 
 - Angular 22, standalone components, ShellComponent layout like Folio Pro
 
-- Port **4201**, proxy.conf.json routes /api to 8083
+- Port **4201**, proxy.conf.json routes /api to 8084
 
 - Rich text editor: ngx-quill (stores HTML)
 
@@ -60,7 +60,7 @@ This plan follows the same conventions as Omkar's Folio Pro repositories (folio-
 
 ## 2. Architecture
 
-Angular UI (4201) → /api/v1/\* → Spring Boot API (8083) → PostgreSQL study_track
+Angular UI (4201) → /api/v1/\* → Spring Boot API (8084) → PostgreSQL study_track
 
 Inside the API, the Folio layering: controller → service → repository/model, DTOs in dto, errors in exception/ApiExceptionHandler, logging in config/LoggingAspect.
 

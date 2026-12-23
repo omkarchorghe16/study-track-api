@@ -156,7 +156,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| POST | `/api/v1/admin/catalog/questions/import` | Import questions as drafts |  | BankQuestion[] | 200 |
+| POST | `/api/v1/admin/catalog/questions/import` | Import and publish questions |  | BankQuestion[] | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/import-prompt` | Prompt asking an AI chat for a topic's missing questions | catalogTopicId* (path) |  | 200 |
 
 ## Reports

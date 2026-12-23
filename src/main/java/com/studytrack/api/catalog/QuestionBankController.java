@@ -25,7 +25,7 @@ public class QuestionBankController {
     }
 
     @PostMapping("/questions/import")
-    @Operation(summary = "Import questions as drafts", description = "A JSON array of up to 500 questions.")
+    @Operation(summary = "Import and publish questions", description = "A JSON array of up to 500 questions.")
     public BankImportResponse importQuestions(@RequestBody List<BankQuestion> questions) {
         return questionBankService.importQuestions(questions);
     }

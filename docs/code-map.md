@@ -65,3 +65,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V23__add_question_types_and_drafts.sql` | Question types, drafts, Gemini provider |
 | `V24__add_question_choices_and_explanation.sql` | Multiple choice options and the longer explanation on questions |
 | `V25__add_content_switches_reports_and_usage.sql` | Hidden catalog content, AI switches and daily usage, reports, spaced-repetition state |
+| `V26__publish_waiting_question_drafts.sql` | Publishes waiting question drafts: only new roles and topics need approval |

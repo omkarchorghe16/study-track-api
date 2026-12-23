@@ -36,9 +36,9 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:${API_PORT:-8093}:8083"
+      - "127.0.0.1:${API_PORT:-8093}:8084"
     environment:
-      SERVER_PORT: 8083
+      SERVER_PORT: 8084
       DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
       POSTGRES_URL: ${STACK_POSTGRES_URL:-jdbc:postgresql://host.docker.internal:5432/study_track}
       POSTGRES_USER: ${POSTGRES_USER:-study_track}
@@ -78,7 +78,7 @@ services:
     ports:
       - "127.0.0.1:${UI_PORT:-8088}:80"
     environment:
-      API_UPSTREAM: http://study-track-api:8083
+      API_UPSTREAM: http://study-track-api:8084
 
 volumes:
   pgdata:

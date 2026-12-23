@@ -7,14 +7,14 @@ later. Size: S, M or L (relative).
 
 Search (the ⌘K box now finds topics, subtopics and questions):
 
-- [ ] Decide: keep both the "Search…" box and the "Search" menu item, or only one.
+- [x] Keep the "Search…" box (⌘K); the "Search" menu item is removed.
 - [ ] Decide: also show catalog topics not added yet, with "Add".
 
 Content:
 
 - [ ] Finish drafting questions for empty subtopics of the older roles: 13 of 400 done. Stopped when the Gemini quota
       ran out; choose another provider in Settings or wait for the quota to reset.
-- [ ] Review waiting drafts (Admin → Question drafts).
+- [x] Questions are published at once; the admin approves only new roles and topics (Admin → Roles and topics).
 
 Upkeep:
 
@@ -25,6 +25,18 @@ Upkeep:
 - [ ] Local PostgreSQL has run out of connections once (limit 100, shared with other apps).
 - [ ] Schedule backups, and back up the Docker and Kubernetes databases too.
 - [ ] Mock interview across several topics of a role.
+
+## Users and progress (asked for on 2026-12-23)
+
+Content (topics, questions, answers) is the same for everyone; progress belongs to the signed-in user. Progress,
+practice, notes and goals are already stored with a `user_id`, and the API takes it from one place (`CurrentUser`),
+which today always answers user 1.
+
+- [ ] Registration and login, as a separate API or in this one (L). To be decided.
+- [ ] A row in `users` for each person, with role, and last sign-in (S, with login).
+- [ ] Roles that give or restrict access (M, with login).
+- [ ] Share content instead of copying it: "Add" copies a catalog topic into the user's own rows today, so later
+      corrections do not reach them. Store progress against the shared question (L).
 
 ## Study features (agreed, built in this order)
 
@@ -52,7 +64,7 @@ Upkeep:
 
 - [ ] Question coverage (L). Every topic has easy, medium and hard questions, but not every subtopic. Target one of each
       per leaf subtopic (about 750 subtopics).
-- [x] Review AI-drafted answers (M): drafts are shown only after approval.
+- [x] Review AI-drafted answers (M): dropped on 2026-12-23; questions are published at once.
 - [x] Edit, hide and delete catalog questions and subtopics on the Admin page (M).
 - [x] Offer new catalog questions to people who already added the topic (M). On request; edits do not flow.
 - [ ] Catalog difficulty filter and per-topic counts of easy, medium, hard (S). Search and Saved filter by difficulty and kind.
@@ -108,7 +120,7 @@ Done: show or hide catalog tracks and topics.
 
 ## Agreed next (in this order)
 
-- [ ] 1. Question bank: types, drafts and approval, Gemini; fill Core Java first (L). Built; drafts waiting for review.
+- [ ] 1. Question bank: types, drafts and approval, Gemini; fill Core Java first (L). Built.
 - [x] 2. Caching with Caffeine for the catalog, plus browser caching (S). Done.
 - [x] 3. Folio Pro's approach in the API: standard errors, request logging, metrics, rate limits, architecture and coverage checks, PostgreSQL migration test, API snapshot (M).
 - [x] 4. Folio Pro's approach in Angular: shared UI components, HTTP interceptor, lint and format, browser tests (M).

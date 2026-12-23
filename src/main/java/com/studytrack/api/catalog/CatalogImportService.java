@@ -46,11 +46,24 @@ public class CatalogImportService {
         this.catalogQuestionRepository = catalogQuestionRepository;
     }
 
-    /** Imports every usable row in one transaction; unusable rows are reported, not fatal. */
+    /**
+     * Imports every usable row in one transaction; unusable rows are reported, not fatal. Once the catalog has a
+     * role, a new role or topic arrives hidden until an admin approves it by showing it.
+     */
     @Transactional
     public CatalogImportResponse importCatalogCsv(byte[] content) {
+        return importRows(content, catalogTrackRepository.count() > 0);
+    }
+
+    /** Fills an empty catalog from the shipped files, which need no approval. */
+    @Transactional
+    public CatalogImportResponse importShippedCsv(byte[] content) {
+        return importRows(content, false);
+    }
+
+    private CatalogImportResponse importRows(byte[] content, boolean needsApproval) {
         List<CatalogCsvRow> rows = catalogCsvReader.readRows(content);
-        ImportRun run = new ImportRun();
+        ImportRun run = new ImportRun(needsApproval);
         for (CatalogCsvRow row : rows) {
             String problem = findRowProblem(row);
             if (problem != null) {
@@ -136,7 +149,10 @@ public class CatalogImportService {
         private int subtopicsAdded;
         private int questionsAdded;
 
-        ImportRun() {
+        private final boolean needsApproval;
+
+        ImportRun(boolean needsApproval) {
+            this.needsApproval = needsApproval;
             for (CatalogTrackEntity track : catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc()) {
                 tracksByName.put(keyOf(track.getName()), track);
             }
@@ -155,7 +171,9 @@ public class CatalogImportService {
                 return existing;
             }
             int sortOrder = tracksByName.values().stream().mapToInt(CatalogTrackEntity::getSortOrder).max().orElse(-1) + 1;
-            CatalogTrackEntity created = catalogTrackRepository.save(new CatalogTrackEntity(name, sortOrder));
+            CatalogTrackEntity track = new CatalogTrackEntity(name, sortOrder);
+            track.setVisible(!needsApproval);
+            CatalogTrackEntity created = catalogTrackRepository.save(track);
             tracksByName.put(keyOf(name), created);
             topicsByTrackId.put(created.getId(), new ArrayList<>());
             tracksAdded++;
@@ -171,8 +189,10 @@ public class CatalogImportService {
                 }
             }
             int sortOrder = topics.stream().mapToInt(CatalogTopicEntity::getSortOrder).max().orElse(-1) + 1;
-            CatalogTopicEntity created = catalogTopicRepository.save(
-                    new CatalogTopicEntity(track.getId(), name, sortOrder));
+            CatalogTopicEntity topic = new CatalogTopicEntity(track.getId(), name, sortOrder);
+            // Under a new role the role itself waits, so approving it shows all its topics.
+            topic.setVisible(!needsApproval || !track.isVisible());
+            CatalogTopicEntity created = catalogTopicRepository.save(topic);
             topics.add(created);
             subtopicsByTopicId.put(created.getId(), new ArrayList<>());
             topicsAdded++;
@@ -206,9 +226,6 @@ public class CatalogImportService {
             Difficulty difficulty = row.difficulty() == null ? Difficulty.MEDIUM : parseDifficulty(row.difficulty());
             CatalogQuestionEntity question = new CatalogQuestionEntity(subtopic.getId(), row.question(),
                     row.answer(), difficulty, nextSortOrder);
-            if (row.status() != null && row.status().strip().equalsIgnoreCase("DRAFT")) {
-                question.describeDraft(QuestionType.THEORY, null, null, null, null, null);
-            }
             questions.add(catalogQuestionRepository.save(question));
             questionsAdded++;
         }

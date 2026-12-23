@@ -120,6 +120,7 @@ start_k8s() {
   ensure_docker
   ensure_kubernetes
   ensure_k8s_env_file
+  ((own_db)) || ensure_local_postgres
   if ((own_db)); then
     # A copy of the secrets file that points at the in-cluster PostgreSQL; the deploy script reads it.
     export APP_SECRETS_FILE="${repo_root}/application-k8s-owndb.env"
@@ -157,6 +158,7 @@ start_docker() {
   elif [[ -n "${1:-}" ]]; then
     fail "Unknown option: $1"
   else
+    ensure_local_postgres
     STACK_DB_PASSWORD="$(env_value LOCAL_DB_PASSWORD)"
     export STACK_DB_PASSWORD
   fi
@@ -164,8 +166,14 @@ start_docker() {
   ensure_ui_repo
   say "Building the API"
   bash "${repo_root}/scripts/build-api-jar.sh"
+  # Keep the images of the last run as ":previous"; anything older is removed after the build.
+  local app
+  for app in study-track-api study-track-ui; do
+    docker tag "${app}:local" "${app}:previous" 2>/dev/null || true
+  done
   say "Building and starting the API and the UI (the first build takes a few minutes)"
   (cd "$repo_root" && UI_PORT="$ui_port" docker compose -f "$compose_file" ${profile[@]+"${profile[@]}"} up --build -d)
+  docker image prune --force --filter label=com.docker.compose.project=study-track >/dev/null || true
   local url="http://localhost:${ui_port}"
   wait_for_url "${url}/api/v1/status" 240 || fail "The app did not become ready. See: docker compose -f compose.stack.yaml logs study-track-api"
   say "StudyTrack is running: ${url}"
@@ -176,14 +184,39 @@ port_in_use() {
   lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
 }
 
+# Every mode but --own-db needs the PostgreSQL on this Mac. After a crash or restart, Homebrew's PostgreSQL can refuse
+# to start because postmaster.pid names a process id that another program has since taken.
+ensure_local_postgres() {
+  command -v pg_isready >/dev/null 2>&1 || return 0
+  pg_isready --quiet --host localhost && return 0
+  local data_dir pid waited=0
+  data_dir="$(brew --prefix 2>/dev/null)/var/postgresql@16"
+  if [[ -f "${data_dir}/postmaster.pid" ]]; then
+    pid="$(head -n 1 "${data_dir}/postmaster.pid")"
+    if ! ps -p "$pid" -o command= 2>/dev/null | grep -q postgres && ! pgrep -x postgres >/dev/null; then
+      say "Moving aside a stale PostgreSQL lock file (process ${pid} is not PostgreSQL)"
+      mv "${data_dir}/postmaster.pid" "${data_dir}/postmaster.pid.stale"
+    fi
+  fi
+  brew services start postgresql@16 >/dev/null 2>&1 || true
+  until pg_isready --quiet --host localhost; do
+    ((waited += 2))
+    ((waited < 40)) || fail "PostgreSQL is not running. See $(brew --prefix 2>/dev/null)/var/log/postgresql@16.log"
+    sleep 2
+  done
+}
+
 start_local() {
   ensure_ui_repo
   command -v java >/dev/null 2>&1 || fail "Java 21 is needed for a local run."
   command -v mvn >/dev/null 2>&1 || fail "Maven is needed for a local run."
   command -v npm >/dev/null 2>&1 || fail "Node.js and npm are needed for a local run."
   mkdir -p "$run_dir"
-  if port_in_use 8083; then
-    say "Port 8083 is already in use; leaving what runs there"
+  ensure_local_postgres
+  if port_in_use 8084; then
+    curl --silent --max-time 3 http://localhost:8084/api/v1/status | grep -q '"study-track-api"' \
+      || fail "Port 8084 is used by another program. Stop that program, then run this again."
+    say "StudyTrack's API already runs on port 8084; leaving it"
   else
     say "Building and starting the API"
     bash "${repo_root}/scripts/build-api-jar.sh"
@@ -192,7 +225,7 @@ start_local() {
     (cd "$repo_root" && exec nohup java -jar "${run_dir}/api.jar" >"${run_dir}/api.log" 2>&1 </dev/null) &
     echo $! >"${run_dir}/api.pid"
   fi
-  wait_for_url "http://localhost:8083/actuator/health" 120 || fail "The API did not start. See ${run_dir}/api.log"
+  wait_for_url "http://localhost:8084/actuator/health" 120 || fail "The API did not start. See ${run_dir}/api.log"
   if port_in_use 4201; then
     say "Port 4201 is already in use; leaving what runs there"
   else
@@ -241,7 +274,7 @@ stop_all() {
 show_status() {
   say "Ports"
   local port
-  for port in 4201 8083 8088 8091; do
+  for port in 4201 8084 8088 8091; do
     if port_in_use "$port"; then echo "  $port listening"; else echo "  $port free"; fi
   done
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then

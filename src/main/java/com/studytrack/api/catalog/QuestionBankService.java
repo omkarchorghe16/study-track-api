@@ -18,7 +18,7 @@ import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 /**
- * Takes questions written outside the app. Admin only. They arrive as drafts, only under subtopics that exist (a
+ * Takes questions written outside the app. Admin only. They are published at once, only under subtopics that exist (a
  * misspelt name must not create a track that cannot be deleted), and a question a subtopic already has is skipped.
  */
 @Service
@@ -33,11 +33,14 @@ public class QuestionBankService {
     private final CatalogSubtopicRepository catalogSubtopicRepository;
     private final CatalogQuestionRepository catalogQuestionRepository;
     private final CurrentUser currentUser;
+    private final CatalogPublisher catalogPublisher;
 
     public QuestionBankService(CatalogTrackRepository catalogTrackRepository,
                                CatalogTopicRepository catalogTopicRepository,
                                CatalogSubtopicRepository catalogSubtopicRepository,
-                               CatalogQuestionRepository catalogQuestionRepository, CurrentUser currentUser) {
+                               CatalogQuestionRepository catalogQuestionRepository, CurrentUser currentUser,
+                               CatalogPublisher catalogPublisher) {
+        this.catalogPublisher = catalogPublisher;
         this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
@@ -54,7 +57,7 @@ public class QuestionBankService {
         Map<String, Long> subtopics = new HashMap<>();
         Map<Long, List<String>> asked = new HashMap<>();
         List<String> rejected = new ArrayList<>();
-        int added = 0;
+        List<CatalogQuestionEntity> added = new ArrayList<>();
         int duplicates = 0;
         for (int i = 0; i < questions.size(); i++) {
             BankQuestion each = questions.get(i);
@@ -77,11 +80,13 @@ public class QuestionBankService {
                 duplicates++;
                 continue;
             }
-            catalogQuestionRepository.save(toDraft(subtopicId, each, text, existing.size()));
+            CatalogQuestionEntity question = toDraft(subtopicId, each, text, existing.size());
+            question.publish();
+            added.add(catalogQuestionRepository.save(question));
             existing.add(normalise(text));
-            added++;
         }
-        return new BankImportResponse(questions.size(), added, duplicates, rejected);
+        catalogPublisher.addToOwnTopics(added);
+        return new BankImportResponse(questions.size(), added.size(), duplicates, rejected);
     }
 
     /** A prompt for the topic's lowest-level subtopics that have fewest questions. */

@@ -1,6 +1,6 @@
 # StudyTrack API — Endpoint Reference
 
-Base URL (local): `http://localhost:8083` · All paths are prefixed with `/api/v1`.
+Base URL (local): `http://localhost:8084` · All paths are prefixed with `/api/v1`.
 OpenAPI JSON: `/v3/api-docs` · Swagger UI: `/swagger-ui.html` · Health: `/actuator/health`.
 
 This document describes, for every endpoint, its request/response contract, error cases and which
@@ -35,8 +35,8 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET | `/api/v1/items/notes?page&size` | Items with notes, by topic and subtopic (same shape as `/items/saved`) |
 | GET | `/api/v1/stats/activity?days=84` | Flashcard reviews per day: `[{date, reviewCount}]`, `400` outside 1 to 366 |
 | GET | `/api/v1/admin/catalog/topics/{id}/coverage` | Published and draft questions per lowest-level subtopic (admin) |
-| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Draft an easy, medium and hard question with AI (`409` AI off or no key, `424` AI failed) |
-| GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Drafts waiting for approval |
+| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write and publish an easy, medium and hard question with AI (`409` AI off or no key, `424` AI failed) |
+| GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Drafts waiting (none are created any more) |
 | PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft |
 | POST | `/api/v1/admin/catalog/drafts/approve` | `{ids}`; publishes and adds them to your own copy of the topic |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
@@ -176,7 +176,7 @@ Errors: `400` validation, `404` unknown topic, `409` duplicate name.
 Tables: `topics`; counts read `subtopics`, `questions`, `question_progress` and `subtopic_progress` with three grouped queries.
 
 ```bash
-curl -X POST localhost:8083/api/v1/topics -H 'Content-Type: application/json' \
+curl -X POST localhost:8084/api/v1/topics -H 'Content-Type: application/json' \
   -d '{"name":"Java Interview","icon":"☕"}'
 ```
 
