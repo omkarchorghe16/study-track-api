@@ -2,7 +2,16 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 80 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 98 endpoints. `*` marks a required parameter.
+
+## AI controls
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/ai` | Switches, daily limit and today's use |  |  | 200 |
+| PUT | `/api/v1/admin/ai/daily-limit` | Set the most AI calls allowed per day |  | DailyLimitRequest | 204 |
+| PUT | `/api/v1/admin/ai/features/{feature}` | Switch an AI feature on or off | feature* (path) | EnabledRequest | 204 |
+| PUT | `/api/v1/admin/ai/topics/{topicId}` | Switch AI on or off for one topic | topicId* (path) | EnabledRequest | 204 |
 
 ## Catalog
 
@@ -22,6 +31,21 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PATCH | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Show or hide a catalog topic | catalogTopicId* (path) | VisibilityRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/tracks/{trackId}` | Show or hide a track | trackId* (path) | VisibilityRequest | 204 |
 | GET | `/api/v1/admin/catalog/visibility` | Every track and topic with its visibility, hidden ones included |  |  | 200 |
+
+## Catalog content
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/admin/catalog/drafts/approve-all` | Publish every draft |  |  | 200 |
+| GET | `/api/v1/admin/catalog/drafts/count` | Drafts waiting across the catalog |  |  | 200 |
+| PUT | `/api/v1/admin/catalog/questions/{id}` | Correct a catalog question | id* (path) | DraftUpdateRequest | 204 |
+| PATCH | `/api/v1/admin/catalog/questions/{id}` | Show or hide a question | id* (path) | VisibilityRequest | 204 |
+| DELETE | `/api/v1/admin/catalog/questions/{id}` | Delete a question from the catalog | id* (path) |  | 204 |
+| PATCH | `/api/v1/admin/catalog/subtopics/{id}` | Show or hide a subtopic | id* (path) | VisibilityRequest | 204 |
+| DELETE | `/api/v1/admin/catalog/subtopics/{id}` | Delete a subtopic and its questions from the catalog | id* (path) |  | 204 |
+| GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/content` | Subtopics and questions of a catalog topic, hidden ones included | catalogTopicId* (path) |  | 200 |
+| POST | `/api/v1/catalog/sync` | Add the catalog's new questions to every topic I added |  |  | 200 |
+| POST | `/api/v1/catalog/topics/{catalogTopicId}/sync` | Add the catalog's new questions to my copy of a topic | catalogTopicId* (path) |  | 200 |
 
 ## Catalog drafts
 
@@ -57,6 +81,12 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/items/{questionId}/explanation` | Get the explanation of a question, writing it with the AI if none is saved | questionId* (path) |  | 404, 409, 424 |
 | DELETE | `/api/v1/items/{questionId}/explanation` | Remove the saved explanation of a question (admin only) | questionId* (path) |  | 204, 403, 404 |
 
+## Grading
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/v1/items/{itemId}/grade` | Mark a typed answer with AI | itemId* (path) | GradeRequest | 200 |
+
 ## Imports
 
 | Method | Path | Summary | Parameters | Body | Responses |
@@ -76,7 +106,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/items` | Create an item |  | ItemRequest | 201 |
 | POST | `/api/v1/items/duplicate-check` | Find items with the same question |  | DuplicateCheckRequest | 200 |
 | GET | `/api/v1/items/notes` | List notes | page (query), size (query) |  | 200 |
-| GET | `/api/v1/items/saved` | List saved questions | page (query), size (query) |  | 200 |
+| GET | `/api/v1/items/saved` | List saved questions | page (query), size (query), difficulty (query), kind (query) |  | 200 |
 | GET | `/api/v1/items/{itemId}` | Get an item | itemId* (path) |  | 200 |
 | PUT | `/api/v1/items/{itemId}` | Replace an item | itemId* (path) | ItemRequest | 200 |
 | DELETE | `/api/v1/items/{itemId}` | Delete an item | itemId* (path) |  | 204 |
@@ -129,11 +159,19 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/questions/import` | Import questions as drafts |  | BankQuestion[] | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/import-prompt` | Prompt asking an AI chat for a topic's missing questions | catalogTopicId* (path) |  | 200 |
 
+## Reports
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/reports` | Open reports (admin only) |  |  | 200 |
+| POST | `/api/v1/admin/reports/{id}/resolve` | Close a report (admin only) | id* (path) |  | 204 |
+| POST | `/api/v1/items/{itemId}/reports` | Report a wrong answer | itemId* (path) | ReportRequest | 204 |
+
 ## Search
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/items/search` | Search items | q* (query), topicId (query), page (query), size (query) |  | 200 |
+| GET | `/api/v1/items/search` | Search items | q* (query), topicId (query), page (query), size (query), difficulty (query), kind (query) |  | 200 |
 
 ## Stats
 

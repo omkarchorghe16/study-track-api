@@ -79,8 +79,10 @@ public class ItemController {
     @Operation(summary = "List saved questions", description = "One page of the current user's bookmarked questions and those with notes, most recently changed first.")
     public SavedPageResponse listSavedItems(
             @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listSavedItems(page, size);
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+                                            @RequestParam(required = false) Difficulty difficulty,
+                                            @RequestParam(required = false) QuestionKind kind) {
+        return itemService.listSavedItems(difficulty, kind, page, size);
     }
 
     @GetMapping("/items/{itemId}")

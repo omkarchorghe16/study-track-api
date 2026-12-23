@@ -1,5 +1,7 @@
 package com.studytrack.api.search;
 
+import com.studytrack.api.item.QuestionKind;
+import com.studytrack.api.item.Difficulty;
 import com.studytrack.api.search.SearchDtos.SearchPageResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,7 +35,9 @@ public class SearchController {
             @Parameter(description = "Words to find") @RequestParam @NotBlank @Size(max = 200) String q,
             @Parameter(description = "Only items of this topic") @RequestParam(required = false) Long topicId,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1000) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
-        return searchService.searchItems(q, topicId, page, size);
+            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size,
+            @RequestParam(required = false) Difficulty difficulty,
+            @RequestParam(required = false) QuestionKind kind) {
+        return searchService.searchItems(q, topicId, new SearchFilter(difficulty, kind), page, size);
     }
 }

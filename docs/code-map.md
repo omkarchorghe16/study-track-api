@@ -12,6 +12,10 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `StudyGoalController` | `goal` | `/study-goal` |
 | `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
 | `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` |
+| `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/approve-all`, `/catalog/sync` |
+| `AiControlController` | `ai` | `/admin/ai` |
+| `GradingController` | `grading` | `/items/{id}/grade` |
+| `ReportController` | `report` | `/items/{id}/reports`, `/admin/reports` |
 | `PracticeController` | `practice` | `/practice`, `/practice/{id}`, `/answers/{itemId}`, `/finish` |
 | `DiscussionController` | `discussion` | `/discussions`, `/discussions/messages/{id}/notes` |
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |
@@ -60,3 +64,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V22__create_study_goals.sql` | Study goal per user |
 | `V23__add_question_types_and_drafts.sql` | Question types, drafts, Gemini provider |
 | `V24__add_question_choices_and_explanation.sql` | Multiple choice options and the longer explanation on questions |
+| `V25__add_content_switches_reports_and_usage.sql` | Hidden catalog content, AI switches and daily usage, reports, spaced-repetition state |

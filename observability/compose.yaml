@@ -1,0 +1,17 @@
+# Prometheus and Grafana for StudyTrack, on this machine only:
+#   docker compose -f observability/compose.yaml up -d      then open http://localhost:3001
+name: study-track-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.5.0
+    ports: ["127.0.0.1:3001:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/study-track.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

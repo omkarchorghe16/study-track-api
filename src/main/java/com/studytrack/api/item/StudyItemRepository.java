@@ -79,6 +79,10 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
               and (i.notesHtml is not null and i.notesHtml <> ''
                    or exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId and p.bookmarked = true))
+              and (:difficulty is null or i.difficulty = :difficulty)
+              and (:tag is null or exists (select 1 from i.tags wanted where wanted.name = :tag))
+              and (:theory = false or not exists (select 1 from i.tags kind
+                   where kind.name in ('multiple-choice', 'code-output', 'coding', 'scenario')))
             order by i.updatedAt desc, i.id desc
             """, countQuery = """
             select count(i) from StudyItemEntity i
@@ -86,8 +90,13 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
               and (i.notesHtml is not null and i.notesHtml <> ''
                    or exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId and p.bookmarked = true))
+              and (:difficulty is null or i.difficulty = :difficulty)
+              and (:tag is null or exists (select 1 from i.tags wanted where wanted.name = :tag))
+              and (:theory = false or not exists (select 1 from i.tags kind
+                   where kind.name in ('multiple-choice', 'code-output', 'coding', 'scenario')))
             """)
-    Page<SavedItemRow> findSavedItems(Long userId, Pageable pageable);
+    Page<SavedItemRow> findSavedItems(Long userId, Difficulty difficulty, String tag, boolean theory,
+                                      Pageable pageable);
 
     /** The user's items that have notes, grouped by topic and subtopic. */
     @Query(value = """

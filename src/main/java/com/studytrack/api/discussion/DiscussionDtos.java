@@ -17,7 +17,10 @@ public final class DiscussionDtos {
     public record MessageResponse(Long id, String role, String content, String model, Instant createdAt) {
     }
 
-    /** {@code remainingToday} is how many more messages the user may send in the next 24 hours. */
-    public record DiscussionResponse(List<MessageResponse> messages, long remainingToday) {
+    /**
+     * {@code remainingToday} is how many more messages the user may send in the next 24 hours.
+     * {@code suggestions} are follow-up questions offered with a new reply; empty otherwise.
+     */
+    public record DiscussionResponse(List<MessageResponse> messages, long remainingToday, List<String> suggestions) {
     }
 }

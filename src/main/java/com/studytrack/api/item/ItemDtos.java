@@ -26,7 +26,10 @@ public final class ItemDtos {
             @Size(max = 500_000) String notesHtml,
             Difficulty difficulty,
             @Size(max = 20) List<@NotBlank @Size(max = 50) String> tags,
-            @Min(0) Integer sortOrder) {
+            @Min(0) Integer sortOrder,
+            @Size(max = 6) List<@NotBlank @Size(max = 500) String> choices,
+            Integer correctOption,
+            @Size(max = 500_000) String explanationHtml) {
     }
 
     /** One item in full. {@code previousItemId}/{@code nextItemId} are its neighbours in the subtopic, or null. */

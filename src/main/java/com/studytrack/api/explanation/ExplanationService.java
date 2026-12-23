@@ -1,5 +1,7 @@
 package com.studytrack.api.explanation;
 
+import com.studytrack.api.ai.AiFeature;
+import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.explanation.ExplanationDtos.ExplanationResponse;
 import com.studytrack.api.explanation.ExplanationGenerator.GeneratedExplanation;
 import com.studytrack.api.explanation.ExplanationPrompt.QuestionContext;
@@ -40,11 +42,13 @@ public class ExplanationService {
     private final ExplanationGenerator explanationGenerator;
     private final CurrentUser currentUser;
     private final ReentrantLock generationLock = new ReentrantLock();
+    private final AiGuard aiGuard;
 
     public ExplanationService(SharedExplanationRepository sharedExplanationRepository, ItemService itemService,
                               SubtopicService subtopicService, TopicService topicService,
                               LlmSettingsService llmSettingsService, ExplanationGenerator explanationGenerator,
-                              CurrentUser currentUser) {
+                              CurrentUser currentUser, AiGuard aiGuard) {
+        this.aiGuard = aiGuard;
         this.sharedExplanationRepository = sharedExplanationRepository;
         this.itemService = itemService;
         this.subtopicService = subtopicService;
@@ -69,7 +73,7 @@ public class ExplanationService {
         QuestionContext context = new QuestionContext(
                 topicService.findOwnedTopic(question.getTopicId()).getName(),
                 subtopicService.findOwnedSubtopic(question.getSubtopicId()).getName(), readQuestionText(question));
-        return toResponse(questionId, findOrCreateSharedExplanation(context).explanation());
+        return toResponse(questionId, findOrCreateSharedExplanation(context, question.getTopicId()).explanation());
     }
 
     /**
@@ -77,13 +81,13 @@ public class ExplanationService {
      * it had to call the AI. Used to pre-fill the catalog's questions.
      */
     public boolean writeExplanationIfMissing(QuestionContext context) {
-        return findOrCreateSharedExplanation(context).created();
+        return findOrCreateSharedExplanation(context, null).created();
     }
 
     private record FoundExplanation(SharedExplanationEntity explanation, boolean created) {
     }
 
-    private FoundExplanation findOrCreateSharedExplanation(QuestionContext context) {
+    private FoundExplanation findOrCreateSharedExplanation(QuestionContext context, Long topicId) {
         String key = ExplanationKeys.of(context.topicName(), context.question());
         SharedExplanationEntity saved = sharedExplanationRepository.findByExplanationKey(key).orElse(null);
         if (saved != null) {
@@ -99,6 +103,7 @@ public class ExplanationService {
             if (savedMeanwhile != null) {
                 return new FoundExplanation(savedMeanwhile, false);
             }
+            aiGuard.use(AiFeature.EXPLANATIONS, topicId);
             GeneratedExplanation generated = callLlm(settings.connection(), context);
             return new FoundExplanation(sharedExplanationRepository.save(new SharedExplanationEntity(key,
                     generated.json(), settings.connection().provider(), settings.connection().model())), true);

@@ -13,46 +13,43 @@ class ReviewSchedulerTest {
     private static final Instant NOW = Instant.parse("2026-11-25T10:00:00Z");
     private final ReviewScheduler scheduler = new ReviewScheduler();
 
+    private ScheduledReview review(ReviewResult result, int run, ItemStatus status, double ease, long previous) {
+        return scheduler.scheduleReview(result, run, status, ease, previous, NOW);
+    }
+
     @Test
-    void againComesBackTomorrowAsLearning() {
-        ScheduledReview review = scheduler.scheduleReview(ReviewResult.AGAIN, 5, 2, ItemStatus.DONE, NOW);
+    void againComesBackTomorrowAsLearningAndLowersTheEase() {
+        ScheduledReview review = review(ReviewResult.AGAIN, 2, ItemStatus.DONE, 2.5, 40);
         assertEquals(NOW.plus(Duration.ofDays(1)), review.nextReviewAt());
         assertEquals(ItemStatus.LEARNING, review.status());
+        assertEquals(2.3, review.ease());
     }
 
     @Test
-    void hardComesBackInTwoDays() {
-        ScheduledReview review = scheduler.scheduleReview(ReviewResult.HARD, 4, 0, ItemStatus.NOT_STARTED, NOW);
-        assertEquals(2, review.intervalDays());
-        assertEquals(ItemStatus.LEARNING, review.status());
+    void theFirstReviewGivesFixedGaps() {
+        assertEquals(2, review(ReviewResult.HARD, 0, ItemStatus.NOT_STARTED, 2.5, 0).intervalDays());
+        assertEquals(3, review(ReviewResult.GOOD, 0, ItemStatus.NOT_STARTED, 2.5, 0).intervalDays());
+        assertEquals(6, review(ReviewResult.EASY, 0, ItemStatus.NOT_STARTED, 2.5, 0).intervalDays());
     }
 
     @Test
-    void goodAndEasyGrowWithEarlierReviews() {
-        assertEquals(3, scheduler.scheduleReview(ReviewResult.GOOD, 0, 0, ItemStatus.NOT_STARTED, NOW).intervalDays());
-        assertEquals(3, scheduler.scheduleReview(ReviewResult.GOOD, 1, 1, ItemStatus.LEARNING, NOW).intervalDays());
-        assertEquals(12, scheduler.scheduleReview(ReviewResult.GOOD, 4, 0, ItemStatus.LEARNING, NOW).intervalDays());
-        assertEquals(6, scheduler.scheduleReview(ReviewResult.EASY, 0, 0, ItemStatus.NOT_STARTED, NOW).intervalDays());
-        assertEquals(18, scheduler.scheduleReview(ReviewResult.EASY, 3, 0, ItemStatus.LEARNING, NOW).intervalDays());
+    void laterGapsGrowFromTheLastOne() {
+        assertEquals(12, review(ReviewResult.HARD, 0, ItemStatus.LEARNING, 2.5, 10).intervalDays());
+        assertEquals(25, review(ReviewResult.GOOD, 0, ItemStatus.LEARNING, 2.5, 10).intervalDays());
+        assertEquals(33, review(ReviewResult.EASY, 0, ItemStatus.LEARNING, 2.5, 10).intervalDays());
+        assertEquals(365, review(ReviewResult.EASY, 0, ItemStatus.LEARNING, 3.0, 200).intervalDays());
     }
 
     @Test
-    void intervalIsCappedAtOneYear() {
-        assertEquals(365, scheduler.scheduleReview(ReviewResult.EASY, 200, 0, ItemStatus.LEARNING, NOW).intervalDays());
+    void easeStaysWithinItsBounds() {
+        assertEquals(1.3, review(ReviewResult.AGAIN, 0, ItemStatus.LEARNING, 1.3, 5).ease());
+        assertEquals(3.0, review(ReviewResult.EASY, 0, ItemStatus.LEARNING, 2.95, 5).ease());
     }
 
     @Test
     void thirdSuccessInARowMakesTheItemDone() {
-        assertEquals(ItemStatus.LEARNING,
-                scheduler.scheduleReview(ReviewResult.GOOD, 1, 1, ItemStatus.LEARNING, NOW).status());
-        assertEquals(ItemStatus.DONE,
-                scheduler.scheduleReview(ReviewResult.EASY, 2, 2, ItemStatus.LEARNING, NOW).status());
-    }
-
-    @Test
-    void successKeepsAnItemMarkedDoneByHand() {
-        assertEquals(ItemStatus.DONE, scheduler.scheduleReview(ReviewResult.GOOD, 0, 0, ItemStatus.DONE, NOW).status());
-        assertEquals(ItemStatus.LEARNING,
-                scheduler.scheduleReview(ReviewResult.HARD, 0, 0, ItemStatus.DONE, NOW).status());
+        assertEquals(ItemStatus.LEARNING, review(ReviewResult.GOOD, 1, ItemStatus.LEARNING, 2.5, 3).status());
+        assertEquals(ItemStatus.DONE, review(ReviewResult.EASY, 2, ItemStatus.LEARNING, 2.5, 3).status());
+        assertEquals(ItemStatus.DONE, review(ReviewResult.GOOD, 0, ItemStatus.DONE, 2.5, 3).status());
     }
 }

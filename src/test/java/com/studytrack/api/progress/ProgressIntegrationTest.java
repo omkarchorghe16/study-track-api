@@ -149,7 +149,8 @@ class ProgressIntegrationTest {
         JsonNode third = review(firstItemId, "GOOD");
         assertEquals("DONE", third.get("progress").get("status").asText());
         assertEquals(3, third.get("progress").get("reviewCount").asInt());
-        assertEquals(6, third.get("intervalDays").asLong());
+        // 3 days, then EASY gives 10 and raises the ease to 2.65, so GOOD gives 10 x 2.65.
+        assertEquals(27, third.get("intervalDays").asLong());
         JsonNode again = review(firstItemId, "AGAIN");
         assertEquals("LEARNING", again.get("progress").get("status").asText());
         assertEquals(1, again.get("intervalDays").asLong());

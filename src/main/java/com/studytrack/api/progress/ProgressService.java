@@ -1,5 +1,6 @@
 package com.studytrack.api.progress;
 
+import java.time.Duration;
 import com.studytrack.api.config.StudyCalendar;
 import com.studytrack.api.item.ItemDtos.ItemProgressResponse;
 import com.studytrack.api.item.ItemService;
@@ -99,8 +100,10 @@ public class ProgressService {
         ItemProgressEntity progress = findOrCreateProgress(item.getId());
         int earlierSuccessRun = countSuccessRun(reviewLogRepository.findLatestResults(userId, item.getId(),
                 PageRequest.of(0, ReviewScheduler.SUCCESSES_FOR_DONE - 1)));
-        ScheduledReview scheduled = reviewScheduler.scheduleReview(request.result(), progress.getReviewCount(),
-                earlierSuccessRun, progress.getStatus(), reviewedAt);
+        ScheduledReview scheduled = reviewScheduler.scheduleReview(request.result(), earlierSuccessRun,
+                progress.getStatus(), progress.getEase(), previousDays(progress.getIntervalDays(),
+                        progress.getLastReviewedAt(), progress.getNextReviewAt()), reviewedAt);
+        progress.schedule(scheduled.ease(), (int) scheduled.intervalDays());
         progress.recordReview(reviewedAt, scheduled.nextReviewAt());
         progress.setStatus(scheduled.status());
         reviewLogRepository.save(new ReviewLogEntity(userId, item.getId(), request.result(), reviewedAt));
@@ -117,12 +120,20 @@ public class ProgressService {
         Instant dueBefore = studyCalendar.startOfTomorrow();
         List<DueItemResponse> items = itemProgressRepository
                 .findDueItems(topic.getId(), userId, dueBefore, PageRequest.of(0, limit)).stream()
-                .map(ProgressService::toDueItem)
+                .map(this::toDueItem)
                 .toList();
         ItemProgressRepository.TopicDueCount counts = countDueItemsByTopic().get(topic.getId());
         long dueCount = counts == null ? 0 : counts.getDueCount();
         long newCount = counts == null ? 0 : counts.getNewCount();
         return new DueItemsResponse(topic.getId(), dueCount, newCount, items);
+    }
+
+    /** Items reviewed before gaps were stored still have their two dates. */
+    private static long previousDays(int stored, Instant lastReviewedAt, Instant nextReviewAt) {
+        if (stored > 0 || lastReviewedAt == null || nextReviewAt == null) {
+            return stored;
+        }
+        return Math.max(0, Duration.between(lastReviewedAt, nextReviewAt).toDays());
     }
 
     /** Due and new flashcard counts per topic id; topics with neither are missing. */
@@ -239,12 +250,15 @@ public class ProgressService {
                 progress.getReviewCount(), progress.getLastReviewedAt(), progress.getNextReviewAt());
     }
 
-    private static DueItemResponse toDueItem(ItemProgressRepository.DueItemRow row) {
+    private DueItemResponse toDueItem(ItemProgressRepository.DueItemRow row) {
         ItemStatus status = row.getStatus() == null ? ItemStatus.NOT_STARTED : row.getStatus();
         int reviewCount = row.getReviewCount() == null ? 0 : row.getReviewCount();
         return new DueItemResponse(row.getId(), row.getSubtopicId(), row.getSubtopicName(), row.getItemType(),
                 row.getTitle(), row.getQuestionHtml(), row.getAnswerHtml(), row.getNotesHtml(), row.getDifficulty(),
                 status, reviewCount, row.getNextReviewAt(), StudyItemEntity.splitChoices(row.getChoiceOptions()),
-                row.getCorrectOption() == null ? null : row.getCorrectOption().intValue(), row.getExplanationHtml());
+                row.getCorrectOption() == null ? null : row.getCorrectOption().intValue(), row.getExplanationHtml(), reviewScheduler.previewIntervals(
+                        row.getEaseFactor() == null ? 2.5 : row.getEaseFactor().doubleValue(),
+                        previousDays(row.getIntervalDays() == null ? 0 : row.getIntervalDays(), row.getLastReviewedAt(),
+                                row.getNextReviewAt())));
     }
 }

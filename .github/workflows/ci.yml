@@ -44,3 +44,35 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: ignore
           retention-days: 7
+
+  scan:
+    name: Dependency and image scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Package the application
+        run: mvn --batch-mode -DskipTests package
+
+      - name: Build the image
+        run: docker build -t study-track-api:scan .
+
+      # Trivy is run from a digest, not from its GitHub Action: its release tags were tampered with in March 2026
+      # (GHSA-69fq-xp46-6x23). Check the advisories before moving to a newer version.
+      - name: Scan dependencies and secrets
+        run: >-
+          docker run --rm -v "$PWD:/src:ro" aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c
+          fs --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --scanners vuln,secret /src
+
+      - name: Scan the image
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c
+          image --ignorefile /.trivyignore --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --scanners vuln study-track-api:scan

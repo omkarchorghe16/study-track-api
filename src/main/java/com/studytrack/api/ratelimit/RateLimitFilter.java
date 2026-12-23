@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 public class RateLimitFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
     private static final Pattern EXPENSIVE = Pattern.compile("/api/v1/(imports(/.*)?|discussions(/.*)?"
-            + "|items/[^/]+/explanation(/.*)?|settings/llm/test|admin/catalog/(import|questions/import|explanations(/.*)?"
+            + "|items/[^/]+/(explanation(/.*)?|grade)|settings/llm/test|admin/catalog/(import|questions/import|explanations(/.*)?"
             + "|subtopics/[^/]+/drafts))/?");
 
     private final int perMinute;

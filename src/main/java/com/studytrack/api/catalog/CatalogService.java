@@ -141,7 +141,11 @@ public class CatalogService {
     @Transactional(readOnly = true)
     public List<CatalogSubtopicNodeResponse> listTopicSubtopics(Long catalogTopicId) {
         findVisibleTopic(catalogTopicId);
-        return buildNodes(readSubtopicsByParent(catalogTopicId), 0L);
+        Map<Long, List<CatalogSubtopicEntity>> byParent = groupByParent(catalogSubtopicRepository
+                .findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId).stream()
+                .filter(CatalogSubtopicEntity::isVisible)
+                .toList());
+        return buildNodes(byParent, 0L);
     }
 
     /**
@@ -157,7 +161,8 @@ public class CatalogService {
         List<CatalogSubtopicEntity> catalogSubtopics =
                 catalogSubtopicRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId);
         Map<Long, Long> subtopicIdsByCatalogSubtopicId =
-                subtopicService.copySubtopicTree(topic.id(), buildTemplates(groupByParent(catalogSubtopics), 0L));
+                subtopicService.copySubtopicTree(topic.id(), buildTemplates(
+                        groupByParent(catalogSubtopics.stream().filter(CatalogSubtopicEntity::isVisible).toList()), 0L));
         copyQuestions(catalogSubtopics, subtopicIdsByCatalogSubtopicId);
         return topicService.getTopic(topic.id());
     }
@@ -170,7 +175,8 @@ public class CatalogService {
                 .findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(
                         catalogSubtopics.stream().map(CatalogSubtopicEntity::getId).toList())
                 .stream()
-                .filter(question -> question.getStatus() == QuestionStatus.PUBLISHED)
+                .filter(CatalogQuestionEntity::isOffered)
+                .filter(question -> subtopicIdsByCatalogSubtopicId.containsKey(question.getCatalogSubtopicId()))
                 .collect(Collectors.groupingBy(CatalogQuestionEntity::getCatalogSubtopicId));
         questionsBySubtopicId.forEach((catalogSubtopicId, questions) -> itemService.createCatalogQuestions(
                 subtopicIdsByCatalogSubtopicId.get(catalogSubtopicId), questions.stream().map(CatalogQuestionContent::toTemplate).toList()));
@@ -183,10 +189,6 @@ public class CatalogService {
                 .filter(topic -> catalogTrackRepository.findById(topic.getTrackId())
                         .filter(CatalogTrackEntity::isVisible).isPresent())
                 .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"));
-    }
-
-    private Map<Long, List<CatalogSubtopicEntity>> readSubtopicsByParent(Long catalogTopicId) {
-        return groupByParent(catalogSubtopicRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId));
     }
 
     private static Map<Long, List<CatalogSubtopicEntity>> groupByParent(List<CatalogSubtopicEntity> subtopics) {

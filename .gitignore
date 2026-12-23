@@ -8,5 +8,9 @@ application-secrets.yml
 application-secrets.yaml
 application-k8s.env
 application-k8s-owndb.env
+application-k8s-hostdb.env
 data/
 .run-local/
+
+# Database and image backups
+backups/

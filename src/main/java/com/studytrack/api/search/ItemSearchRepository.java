@@ -1,5 +1,6 @@
 package com.studytrack.api.search;
 
+import com.studytrack.api.item.QuestionKind;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.JdbcUtils;
@@ -55,11 +56,12 @@ public class ItemSearchRepository {
             String notesHtml) {
     }
 
-    public List<SearchRow> findMatchingItems(long userId, Long topicId, SearchTerms terms, int limit, long offset) {
+    public List<SearchRow> findMatchingItems(long userId, Long topicId, SearchFilter narrow, SearchTerms terms, int limit,
+                                       long offset) {
         MapSqlParameterSource parameters = buildParameters(userId, topicId, terms)
                 .addValue("limit", limit)
                 .addValue("offset", offset);
-        String sql = SELECT_COLUMNS + FROM_OWNED_ITEMS + buildFilter(topicId, terms)
+        String sql = SELECT_COLUMNS + FROM_OWNED_ITEMS + buildFilter(topicId, terms) + narrowBy(narrow, parameters)
                 + buildOrder(terms) + " limit :limit offset :offset";
         return jdbcTemplate.query(sql, parameters, (resultSet, rowNumber) -> new SearchRow(
                 resultSet.getLong("id"),
@@ -76,9 +78,10 @@ public class ItemSearchRepository {
                 resultSet.getString("notes_html")));
     }
 
-    public long countMatchingItems(long userId, Long topicId, SearchTerms terms) {
-        String sql = "select count(*) " + FROM_OWNED_ITEMS + buildFilter(topicId, terms);
-        Long count = jdbcTemplate.queryForObject(sql, buildParameters(userId, topicId, terms), Long.class);
+    public long countMatchingItems(long userId, Long topicId, SearchFilter narrow, SearchTerms terms) {
+        MapSqlParameterSource parameters = buildParameters(userId, topicId, terms);
+        String sql = "select count(*) " + FROM_OWNED_ITEMS + buildFilter(topicId, terms) + narrowBy(narrow, parameters);
+        Long count = jdbcTemplate.queryForObject(sql, parameters, Long.class);
         return count == null ? 0 : count;
     }
 
@@ -110,6 +113,26 @@ public class ItemSearchRepository {
                     .append(" or lower(coalesce(i.question_html, '')) like ").append(term)
                     .append(" or lower(coalesce(i.answer_plain_text, '')) like ").append(term)
                     .append(" or lower(coalesce(i.notes_html, '')) like ").append(term).append(')');
+        }
+        return filter.toString();
+    }
+
+    private static String narrowBy(SearchFilter narrow, MapSqlParameterSource parameters) {
+        StringBuilder filter = new StringBuilder();
+        if (narrow.difficulty() != null) {
+            filter.append(" and i.difficulty = :difficulty");
+            parameters.addValue("difficulty", narrow.difficulty().name());
+        }
+        if (narrow.kind() != null) {
+            String tagged = " exists (select 1 from study_track.question_tags qt join study_track.tags tg "
+                    + "on tg.id = qt.tag_id where qt.question_id = i.id and tg.name ";
+            if (narrow.kind() == QuestionKind.THEORY) {
+                filter.append(" and not").append(tagged)
+                        .append("in ('multiple-choice', 'code-output', 'coding', 'scenario'))");
+            } else {
+                filter.append(" and").append(tagged).append("= :kindTag)");
+                parameters.addValue("kindTag", narrow.kind().tag());
+            }
         }
         return filter.toString();
     }

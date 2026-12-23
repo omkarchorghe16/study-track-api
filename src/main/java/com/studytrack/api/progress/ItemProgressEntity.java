@@ -1,5 +1,7 @@
 package com.studytrack.api.progress;
 
+import java.math.RoundingMode;
+import java.math.BigDecimal;
 import com.studytrack.api.item.ItemStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,6 +43,12 @@ public class ItemProgressEntity {
 
     @Column(name = "next_review_at")
     private Instant nextReviewAt;
+
+    @Column(name = "ease_factor", nullable = false, precision = 4, scale = 2)
+    private BigDecimal easeFactor = new BigDecimal("2.50");
+
+    @Column(name = "interval_days", nullable = false)
+    private int intervalDays;
 
     @Column(nullable = false)
     private boolean bookmarked;
@@ -103,6 +111,19 @@ public class ItemProgressEntity {
         this.reviewCount++;
         this.lastReviewedAt = reviewedAt;
         this.nextReviewAt = nextReviewAt;
+    }
+
+    public double getEase() {
+        return easeFactor.doubleValue();
+    }
+
+    public int getIntervalDays() {
+        return intervalDays;
+    }
+
+    public void schedule(double ease, int days) {
+        this.easeFactor = BigDecimal.valueOf(ease).setScale(2, RoundingMode.HALF_UP);
+        this.intervalDays = days;
     }
 
     public boolean isBookmarked() {

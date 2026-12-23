@@ -24,7 +24,8 @@ public interface ItemProgressRepository extends JpaRepository<ItemProgressEntity
                    i.title as title, i.questionHtml as questionHtml, i.answerHtml as answerHtml,
                    i.notesHtml as notesHtml, i.difficulty as difficulty, p.status as status,
                    p.reviewCount as reviewCount, p.nextReviewAt as nextReviewAt, i.choiceOptions as choiceOptions,
-                   i.correctOption as correctOption, i.explanationHtml as explanationHtml
+                   i.correctOption as correctOption, i.explanationHtml as explanationHtml, p.easeFactor as easeFactor, p.intervalDays as intervalDays,
+                   p.lastReviewedAt as lastReviewedAt
             from StudyItemEntity i
             join SubtopicEntity t on t.id = i.subtopicId
             left join ItemProgressEntity p on p.itemId = i.id and p.userId = :userId
@@ -72,6 +73,12 @@ public interface ItemProgressRepository extends JpaRepository<ItemProgressEntity
         Short getCorrectOption();
 
         String getExplanationHtml();
+
+        java.math.BigDecimal getEaseFactor();
+
+        Integer getIntervalDays();
+
+        Instant getLastReviewedAt();
 
         String getNotesHtml();
 

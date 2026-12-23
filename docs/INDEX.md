@@ -13,6 +13,8 @@ Open the one file that answers your question.
 | What could come next? | [`ROADMAP.md`](ROADMAP.md) |
 | What rules must code follow? | `.github/instructions/*.instructions.md` and `.github/skills/*/SKILL.md` |
 
+Also: [backup.md](backup.md) (backups and restore) and `observability/compose.yaml` (dashboard).
+
 ## Keeping them current
 
 | Change | Update |

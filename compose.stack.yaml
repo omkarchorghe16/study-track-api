@@ -42,7 +42,8 @@ services:
       DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
       POSTGRES_URL: ${STACK_POSTGRES_URL:-jdbc:postgresql://host.docker.internal:5432/study_track}
       POSTGRES_USER: ${POSTGRES_USER:-study_track}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      # STACK_DB_PASSWORD is set by scripts/start-local.sh when the API uses the database on this machine.
+      POSTGRES_PASSWORD: ${STACK_DB_PASSWORD:-${POSTGRES_PASSWORD:-admin}}
       # The address people open in the browser; the UI forwards /api here.
       FRONTEND_ORIGIN: http://localhost:${UI_PORT:-8088}
       APP_CURRENT_USER_ID: ${APP_CURRENT_USER_ID:-1}

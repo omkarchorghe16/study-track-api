@@ -11,6 +11,8 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 | `SERVER_PORT` | `8083` | HTTP port |
 | `DB_POOL_SIZE` | `5` | Most database connections one API instance opens (the Mac's PostgreSQL is shared) |
 | `DISCUSSION_DAILY_LIMIT` | `30` | AI chat messages a user may send in 24 hours |
+| `AI_DAILY_LIMIT` | `300` | AI calls a day, all features together; Admin → AI switches overrides it |
+| `LOCAL_DB_PASSWORD` | none | Password of the database on this machine; used instead of `POSTGRES_PASSWORD`, which the Docker and Kubernetes copies keep |
 | `FRONTEND_ORIGIN` | `http://localhost:4201` | Allowed CORS origin for `/api/**` |
 | `APP_CURRENT_USER_ID` | `1` | User every request acts as until login exists |
 | `APP_LOG_LEVEL` | `INFO` | Log level for `com.studytrack.api` |

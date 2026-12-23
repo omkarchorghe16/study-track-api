@@ -1,5 +1,7 @@
 package com.studytrack.api.catalog;
 
+import com.studytrack.api.ai.AiFeature;
+import com.studytrack.api.ai.AiGuard;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -40,12 +42,14 @@ public class CatalogDraftService {
     private final CurrentUser currentUser;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transaction;
+    private final AiGuard aiGuard;
 
     public CatalogDraftService(CatalogTopicRepository catalogTopicRepository,
                                CatalogSubtopicRepository catalogSubtopicRepository,
                                CatalogQuestionRepository catalogQuestionRepository, CatalogPublisher catalogPublisher,
                                LlmSettingsService llmSettingsService, CurrentUser currentUser,
-                               ObjectMapper objectMapper, TransactionTemplate transaction) {
+                               ObjectMapper objectMapper, TransactionTemplate transaction, AiGuard aiGuard) {
+        this.aiGuard = aiGuard;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
         this.catalogQuestionRepository = catalogQuestionRepository;
@@ -91,6 +95,7 @@ public class CatalogDraftService {
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
         }
+        aiGuard.use(AiFeature.DRAFTS, null);
         Generated generated;
         try {
             LlmExtractionResult result = llmSettingsService.createClient(settings.connection()).extract(

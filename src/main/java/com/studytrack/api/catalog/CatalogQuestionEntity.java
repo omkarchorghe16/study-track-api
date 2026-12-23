@@ -34,6 +34,9 @@ public class CatalogQuestionEntity {
     @Column(nullable = false, length = 10)
     private QuestionStatus status = QuestionStatus.PUBLISHED;
 
+    @jakarta.persistence.Column(nullable = false)
+    private boolean hidden;
+
     @Column
     private String explanation;
 
@@ -69,6 +72,19 @@ public class CatalogQuestionEntity {
         this.answer = answer;
         this.difficulty = difficulty;
         this.sortOrder = sortOrder;
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
+    /** Whether learners may get a copy of it. */
+    public boolean isOffered() {
+        return status == QuestionStatus.PUBLISHED && !hidden;
     }
 
     public Long getId() {

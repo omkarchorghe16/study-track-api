@@ -35,7 +35,7 @@ public class SearchService {
      * letters or digits matches nothing. {@code topicId}, when given, must be one of the user's topics.
      */
     @Transactional(readOnly = true)
-    public SearchPageResponse searchItems(String query, Long topicId, int page, int size) {
+    public SearchPageResponse searchItems(String query, Long topicId, SearchFilter filter, int page, int size) {
         if (topicId != null) {
             topicService.findOwnedTopic(topicId);
         }
@@ -45,9 +45,9 @@ public class SearchService {
             return new SearchPageResponse(trimmedQuery, List.of(), page, size, 0, 0);
         }
         long userId = currentUser.getUserId();
-        long total = itemSearchRepository.countMatchingItems(userId, topicId, terms);
+        long total = itemSearchRepository.countMatchingItems(userId, topicId, filter, terms);
         List<SearchResultResponse> results = total == 0 ? List.of()
-                : itemSearchRepository.findMatchingItems(userId, topicId, terms, size, (long) page * size).stream()
+                : itemSearchRepository.findMatchingItems(userId, topicId, filter, terms, size, (long) page * size).stream()
                         .map(row -> toResult(row, terms))
                         .toList();
         int totalPages = (int) ((total + size - 1) / size);

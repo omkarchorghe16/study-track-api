@@ -1,5 +1,7 @@
 package com.studytrack.api.discussion;
 
+import com.studytrack.api.ai.AiFeature;
+import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.discussion.DiscussionDtos.DiscussionResponse;
 import com.studytrack.api.discussion.DiscussionDtos.MessageResponse;
 import com.studytrack.api.discussion.DiscussionDtos.SendMessageRequest;
@@ -36,11 +38,13 @@ public class DiscussionService {
     private final LlmSettingsService llmSettingsService;
     private final CurrentUser currentUser;
     private final long dailyLimit;
+    private final AiGuard aiGuard;
 
     public DiscussionService(DiscussionMessageRepository messageRepository, ItemService itemService,
                              SubtopicService subtopicService, TopicService topicService,
                              LlmSettingsService llmSettingsService, CurrentUser currentUser,
-                             @Value("${app.discussion.daily-limit:30}") long dailyLimit) {
+                             @Value("${app.discussion.daily-limit:30}") long dailyLimit, AiGuard aiGuard) {
+        this.aiGuard = aiGuard;
         this.messageRepository = messageRepository;
         this.itemService = itemService;
         this.subtopicService = subtopicService;
@@ -53,7 +57,7 @@ public class DiscussionService {
     public DiscussionResponse readDiscussion(Long itemId, Long subtopicId) {
         requireOneSubject(itemId, subtopicId);
         describeMaterial(itemId, subtopicId);
-        return toResponse(findHistory(itemId, subtopicId));
+        return toResponse(findHistory(itemId, subtopicId), List.of());
     }
 
     /** Not transactional: the AI call must not hold a database connection. */
@@ -68,16 +72,19 @@ public class DiscussionService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "You have used all " + dailyLimit + " AI messages of the last 24 hours");
         }
+        aiGuard.use(AiFeature.CHAT, topicOf(request.itemId(), request.subtopicId()));
         List<DiscussionMessageEntity> history = findHistory(request.itemId(), request.subtopicId());
         String message = request.message().strip();
         // Saved before the call so that messages sent at the same moment also count; removed if the call fails.
         DiscussionMessageEntity question = messageRepository.save(new DiscussionMessageEntity(currentUser.getUserId(),
                 request.itemId(), request.subtopicId(), Role.USER, message, null));
         String reply;
+        List<String> suggestions;
         try {
             LlmClient client = llmSettingsService.createClient(settings.connection());
             LlmExtractionResult result = client.extract(DiscussionPrompt.buildRequest(material, history, message));
             reply = DiscussionPrompt.readReply(result.text());
+            suggestions = DiscussionPrompt.readSuggestions(result.text());
         } catch (LlmException exception) {
             messageRepository.delete(question);
             throw toStatus(exception);
@@ -87,7 +94,7 @@ public class DiscussionService {
         }
         messageRepository.save(new DiscussionMessageEntity(currentUser.getUserId(), request.itemId(),
                 request.subtopicId(), Role.ASSISTANT, reply, settings.connection().model()));
-        return toResponse(findHistory(request.itemId(), request.subtopicId()));
+        return toResponse(findHistory(request.itemId(), request.subtopicId()), suggestions);
     }
 
     /** Appends an AI reply about a question to that question's notes. */
@@ -121,6 +128,11 @@ public class DiscussionService {
         return "Topic: " + topicService.findOwnedTopic(subtopic.getTopicId()).getName() + "\nSubtopic: " + subtopic.getName();
     }
 
+    private Long topicOf(Long itemId, Long subtopicId) {
+        return itemId != null ? itemService.findOwnedItem(itemId).getTopicId()
+                : subtopicService.findOwnedSubtopic(subtopicId).getTopicId();
+    }
+
     private List<DiscussionMessageEntity> findHistory(Long itemId, Long subtopicId) {
         return itemId != null
                 ? messageRepository.findByUserIdAndQuestionIdOrderByIdAsc(currentUser.getUserId(), itemId)
@@ -133,11 +145,11 @@ public class DiscussionService {
         return Math.max(0, dailyLimit - used);
     }
 
-    private DiscussionResponse toResponse(List<DiscussionMessageEntity> messages) {
+    private DiscussionResponse toResponse(List<DiscussionMessageEntity> messages, List<String> suggestions) {
         return new DiscussionResponse(messages.stream()
                 .map(each -> new MessageResponse(each.getId(), each.getRole().name(), each.getContent(),
                         each.getLlmModel(), each.getCreatedAt()))
-                .toList(), countRemaining());
+                .toList(), countRemaining(), suggestions);
     }
 
     /** The provider messages talk about documents, so the user gets one that fits a chat. */

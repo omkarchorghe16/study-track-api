@@ -1,5 +1,7 @@
 package com.studytrack.api.importer;
 
+import com.studytrack.api.ai.AiFeature;
+import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.importer.CandidateContentBuilder.CandidateContent;
 import com.studytrack.api.importer.ImportDtos.ApproveResponse;
 import com.studytrack.api.importer.ImportDtos.CandidateCounts;
@@ -69,12 +71,14 @@ public class ImportService {
     private final MediaService mediaService;
     private final LlmSettingsService llmSettingsService;
     private final CurrentUser currentUser;
+    private final AiGuard aiGuard;
 
     public ImportService(ImportJobRepository importJobRepository, ImportCandidateRepository importCandidateRepository,
                          ImportProcessingService importProcessingService,
                          CandidateContentBuilder candidateContentBuilder, ImportProperties importProperties,
                          TopicService topicService, SubtopicService subtopicService, ItemService itemService,
-                         MediaService mediaService, LlmSettingsService llmSettingsService, CurrentUser currentUser) {
+                         MediaService mediaService, LlmSettingsService llmSettingsService, CurrentUser currentUser, AiGuard aiGuard) {
+        this.aiGuard = aiGuard;
         this.importJobRepository = importJobRepository;
         this.importCandidateRepository = importCandidateRepository;
         this.importProcessingService = importProcessingService;
@@ -113,6 +117,9 @@ public class ImportService {
 
         Long mediaId = mediaService.storeDocument(content, fileName, fileType.contentType(),
                 fileType.name().toLowerCase(Locale.ROOT));
+        if (llmSettings != null) {
+            aiGuard.use(AiFeature.DOCUMENT_IMPORT, topic.getId());
+        }
         ImportJobEntity job = new ImportJobEntity(currentUser.getUserId(), topic.getId());
         job.setFileName(fileName);
         job.setFileType(fileType);
@@ -253,7 +260,7 @@ public class ImportService {
             }
             Long itemId = itemService.createImportedItem(new ItemRequest(subtopicId, candidate.getItemType(),
                     candidate.getTitle(), candidate.getQuestionHtml(), candidate.getAnswerHtml(),
-                    candidate.getNotesHtml(), candidate.getDifficulty(), candidate.getTagList(), null), job.getId()).id();
+                    candidate.getNotesHtml(), candidate.getDifficulty(), candidate.getTagList(), null, null, null, null), job.getId()).id();
             candidate.setStatus(CandidateStatus.APPROVED);
             candidate.setCreatedItemId(itemId);
             createdItemIds.add(itemId);

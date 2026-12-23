@@ -16,49 +16,56 @@ later. Size: S, M or L (relative).
 - [x] Sidebar layout and four themes, Midnight by default. Done.
 - [x] Jump to anything (Ctrl/⌘ K), focus mode, study timer, loading placeholders, text size and reading width. Done.
 - [x] Install as an app, 12-week activity calendar, practice score trend, notes page with export. Done.
-- [ ] Offline reading (M).
+- [x] Offline reading (M). The built app (not `ng serve`) keeps what was already read.
 
 ## P0: identity and safety
 
 - [ ] Roles (M): learner, content editor, admin. Today it is one `is_admin` flag.
-- [ ] Rate limits and daily budgets on AI calls (M), per user.
+- [x] Rate limits and a daily limit on AI calls (M). One limit for the app; per user needs login.
 - [ ] Real secrets (S): the database password is `admin`; keys sit in env files.
-- [ ] Database and image backups with a tested restore (S).
+- [x] Database and image backups with a tested restore (S). Run by hand; nothing is scheduled. See `docs/backup.md`.
 
 ## P1: content
 
 - [ ] Question coverage (L). Every topic has easy, medium and hard questions, but not every subtopic. Target one of each
       per leaf subtopic (about 750 subtopics).
-- [ ] Review AI-drafted answers (M): add a status (draft, reviewed, published) and show only published ones.
-- [ ] Edit, hide and delete catalog questions and subtopics on the Admin page (M). Import only adds.
-- [ ] Offer new catalog questions to people who already added the topic (M). Copies never update today.
-- [ ] Catalog difficulty filter and per-topic counts of easy, medium, hard (S).
-- [ ] "Report a wrong answer" on a question (S).
+- [x] Review AI-drafted answers (M): drafts are shown only after approval.
+- [x] Edit, hide and delete catalog questions and subtopics on the Admin page (M).
+- [x] Offer new catalog questions to people who already added the topic (M). On request; edits do not flow.
+- [ ] Catalog difficulty filter and per-topic counts of easy, medium, hard (S). Search and Saved filter by difficulty and kind.
+- [x] "Report a wrong answer" on a question (S).
 
 ## P1: learning features
 
-- [ ] Practice and mock-interview mode: pick topics, difficulty and count; timed; score history (M).
-- [ ] AI grading of a typed answer (M).
-- [ ] Better spaced repetition (SM-2 or FSRS) (M).
-- [ ] Weak-subtopic report and study plan with a target date (M).
-- [ ] Code questions with syntax highlighting, and multiple-choice questions (M).
+- [x] Practice and mock-interview mode: difficulty and count; timed; score history (M). One topic at a time.
+- [x] AI grading of a typed answer (M). Feedback only; you still mark yourself.
+- [x] Better spaced repetition, SM-2 style (M).
+- [x] Weak-subtopic report and study plan with a target date (M).
+- [x] Code and multiple-choice questions (M).
+- [x] Changing the options of a multiple choice question (S).
 
 ## P1: admin toggles
 
 Done: show or hide catalog tracks and topics.
 
-- [ ] Feature switches: AI explanations, imports, read-aloud, catalog (M).
-- [ ] Hide single subtopics or questions (S).
-- [ ] Per-topic switches, for example AI on or off (S).
+- [x] Feature switches for the AI features (M).
+- [ ] Switches for imports without AI, read-aloud and catalog (S).
+- [x] Hide single subtopics or questions (S).
+- [x] Per-topic switches, AI on or off (S).
 - [ ] User management and an audit log of admin changes (M, needs login).
 
 ## P1: quality and operations
 
-- [ ] Browser smoke tests for every screen (M, required by the shared quality-gates rule).
-- [ ] Coverage gate, dependency and image scanning, delete-merged-branches workflow (S).
-- [ ] Tests on real PostgreSQL with Testcontainers, so search and migrations are covered (M).
-- [ ] Metrics, dashboards and logs in the existing Folio Grafana (M).
-- [ ] Deploy from CI and versioned images (M).
+- [x] Browser smoke tests for every screen (M).
+- [x] Coverage gate (S).
+- [x] Dependency and image scanning (S).
+- [ ] Delete-merged-branches workflow (S).
+- [ ] Spring Boot 4: the only free fix for three Spring findings listed in `.trivyignore` (M).
+- [x] Tests on real PostgreSQL with Testcontainers for migrations (M).
+- [x] Metrics and a dashboard, with its own Prometheus and Grafana (`observability/`) (M).
+- [ ] Logs, alerts and the existing Folio Grafana (M).
+- [x] Versioned images published from CI, started by hand (M).
+- [ ] Deploy from CI: needs a cluster CI can reach (M).
 
 ## P2: enterprise
 
@@ -82,12 +89,13 @@ Done: show or hide catalog tracks and topics.
 - [x] 2. Caching with Caffeine for the catalog, plus browser caching (S). Done.
 - [x] 3. Folio Pro's approach in the API: standard errors, request logging, metrics, rate limits, architecture and coverage checks, PostgreSQL migration test, API snapshot (M).
 - [x] 4. Folio Pro's approach in Angular: shared UI components, HTTP interceptor, lint and format, browser tests (M).
-- [ ] 5. Easier to use: role picker on first visit, Today list, layered answers, auto-scored multiple choice and mock interview, filters, chat follow-ups (L).
+- [x] 5. Easier to use: role picker on first visit, Today list, layered answers, auto-scored multiple choice and mock interview, filters, chat follow-ups (L).
   - [x] Role picker on a first visit ("Who are you?") that adds that role's topics.
   - [x] Dashboard "Today" list.
   - [x] Short answer first, then "explain more" and the example.
   - [x] Multiple choice scored automatically (flashcards, subtopic study and practice tests).
-  - [ ] A mock interview mode.
+  - [x] A mock interview mode (one topic; 2 minutes per question; review and score at the end).
+  - [ ] Mock interview across several topics of a role.
   - [ ] Filter by type and difficulty in Search and Saved.
   - [ ] Suggested follow-up questions in the AI chat.
 

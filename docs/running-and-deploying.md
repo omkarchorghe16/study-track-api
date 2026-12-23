@@ -51,3 +51,10 @@ mvn test
 Tests run on H2 in PostgreSQL mode with `test-schema.sql`; they need no local database or network. H2 has no
 `tsvector`, so search tests cover the `LIKE` fallback: check full-text search against PostgreSQL when changing `V8` or
 `ItemSearchRepository`. LLM calls are faked.
+
+## Dashboard, scans and images
+
+- `docker compose -f observability/compose.yaml up -d`, then open http://localhost:3001. It reads the API on 8083
+  and the Docker copy on 8093.
+- CI scans dependencies, secrets and the image; `.trivyignore` lists the accepted findings and why.
+- Actions → "Publish image" → Run workflow pushes the image to `ghcr.io`. Nothing is deployed from CI.

@@ -124,6 +124,10 @@ start_k8s() {
     # A copy of the secrets file that points at the in-cluster PostgreSQL; the deploy script reads it.
     export APP_SECRETS_FILE="${repo_root}/application-k8s-owndb.env"
     (umask 077 && sed 's|^POSTGRES_URL=.*|POSTGRES_URL=jdbc:postgresql://study-track-postgres:5432/study_track|' "$k8s_env_file" >"$APP_SECRETS_FILE")
+  elif [[ -n "$(env_value LOCAL_DB_PASSWORD)" ]]; then
+    # The database on this machine has its own password; the in-cluster one keeps the one in the secrets file.
+    export APP_SECRETS_FILE="${repo_root}/application-k8s-hostdb.env"
+    (umask 077 && { grep -v '^POSTGRES_PASSWORD=' "$k8s_env_file"; printf 'POSTGRES_PASSWORD=%s\n' "$(env_value LOCAL_DB_PASSWORD)"; } >"$APP_SECRETS_FILE")
   fi
   if ((build)); then
     ensure_ui_repo
@@ -152,6 +156,9 @@ start_docker() {
     profile=(--profile bundled-db)
   elif [[ -n "${1:-}" ]]; then
     fail "Unknown option: $1"
+  else
+    STACK_DB_PASSWORD="$(env_value LOCAL_DB_PASSWORD)"
+    export STACK_DB_PASSWORD
   fi
   ensure_docker
   ensure_ui_repo

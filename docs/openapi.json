@@ -41,6 +41,31 @@
         },
         "type" : "object"
       },
+      "AiControlsResponse" : {
+        "properties" : {
+          "dailyLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "features" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureResponse"
+            },
+            "type" : "array"
+          },
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicAiResponse"
+            },
+            "type" : "array"
+          },
+          "usedToday" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "AnswerRequest" : {
         "properties" : {
           "result" : {
@@ -492,6 +517,62 @@
         },
         "type" : "object"
       },
+      "ContentQuestion" : {
+        "properties" : {
+          "answer" : {
+            "type" : "string"
+          },
+          "codeExample" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "draft" : {
+            "type" : "boolean"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "THEORY", "MULTIPLE_CHOICE", "CODE_OUTPUT", "CODING", "SCENARIO" ],
+            "type" : "string"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "ContentSubtopic" : {
+        "properties" : {
+          "catalogSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ContentQuestion"
+            },
+            "type" : "array"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "CreateSubtopicRequest" : {
         "properties" : {
           "descriptionHtml" : {
@@ -534,6 +615,18 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "DailyLimitRequest" : {
+        "properties" : {
+          "dailyLimit" : {
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "dailyLimit" ],
         "type" : "object"
       },
       "DailyReviewCount" : {
@@ -587,6 +680,21 @@
             "type" : "array"
           },
           "remainingToday" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "suggestions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "DraftCountResponse" : {
+        "properties" : {
+          "drafts" : {
             "format" : "int64",
             "type" : "integer"
           }
@@ -702,6 +810,13 @@
             "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
             "type" : "string"
           },
+          "nextIntervals" : {
+            "additionalProperties" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
           "nextReviewAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -799,6 +914,15 @@
         },
         "type" : "object"
       },
+      "EnabledRequest" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "enabled" ],
+        "type" : "object"
+      },
       "ExplanationContent" : {
         "properties" : {
           "analogy" : {
@@ -866,6 +990,44 @@
             "type" : "string"
           },
           "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FeatureResponse" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "feature" : {
+            "enum" : [ "EXPLANATIONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "GradeRequest" : {
+        "properties" : {
+          "answer" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "answer" ],
+        "type" : "object"
+      },
+      "GradeResponse" : {
+        "properties" : {
+          "feedback" : {
+            "type" : "string"
+          },
+          "result" : {
+            "enum" : [ "CORRECT", "PARTLY", "WRONG" ],
             "type" : "string"
           }
         },
@@ -1014,8 +1176,27 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "choices" : {
+            "items" : {
+              "maxLength" : 500,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 6,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "difficulty" : {
             "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          },
+          "explanationHtml" : {
+            "maxLength" : 500000,
+            "minLength" : 0,
             "type" : "string"
           },
           "itemType" : {
@@ -1457,6 +1638,40 @@
           }
         },
         "required" : [ "name" ],
+        "type" : "object"
+      },
+      "ReportRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "note" ],
+        "type" : "object"
+      },
+      "ReportResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "ResumeResponse" : {
@@ -1989,6 +2204,34 @@
         },
         "type" : "object"
       },
+      "SyncResponse" : {
+        "properties" : {
+          "added" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "skipped" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "TopicAiResponse" : {
+        "properties" : {
+          "aiEnabled" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "TopicProgressResponse" : {
         "properties" : {
           "archived" : {
@@ -2188,6 +2431,109 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/admin/ai" : {
+      "get" : {
+        "operationId" : "readControls",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiControlsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switches, daily limit and today's use",
+        "tags" : [ "AI controls" ]
+      }
+    },
+    "/api/v1/admin/ai/daily-limit" : {
+      "put" : {
+        "operationId" : "setDailyLimit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DailyLimitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Set the most AI calls allowed per day",
+        "tags" : [ "AI controls" ]
+      }
+    },
+    "/api/v1/admin/ai/features/{feature}" : {
+      "put" : {
+        "operationId" : "setFeature",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "feature",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "EXPLANATIONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EnabledRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Switch an AI feature on or off",
+        "tags" : [ "AI controls" ]
+      }
+    },
+    "/api/v1/admin/ai/topics/{topicId}" : {
+      "put" : {
+        "operationId" : "setTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EnabledRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Switch AI on or off for one topic",
+        "tags" : [ "AI controls" ]
+      }
+    },
     "/api/v1/admin/catalog/drafts/approve" : {
       "post" : {
         "operationId" : "approve",
@@ -2215,6 +2561,44 @@
         },
         "summary" : "Publish drafts",
         "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/drafts/approve-all" : {
+      "post" : {
+        "operationId" : "approveAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApproveResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Publish every draft",
+        "tags" : [ "Catalog content" ]
+      }
+    },
+    "/api/v1/admin/catalog/drafts/count" : {
+      "get" : {
+        "operationId" : "countDrafts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftCountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Drafts waiting across the catalog",
+        "tags" : [ "Catalog content" ]
       }
     },
     "/api/v1/admin/catalog/drafts/{id}" : {
@@ -2396,6 +2780,85 @@
         "tags" : [ "Question bank" ]
       }
     },
+    "/api/v1/admin/catalog/questions/{id}" : {
+      "delete" : {
+        "operationId" : "deleteQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a question from the catalog",
+        "tags" : [ "Catalog content" ]
+      },
+      "patch" : {
+        "operationId" : "setQuestionVisible",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VisibilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Show or hide a question",
+        "tags" : [ "Catalog content" ]
+      },
+      "put" : {
+        "operationId" : "updateQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DraftUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Correct a catalog question",
+        "tags" : [ "Catalog content" ]
+      }
+    },
     "/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts" : {
       "post" : {
         "operationId" : "generate",
@@ -2427,6 +2890,56 @@
         "tags" : [ "Catalog drafts" ]
       }
     },
+    "/api/v1/admin/catalog/subtopics/{id}" : {
+      "delete" : {
+        "operationId" : "deleteSubtopic_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a subtopic and its questions from the catalog",
+        "tags" : [ "Catalog content" ]
+      },
+      "patch" : {
+        "operationId" : "setSubtopicVisible",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VisibilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Show or hide a subtopic",
+        "tags" : [ "Catalog content" ]
+      }
+    },
     "/api/v1/admin/catalog/topics/{catalogTopicId}" : {
       "patch" : {
         "operationId" : "setTopicVisible",
@@ -2456,6 +2969,37 @@
         },
         "summary" : "Show or hide a catalog topic",
         "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/content" : {
+      "get" : {
+        "operationId" : "listContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ContentSubtopic"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Subtopics and questions of a catalog topic, hidden ones included",
+        "tags" : [ "Catalog content" ]
       }
     },
     "/api/v1/admin/catalog/topics/{catalogTopicId}/coverage" : {
@@ -2601,6 +3145,68 @@
         "tags" : [ "Catalog admin" ]
       }
     },
+    "/api/v1/admin/reports" : {
+      "get" : {
+        "operationId" : "listOpen",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open reports (admin only)",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/resolve" : {
+      "post" : {
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Close a report (admin only)",
+        "tags" : [ "Reports" ]
+      }
+    },
+    "/api/v1/catalog/sync" : {
+      "post" : {
+        "operationId" : "syncAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add the catalog's new questions to every topic I added",
+        "tags" : [ "Catalog content" ]
+      }
+    },
     "/api/v1/catalog/template.csv" : {
       "get" : {
         "description" : "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, difficulty and status (DRAFT waits for approval) for a question. An admin uploads such a file.",
@@ -2700,6 +3306,34 @@
         },
         "summary" : "Get the subtopic tree of a catalog topic",
         "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/catalog/topics/{catalogTopicId}/sync" : {
+      "post" : {
+        "operationId" : "syncTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add the catalog's new questions to my copy of a topic",
+        "tags" : [ "Catalog content" ]
       }
     },
     "/api/v1/catalog/tracks" : {
@@ -3266,6 +3900,22 @@
             "minimum" : 1,
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "THEORY", "MULTIPLE_CHOICE", "CODE_OUTPUT", "CODING", "SCENARIO" ],
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -3327,6 +3977,22 @@
             "maximum" : 50,
             "minimum" : 1,
             "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "THEORY", "MULTIPLE_CHOICE", "CODE_OUTPUT", "CODING", "SCENARIO" ],
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -3430,6 +4096,44 @@
         "tags" : [ "Items" ]
       }
     },
+    "/api/v1/items/{itemId}/grade" : {
+      "post" : {
+        "operationId" : "grade",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GradeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark a typed answer with AI",
+        "tags" : [ "Grading" ]
+      }
+    },
     "/api/v1/items/{itemId}/progress" : {
       "patch" : {
         "description" : "Missing fields stay unchanged; confidence 0 clears it.",
@@ -3467,6 +4171,37 @@
         },
         "summary" : "Update an item's progress",
         "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/items/{itemId}/reports" : {
+      "post" : {
+        "operationId" : "report",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Report a wrong answer",
+        "tags" : [ "Reports" ]
       }
     },
     "/api/v1/items/{questionId}/explanation" : {
@@ -4808,6 +5543,9 @@
     "description" : "Service identity and database connectivity",
     "name" : "Status"
   }, {
+    "description" : "AI feedback on a typed answer",
+    "name" : "Grading"
+  }, {
     "description" : "A target date and the questions per day it takes",
     "name" : "Study goal"
   }, {
@@ -4819,6 +5557,9 @@
   }, {
     "description" : "The subtopic tree inside a topic",
     "name" : "Subtopics"
+  }, {
+    "description" : "Switch AI features off and limit calls per day (admin only)",
+    "name" : "AI controls"
   }, {
     "description" : "The user the app acts as",
     "name" : "Users"
@@ -4840,6 +5581,12 @@
   }, {
     "description" : "AI-drafted questions awaiting approval (admin only)",
     "name" : "Catalog drafts"
+  }, {
+    "description" : "Answers reported as wrong",
+    "name" : "Reports"
+  }, {
+    "description" : "Manage catalog subtopics and questions, and send new ones to topics",
+    "name" : "Catalog content"
   }, {
     "description" : "Full-text search across the current user's items",
     "name" : "Search"

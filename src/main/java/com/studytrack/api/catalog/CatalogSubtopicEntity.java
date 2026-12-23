@@ -27,6 +27,9 @@ public class CatalogSubtopicEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    @jakarta.persistence.Column(nullable = false)
+    private boolean visible = true;
+
     protected CatalogSubtopicEntity() {
     }
 
@@ -35,6 +38,14 @@ public class CatalogSubtopicEntity {
         this.parentId = parentId;
         this.name = name;
         this.sortOrder = sortOrder;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 
     public Long getId() {

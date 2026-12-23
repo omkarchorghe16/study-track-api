@@ -15,7 +15,7 @@ public interface CatalogTopicRepository extends JpaRepository<CatalogTopicEntity
     /** Number of subtopics (all levels) per catalog topic, read with one grouped query. */
     @Query(value = """
             SELECT t.catalog_topic_id AS catalogTopicId, COUNT(*) AS subtopicCount
-            FROM study_track.catalog_subtopics t WHERE t.catalog_topic_id IN (:catalogTopicIds)
+            FROM study_track.catalog_subtopics t WHERE t.catalog_topic_id IN (:catalogTopicIds) AND t.visible = TRUE
             GROUP BY t.catalog_topic_id
             """, nativeQuery = true)
     List<TopicSubtopicCount> countSubtopicsByTopic(Collection<Long> catalogTopicIds);
@@ -24,7 +24,7 @@ public interface CatalogTopicRepository extends JpaRepository<CatalogTopicEntity
     @Query(value = """
             SELECT t.catalog_topic_id AS catalogTopicId, COUNT(*) AS questionCount
             FROM study_track.catalog_questions q JOIN study_track.catalog_subtopics t ON t.id = q.catalog_subtopic_id
-            WHERE t.catalog_topic_id IN (:catalogTopicIds) AND q.status = 'PUBLISHED' GROUP BY t.catalog_topic_id
+            WHERE t.catalog_topic_id IN (:catalogTopicIds) AND q.status = 'PUBLISHED' AND q.hidden = FALSE AND t.visible = TRUE GROUP BY t.catalog_topic_id
             """, nativeQuery = true)
     List<TopicQuestionCount> countQuestionsByTopic(Collection<Long> catalogTopicIds);
 

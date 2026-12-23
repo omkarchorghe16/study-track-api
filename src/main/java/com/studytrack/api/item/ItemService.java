@@ -1,5 +1,6 @@
 package com.studytrack.api.item;
 
+import java.util.ArrayList;
 import com.studytrack.api.content.HtmlSanitizer;
 import com.studytrack.api.item.ItemDtos.DuplicateCheckRequest;
 import com.studytrack.api.item.ItemDtos.DuplicateItemResponse;
@@ -96,8 +97,9 @@ public class ItemService {
 
     /** One page of the questions the user bookmarked or wrote notes on. */
     @Transactional(readOnly = true)
-    public SavedPageResponse listSavedItems(int page, int size) {
-        return toSavedPage(studyItemRepository.findSavedItems(currentUser.getUserId(), PageRequest.of(page, size)), page, size);
+    public SavedPageResponse listSavedItems(Difficulty difficulty, QuestionKind kind, int page, int size) {
+        return toSavedPage(studyItemRepository.findSavedItems(currentUser.getUserId(), difficulty,
+                kind == null ? null : kind.tag(), kind == QuestionKind.THEORY, PageRequest.of(page, size)), page, size);
     }
 
     /** One page of the items that have notes, ordered by topic and subtopic. */
@@ -163,7 +165,7 @@ public class ItemService {
     public int createCatalogQuestions(Long subtopicId, List<CatalogQuestionTemplate> questions) {
         for (CatalogQuestionTemplate question : questions) {
             ItemRequest request = new ItemRequest(subtopicId, ItemType.QUESTION, question.title(),
-                    question.questionHtml(), question.answerHtml(), null, question.difficulty(), question.tags(), null);
+                    question.questionHtml(), question.answerHtml(), null, question.difficulty(), question.tags(), null, null, null, null);
             StudyItemEntity item = new StudyItemEntity(ItemSource.CATALOG);
             item.setExplanationHtml(htmlSanitizer.sanitizeHtml(question.explanationHtml()));
             item.describeChoices(question.choices().isEmpty() ? null : String.join("\n", question.choices()),
@@ -270,6 +272,7 @@ public class ItemService {
         String answerHtml = htmlSanitizer.sanitizeHtml(request.answerHtml());
         item.placeInSubtopic(subtopic.getId(), subtopic.getTopicId(), currentUser.getUserId());
         item.setItemType(request.itemType());
+        applyChoices(item, request);
         item.setTitle(title);
         item.setQuestionHtml(questionHtml);
         item.setAnswerHtml(answerHtml);
@@ -279,7 +282,36 @@ public class ItemService {
                 + Objects.requireNonNullElse(item.getExplanationHtml(), "")));
         item.setDifficulty(request.difficulty() != null ? request.difficulty() : Difficulty.MEDIUM);
         item.setContentHash(ItemContent.computeContentHash(title, questionHtml));
-        item.replaceTags(resolveTags(request.tags()));
+        List<String> tags = new ArrayList<>(Objects.requireNonNullElse(request.tags(), List.of()));
+        String choiceTag = QuestionKind.MULTIPLE_CHOICE.tag();
+        if (!item.getChoices().isEmpty() && tags.stream().noneMatch(choiceTag::equalsIgnoreCase)) {
+            tags.add(choiceTag);
+        } else if (item.getChoices().isEmpty() && request.choices() != null) {
+            tags.removeIf(choiceTag::equalsIgnoreCase);
+        }
+        item.replaceTags(resolveTags(tags));
+    }
+
+    /** Null leaves the options and the explanation as they are; an empty list or blank text removes them. */
+    private void applyChoices(StudyItemEntity item, ItemRequest request) {
+        if (request.explanationHtml() != null) {
+            String explanation = htmlSanitizer.sanitizeHtml(request.explanationHtml());
+            item.setExplanationHtml(explanation == null || explanation.isBlank() ? null : explanation);
+        }
+        List<String> choices = request.choices();
+        if (choices == null) {
+            return;
+        }
+        if (choices.isEmpty()) {
+            item.describeChoices(null, null);
+            return;
+        }
+        Integer correct = request.correctOption();
+        if (choices.size() < 2 || correct == null || correct < 0 || correct >= choices.size()) {
+            throw new IllegalArgumentException("Multiple choice needs 2 to 6 options and which one is right");
+        }
+        item.describeChoices(choices.stream().map(each -> each.replaceAll("\\s+", " ").strip())
+                .collect(Collectors.joining("\n")), correct);
     }
 
     /** Finds the user's tags by name and creates the missing ones. */

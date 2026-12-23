@@ -1,5 +1,6 @@
 package com.studytrack.api.progress;
 
+import java.util.Map;
 import com.studytrack.api.item.Difficulty;
 import com.studytrack.api.item.ItemDtos.ItemProgressResponse;
 import com.studytrack.api.item.ItemStatus;
@@ -52,7 +53,8 @@ public final class ProgressDtos {
             Instant nextReviewAt,
             List<String> choices,
             Integer correctOption,
-            String explanationHtml) {
+            String explanationHtml,
+            Map<ReviewResult, Long> nextIntervals) {
     }
 
     /**
