@@ -147,8 +147,7 @@ public class ImportProcessingService {
             throw new ImportFailure("The LLM's answers could not be used for any part of the document");
         }
         job.setStatus(ImportJobStatus.READY_FOR_REVIEW);
-        job = saveJob(job);
-        saveDraftsAsQuestions(job.getId());
+        job = finishJob(job);
         log.info("Import done: jobId={} provider={} model={} chunks={} failedChunks={} images={} "
                         + "inputTokens={} outputTokens={}", job.getId(), job.getLlmProvider(), job.getLlmModel(),
                 job.getTotalChunks(), job.getFailedChunks(), jobImageIds.size(), job.getInputTokens(),
@@ -171,8 +170,7 @@ public class ImportProcessingService {
         job.recordChunk(false, 0, 0);
         job = saveChunkResult(job, candidates);
         job.setStatus(ImportJobStatus.READY_FOR_REVIEW);
-        job = saveJob(job);
-        saveDraftsAsQuestions(job.getId());
+        job = finishJob(job);
         log.info("CSV import done: jobId={} rows={} skippedRows={}", job.getId(), candidates.size(),
                 questions.skippedRows());
     }
@@ -268,17 +266,25 @@ public class ImportProcessingService {
                 job.getId(), job.getLlmProvider(), job.getLlmModel(), job.getProcessedChunks(), job.getInputTokens(),
                 job.getOutputTokens());
         job.markFailed(message);
-        saveJob(job);
         // Questions found before the failure are kept.
-        saveDraftsAsQuestions(job.getId());
+        finishJob(job);
     }
 
-    /** Hands the job's drafts to {@link ImportService#saveImportDrafts}; a failure leaves them open, not lost. */
-    private void saveDraftsAsQuestions(Long jobId) {
+    /**
+     * Saves the job's final status and its drafts as questions in one transaction, so a client polling the job
+     * never sees it finished with drafts still pending. If saving the drafts fails, only the status is saved and the
+     * drafts stay open, not lost.
+     */
+    private ImportJobEntity finishJob(ImportJobEntity job) {
         try {
-            eventPublisher.publishEvent(new ImportDraftsReadyEvent(jobId));
+            return transactionTemplate.execute(transaction -> {
+                ImportJobEntity saved = saveJob(job);
+                eventPublisher.publishEvent(new ImportDraftsReadyEvent(saved.getId()));
+                return saved;
+            });
         } catch (RuntimeException exception) {
-            log.error("Import drafts could not be saved as questions, left open: jobId={}", jobId, exception);
+            log.error("Import drafts could not be saved as questions, left open: jobId={}", job.getId(), exception);
+            return saveJob(job);
         }
     }
 }
