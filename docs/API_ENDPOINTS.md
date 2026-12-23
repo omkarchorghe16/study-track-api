@@ -23,6 +23,7 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
+| GET | `/api/v1/items/saved?page=0&size=20` | Bookmarked questions and those with notes: `{items: [{id, title, difficulty, bookmarked, notesHtml, topicId, topicName, subtopicId, subtopicName}], page, size, totalItems, totalPages}` |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
 | GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades) |
 | GET | `/api/v1/topics/{id}/subtopics` | The topic's subtopic tree with item counts |
@@ -182,7 +183,7 @@ curl -X POST localhost:8083/api/v1/topics -H 'Content-Type: application/json' \
   another topic, is the subtopic itself or one of its subtopics.
 - `SubtopicNodeResponse`: `id`, `parentId`, `name`, `descriptionHtml`, `sortOrder`, `itemCount` and `doneCount`
   (own items), `totalItemCount` and `totalDoneCount` (own + all subtopics), `percentDone` (from the totals,
-  rounded down), `completed` (the user marked it complete), `allItemsDone` (hint: at least one item and all
+  rounded down), `completed` (the user marked it complete), `allItemsDone, difficultyCounts: {easy, easyDone, medium, mediumDone, hard, hardDone}` (hint: at least one item and all
   of them DONE), `children` (same shape, ordered by `sortOrder` then `id`).
 
 Tables: `subtopics`; the tree is built from one query, one grouped count over `questions` with

@@ -8,6 +8,8 @@ import com.studytrack.api.item.ItemDtos.ItemProgressResponse;
 import com.studytrack.api.item.ItemDtos.ItemRequest;
 import com.studytrack.api.item.ItemDtos.ItemResponse;
 import com.studytrack.api.item.ItemDtos.ItemSummaryResponse;
+import com.studytrack.api.item.ItemDtos.SavedItemResponse;
+import com.studytrack.api.item.ItemDtos.SavedPageResponse;
 import com.studytrack.api.media.MediaService;
 import com.studytrack.api.topic.TopicEntity;
 import com.studytrack.api.topic.TopicService;
@@ -89,6 +91,22 @@ public class ItemService {
                 .map(item -> toSummary(item, progressByItem.getOrDefault(item.getId(), ItemProgressResponse.NOT_STARTED)))
                 .toList();
         return new ItemPageResponse(summaries, page, size, items.getTotalElements(), items.getTotalPages());
+    }
+
+    /** One page of the questions the user bookmarked or wrote notes on. */
+    @Transactional(readOnly = true)
+    public SavedPageResponse listSavedItems(int page, int size) {
+        Page<StudyItemRepository.SavedItemRow> rows =
+                studyItemRepository.findSavedItems(currentUser.getUserId(), PageRequest.of(page, size));
+        Map<Long, ItemProgressResponse> progress =
+                findProgress(rows.getContent().stream().map(StudyItemRepository.SavedItemRow::getId).toList());
+        List<SavedItemResponse> items = rows.getContent().stream()
+                .map(row -> new SavedItemResponse(row.getId(), row.getTitle(), row.getDifficulty(),
+                        progress.getOrDefault(row.getId(), ItemProgressResponse.NOT_STARTED).bookmarked(),
+                        row.getNotesHtml(), row.getTopicId(), row.getTopicName(), row.getSubtopicId(),
+                        row.getSubtopicName()))
+                .toList();
+        return new SavedPageResponse(items, page, size, rows.getTotalElements(), rows.getTotalPages());
     }
 
     @Transactional(readOnly = true)

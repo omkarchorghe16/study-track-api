@@ -62,6 +62,17 @@ public final class SubtopicDtos {
             int percentDone,
             boolean completed,
             boolean allItemsDone,
+            DifficultyCounts difficultyCounts,
             List<SubtopicNodeResponse> children) {
+    }
+
+    /** Questions of each difficulty, and how many of them are DONE, including all subtopics below. */
+    public record DifficultyCounts(long easy, long easyDone, long medium, long mediumDone, long hard, long hardDone) {
+        static final DifficultyCounts NONE = new DifficultyCounts(0, 0, 0, 0, 0, 0);
+
+        DifficultyCounts plus(DifficultyCounts other) {
+            return new DifficultyCounts(easy + other.easy, easyDone + other.easyDone, medium + other.medium,
+                    mediumDone + other.mediumDone, hard + other.hard, hardDone + other.hardDone);
+        }
     }
 }

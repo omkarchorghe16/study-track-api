@@ -5,8 +5,8 @@ later. Size: S, M or L (relative).
 
 ## Study features (agreed, built in this order)
 
-- [ ] 1. Subtopic study page: one question at a time (M). Built, waiting for your test.
-- [ ] 2. Easy, medium and hard progress; search inside a topic; saved questions (S).
+- [x] 1. Subtopic study page: one question at a time (M). Done.
+- [ ] 2. Easy, medium and hard progress; search inside a topic; saved questions (S). Built, waiting for your test.
 - [ ] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Decide first whether login comes before it.
 - [ ] 4. Practice test with a timer, score and history (M).
 - [ ] 5. Weak areas, study goal and daily plan (M).

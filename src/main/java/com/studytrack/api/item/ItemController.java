@@ -1,6 +1,7 @@
 package com.studytrack.api.item;
 
 import com.studytrack.api.item.ItemDtos.DuplicateCheckRequest;
+import com.studytrack.api.item.ItemDtos.SavedPageResponse;
 import com.studytrack.api.item.ItemDtos.DuplicateItemResponse;
 import com.studytrack.api.item.ItemDtos.ItemPageResponse;
 import com.studytrack.api.item.ItemDtos.ItemRequest;
@@ -64,6 +65,14 @@ public class ItemController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return itemService.listTopicItems(topicId, difficulty, tag, status, page, size);
+    }
+
+    @GetMapping("/items/saved")
+    @Operation(summary = "List saved questions", description = "One page of the current user's bookmarked questions and those with notes, most recently changed first.")
+    public SavedPageResponse listSavedItems(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return itemService.listSavedItems(page, size);
     }
 
     @GetMapping("/items/{itemId}")

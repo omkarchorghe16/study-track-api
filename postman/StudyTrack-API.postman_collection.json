@@ -1886,6 +1886,14 @@
           }
         }
       ]
+    },
+    {
+      "name": "Saved questions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/items/saved"
+      }
     }
   ],
   "variable": [

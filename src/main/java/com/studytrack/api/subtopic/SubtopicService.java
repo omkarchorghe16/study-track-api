@@ -6,6 +6,7 @@ import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.subtopic.SubtopicDtos.CreateSubtopicRequest;
 import com.studytrack.api.subtopic.SubtopicDtos.MoveSubtopicRequest;
 import com.studytrack.api.subtopic.SubtopicDtos.ReplaceSubtopicRequest;
+import com.studytrack.api.subtopic.SubtopicDtos.DifficultyCounts;
 import com.studytrack.api.subtopic.SubtopicDtos.SubtopicNodeResponse;
 import com.studytrack.api.subtopic.SubtopicDtos.SubtopicResponse;
 import com.studytrack.api.user.CurrentUser;
@@ -236,11 +237,15 @@ public class SubtopicService {
             long doneCount = own == null ? 0 : own.getDoneCount();
             long totalItemCount = itemCount + children.stream().mapToLong(SubtopicNodeResponse::totalItemCount).sum();
             long totalDoneCount = doneCount + children.stream().mapToLong(SubtopicNodeResponse::totalDoneCount).sum();
+            DifficultyCounts difficultyCounts = children.stream().map(SubtopicNodeResponse::difficultyCounts)
+                    .reduce(own == null ? DifficultyCounts.NONE : new DifficultyCounts(own.getEasyCount(),
+                            own.getEasyDoneCount(), own.getMediumCount(), own.getMediumDoneCount(), own.getHardCount(),
+                            own.getHardDoneCount()), DifficultyCounts::plus);
             nodes.add(new SubtopicNodeResponse(subtopic.getId(), subtopic.getParentId(), subtopic.getName(),
                     subtopic.getDescriptionHtml(), subtopic.getSortOrder(), itemCount, totalItemCount, doneCount,
                     totalDoneCount, TopicService.percentOf(totalDoneCount, totalItemCount),
                     counts.completedSubtopicIds().contains(subtopic.getId()),
-                    totalItemCount > 0 && totalDoneCount == totalItemCount, children));
+                    totalItemCount > 0 && totalDoneCount == totalItemCount, difficultyCounts, children));
         }
         return nodes;
     }

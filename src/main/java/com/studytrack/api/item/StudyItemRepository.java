@@ -70,6 +70,43 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
     Page<StudyItemEntity> findTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
                                            boolean notStarted, Long userId, Pageable pageable);
 
+    /** The user's bookmarked questions and those with notes, most recently changed first. */
+    @Query(value = """
+            select i.id as id, i.title as title, i.difficulty as difficulty, i.notesHtml as notesHtml,
+                   s.id as topicId, s.name as topicName, t.id as subtopicId, t.name as subtopicName
+            from StudyItemEntity i, SubtopicEntity t, TopicEntity s
+            where t.id = i.subtopicId and s.id = t.topicId and s.userId = :userId
+              and (i.notesHtml is not null and i.notesHtml <> ''
+                   or exists (select 1 from ItemProgressEntity p
+                              where p.itemId = i.id and p.userId = :userId and p.bookmarked = true))
+            order by i.updatedAt desc, i.id desc
+            """, countQuery = """
+            select count(i) from StudyItemEntity i
+            where i.userId = :userId
+              and (i.notesHtml is not null and i.notesHtml <> ''
+                   or exists (select 1 from ItemProgressEntity p
+                              where p.itemId = i.id and p.userId = :userId and p.bookmarked = true))
+            """)
+    Page<SavedItemRow> findSavedItems(Long userId, Pageable pageable);
+
+    interface SavedItemRow {
+        Long getId();
+
+        String getTitle();
+
+        Difficulty getDifficulty();
+
+        String getNotesHtml();
+
+        Long getTopicId();
+
+        String getTopicName();
+
+        Long getSubtopicId();
+
+        String getSubtopicName();
+    }
+
     /** The user's progress rows for these items (items without a row are NOT_STARTED). */
     @Query("""
             select p.itemId as itemId, p.status as status, p.confidence as confidence, p.bookmarked as bookmarked,

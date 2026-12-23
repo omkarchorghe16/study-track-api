@@ -80,6 +80,14 @@ public final class ItemDtos {
             Instant updatedAt) {
     }
 
+    /** A bookmarked question or one with notes, with where it lives. */
+    public record SavedItemResponse(Long id, String title, Difficulty difficulty, boolean bookmarked, String notesHtml,
+                                    Long topicId, String topicName, Long subtopicId, String subtopicName) {
+    }
+
+    public record SavedPageResponse(List<SavedItemResponse> items, int page, int size, long totalItems, int totalPages) {
+    }
+
     /** A page of a subtopic's items; {@code page} starts at 0. */
     public record ItemPageResponse(
             List<ItemSummaryResponse> items,

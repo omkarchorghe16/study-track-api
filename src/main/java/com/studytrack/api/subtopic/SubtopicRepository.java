@@ -27,7 +27,13 @@ public interface SubtopicRepository extends JpaRepository<SubtopicEntity, Long> 
     /** Own item count per subtopic of the topic, with how many of them the user has DONE. */
     @Query(value = """
             SELECT i.subtopic_id AS subtopicId, COUNT(*) AS itemCount,
-                   SUM(CASE WHEN p.status = 'DONE' THEN 1 ELSE 0 END) AS doneCount
+                   SUM(CASE WHEN p.status = 'DONE' THEN 1 ELSE 0 END) AS doneCount,
+                   SUM(CASE WHEN i.difficulty = 'EASY' THEN 1 ELSE 0 END) AS easyCount,
+                   SUM(CASE WHEN i.difficulty = 'EASY' AND p.status = 'DONE' THEN 1 ELSE 0 END) AS easyDoneCount,
+                   SUM(CASE WHEN i.difficulty = 'MEDIUM' THEN 1 ELSE 0 END) AS mediumCount,
+                   SUM(CASE WHEN i.difficulty = 'MEDIUM' AND p.status = 'DONE' THEN 1 ELSE 0 END) AS mediumDoneCount,
+                   SUM(CASE WHEN i.difficulty = 'HARD' THEN 1 ELSE 0 END) AS hardCount,
+                   SUM(CASE WHEN i.difficulty = 'HARD' AND p.status = 'DONE' THEN 1 ELSE 0 END) AS hardDoneCount
             FROM study_track.questions i JOIN study_track.subtopics t ON t.id = i.subtopic_id
             LEFT JOIN study_track.question_progress p ON p.question_id = i.id AND p.user_id = :userId
             WHERE t.topic_id = :topicId GROUP BY i.subtopic_id
@@ -47,5 +53,17 @@ public interface SubtopicRepository extends JpaRepository<SubtopicEntity, Long> 
         long getItemCount();
 
         long getDoneCount();
+
+        long getEasyCount();
+
+        long getEasyDoneCount();
+
+        long getMediumCount();
+
+        long getMediumDoneCount();
+
+        long getHardCount();
+
+        long getHardDoneCount();
     }
 }

@@ -48,6 +48,30 @@ class ItemIntegrationTest {
     }
 
     @Test
+    void savedListHoldsBookmarksAndNotesAndSubtopicTreeCountsByDifficulty() throws Exception {
+        long topicId = api.createTopic("Saved");
+        long parent = api.createSubtopic(topicId, null, "Parent");
+        long child = api.createSubtopic(topicId, parent, "Child");
+        long bookmarked = api.createItem(child, "Bookmarked", "HARD", "[]");
+        api.createItem(parent, "Plain", "EASY", "[]");
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .patch("/api/v1/items/" + bookmarked + "/progress")
+                        .contentType("application/json").content("{\"bookmarked\":true,\"status\":\"DONE\"}"))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/items/saved"))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].title").value("Bookmarked"))
+                .andExpect(jsonPath("$.items[0].subtopicName").value("Child"))
+                .andExpect(jsonPath("$.items[0].bookmarked").value(true));
+        mvc.perform(get("/api/v1/topics/" + topicId + "/subtopics"))
+                .andExpect(jsonPath("$[0].difficultyCounts.easy").value(1))
+                .andExpect(jsonPath("$[0].difficultyCounts.easyDone").value(0))
+                .andExpect(jsonPath("$[0].difficultyCounts.hard").value(1))
+                .andExpect(jsonPath("$[0].difficultyCounts.hardDone").value(1));
+    }
+
+    @Test
     void createsItemWithDerivedColumnsAndNormalisedTags() throws Exception {
         String body = mvc.perform(post("/api/v1/items").contentType(MediaType.APPLICATION_JSON).content("""
                         {"subtopicId":%d,"itemType":"QUESTION","title":"HashMap internals",
