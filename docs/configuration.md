@@ -10,6 +10,7 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | `study_track` / `admin` | Database login (local only) |
 | `SERVER_PORT` | `8083` | HTTP port |
 | `DB_POOL_SIZE` | `5` | Most database connections one API instance opens (the Mac's PostgreSQL is shared) |
+| `DISCUSSION_DAILY_LIMIT` | `30` | AI chat messages a user may send in 24 hours |
 | `FRONTEND_ORIGIN` | `http://localhost:4201` | Allowed CORS origin for `/api/**` |
 | `APP_CURRENT_USER_ID` | `1` | User every request acts as until login exists |
 | `APP_LOG_LEVEL` | `INFO` | Log level for `com.studytrack.api` |

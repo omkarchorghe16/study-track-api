@@ -9,6 +9,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | Controller | Package | Endpoints | Tables |
 |---|---|---|---|
 | `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/topics/{id}` | catalog_* |
+| `DiscussionController` | `discussion` | `/discussions`, `/discussions/messages/{id}/notes` |
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |
 | `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
@@ -50,3 +51,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V17__share_explanations.sql` | Shared explanations |
 | `V18__add_catalog_visibility.sql` | `visible` flag on catalog tracks and topics |
 | `V19__rename_subjects_to_topics.sql` | Subjects renamed to topics, topics to subtopics |
+| `V20__create_discussion_messages.sql` | AI chat messages |

@@ -49,6 +49,9 @@ app:
     prefill-pause: ${EXPLANATION_PREFILL_PAUSE:PT4S}
     prefill-failure-pause: ${EXPLANATION_PREFILL_FAILURE_PAUSE:PT30S}
     max-consecutive-failures: ${EXPLANATION_MAX_CONSECUTIVE_FAILURES:5}
+  discussion:
+    # AI chat messages a user may send in any 24 hours.
+    daily-limit: ${DISCUSSION_DAILY_LIMIT:30}
   catalog:
     # Fills an empty catalog from the CSV files in src/main/resources/catalog at startup (once).
     seed-on-startup: ${CATALOG_SEED_ON_STARTUP:true}

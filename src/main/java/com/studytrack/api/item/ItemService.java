@@ -115,6 +115,15 @@ public class ItemService {
         return toResponse(item, subtopicService.findOwnedSubtopic(item.getSubtopicId()));
     }
 
+    /** Adds HTML at the end of the question's notes. */
+    @Transactional
+    public void appendNotes(Long itemId, String html) {
+        StudyItemEntity item = findOwnedItem(itemId);
+        String notes = item.getNotesHtml() == null ? "" : item.getNotesHtml();
+        item.setNotesHtml(htmlSanitizer.sanitizeHtml(notes + html));
+        studyItemRepository.save(item);
+    }
+
     @Transactional
     public ItemResponse createItem(ItemRequest request) {
         return createItem(request, new StudyItemEntity(ItemSource.MANUAL));

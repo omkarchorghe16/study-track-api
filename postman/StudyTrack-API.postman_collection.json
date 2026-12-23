@@ -1894,6 +1894,44 @@
         "header": [],
         "url": "{{baseUrl}}/api/v1/items/saved"
       }
+    },
+    {
+      "name": "Discussions",
+      "item": [
+        {
+          "name": "Read",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/discussions?itemId=1"
+          }
+        },
+        {
+          "name": "Ask",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"itemId\": 1, \"message\": \"Explain it more simply\"}"
+            },
+            "url": "{{baseUrl}}/api/v1/discussions"
+          }
+        },
+        {
+          "name": "Save reply to notes",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/discussions/messages/1/notes"
+          }
+        }
+      ]
     }
   ],
   "variable": [
