@@ -1,0 +1,37 @@
+track,topic,subtopic_path,question,answer,difficulty,status
+Mobile Developer,Mobile Fundamentals,App lifecycle,Why does the app lifecycle matter?,"The system can pause or kill an app, so state must be saved and resources released.",EASY,DRAFT
+Mobile Developer,Mobile Fundamentals,App lifecycle,What happens on Android when the screen rotates by default?,The activity is destroyed and recreated; keep UI state in a ViewModel or saved state.,MEDIUM,DRAFT
+Mobile Developer,Mobile Fundamentals,App lifecycle,How do you run work that must finish after the app closes?,"Use the system scheduler, WorkManager on Android or BackgroundTasks on iOS, and design it to be retried.",HARD,DRAFT
+Mobile Developer,Mobile Fundamentals,Offline and storage,Where should a small preference be stored?,"In DataStore or SharedPreferences on Android, and UserDefaults on iOS.",EASY,DRAFT
+Mobile Developer,Mobile Fundamentals,Offline and storage,Where should tokens be stored?,In the Keychain on iOS and in storage protected by the Android Keystore.,MEDIUM,DRAFT
+Mobile Developer,Mobile Fundamentals,Offline and storage,How do you sync offline edits safely?,"Queue changes with IDs, retry idempotently and define how conflicts are resolved.",HARD,DRAFT
+Mobile Developer,Mobile Fundamentals,Performance,Why keep work off the main thread?,It draws the UI; blocking it freezes the app.,EASY,DRAFT
+Mobile Developer,Mobile Fundamentals,Performance,What causes a memory leak?,"Keeping references to objects, such as screens, after they are gone.",MEDIUM,DRAFT
+Mobile Developer,Mobile Fundamentals,Performance,A list scrolls badly. How do you fix it?,"Profile first, reuse views or use lazy lists, load images off the main thread at the right size and keep items cheap.",HARD,DRAFT
+Mobile Developer,Android,Kotlin basics,What is the difference between val and var?,val cannot be reassigned; var can.,EASY,DRAFT
+Mobile Developer,Android,Kotlin basics,What is a coroutine?,A computation that can suspend without blocking a thread.,MEDIUM,DRAFT
+Mobile Developer,Android,Kotlin basics,Why use a lifecycle-aware coroutine scope?,"Its work is cancelled with the screen, avoiding leaks and updates to a dead UI.",HARD,DRAFT
+Mobile Developer,Android,Jetpack Compose,What is Jetpack Compose?,Android's declarative UI toolkit.,EASY,DRAFT
+Mobile Developer,Android,Jetpack Compose,What is recomposition?,Compose calling composables again when the state they read changes.,MEDIUM,DRAFT
+Mobile Developer,Android,Jetpack Compose,What is state hoisting?,Moving state up to the caller so a composable stays stateless and reusable.,HARD,DRAFT
+Mobile Developer,Android,Android architecture,What does a ViewModel do?,Holds screen state across configuration changes.,EASY,DRAFT
+Mobile Developer,Android,Android architecture,What is the repository layer for?,To give one source of data and hide whether it comes from network or disk.,MEDIUM,DRAFT
+Mobile Developer,Android,Android architecture,What is unidirectional data flow?,"State flows down to the UI and events flow up, so changes have one path.",HARD,DRAFT
+Mobile Developer,iOS,Swift basics,What is an optional?,A value that may be nil.,EASY,DRAFT
+Mobile Developer,iOS,Swift basics,How do a struct and a class differ?,A struct is copied by value; a class is shared by reference.,MEDIUM,DRAFT
+Mobile Developer,iOS,Swift basics,What is a retain cycle and how do you break it?,Two objects holding each other strongly; use a weak or unowned reference.,HARD,DRAFT
+Mobile Developer,iOS,SwiftUI,What is SwiftUI?,Apple's declarative UI framework.,EASY,DRAFT
+Mobile Developer,iOS,SwiftUI,What is the difference between @State and @Binding?,@State owns a value; @Binding reads and writes one owned elsewhere.,MEDIUM,DRAFT
+Mobile Developer,iOS,SwiftUI,"Why can a view's body run often, and what follows?","SwiftUI re-evaluates it when state changes, so keep it cheap and free of side effects.",HARD,DRAFT
+Mobile Developer,iOS,Concurrency on iOS,What does async/await give you?,Asynchronous code that reads in order without callbacks.,EASY,DRAFT
+Mobile Developer,iOS,Concurrency on iOS,What is the MainActor?,"The actor that runs code on the main thread, used for UI updates.",MEDIUM,DRAFT
+Mobile Developer,iOS,Concurrency on iOS,What problem do actors solve?,Data races: an actor lets only one task at a time touch its state.,HARD,DRAFT
+Mobile Developer,Delivery,Networking and APIs,Why handle no-network errors explicitly?,Mobile connections drop often.,EASY,DRAFT
+Mobile Developer,Delivery,Networking and APIs,How do you avoid showing stale responses in a search box?,Cancel or ignore older requests when a new one starts.,MEDIUM,DRAFT
+Mobile Developer,Delivery,Networking and APIs,How do you evolve an API when old app versions stay installed?,"Keep changes backward compatible, version when needed and have a way to require an update.",HARD,DRAFT
+Mobile Developer,Delivery,Testing,What is a unit test?,A test of a small piece of logic in isolation.,EASY,DRAFT
+Mobile Developer,Delivery,Testing,What is the difference between unit and UI tests?,Unit tests check logic quickly; UI tests drive the screen and are slower and more fragile.,MEDIUM,DRAFT
+Mobile Developer,Delivery,Testing,How do you make a view model testable?,"Inject its dependencies, control time and dispatchers and assert on emitted state.",HARD,DRAFT
+Mobile Developer,Delivery,Release,What is app signing for?,To prove who built the app and that it was not altered.,EASY,DRAFT
+Mobile Developer,Delivery,Release,What is a staged rollout?,Releasing to a growing share of users while watching crashes.,MEDIUM,DRAFT
+Mobile Developer,Delivery,Release,A release crashes for many users. What do you do?,"Halt the rollout, disable the feature by flag if possible, ship a fix and learn why it was missed.",HARD,DRAFT

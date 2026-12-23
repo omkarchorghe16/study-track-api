@@ -1,0 +1,37 @@
+track,topic,subtopic_path,question,answer,difficulty,status
+Security Engineer,Security Fundamentals,CIA triad and principles,What does the CIA triad stand for?,"Confidentiality, integrity and availability.",EASY,DRAFT
+Security Engineer,Security Fundamentals,CIA triad and principles,What is least privilege?,Giving each user or process only the access it needs.,MEDIUM,DRAFT
+Security Engineer,Security Fundamentals,CIA triad and principles,What is defence in depth?,"Several independent layers of control, so one failure does not expose the asset.",HARD,DRAFT
+Security Engineer,Security Fundamentals,Cryptography,What is the difference between hashing and encryption?,Hashing is one way; encryption can be reversed with a key.,EASY,DRAFT
+Security Engineer,Security Fundamentals,Cryptography,How should passwords be stored?,"With a slow salted password hash such as Argon2, scrypt or bcrypt.",MEDIUM,DRAFT
+Security Engineer,Security Fundamentals,Cryptography,How does TLS use both asymmetric and symmetric cryptography?,Asymmetric cryptography authenticates the server and agrees keys; fast symmetric ciphers then protect the data.,HARD,DRAFT
+Security Engineer,Security Fundamentals,Authentication and authorisation,How do authentication and authorisation differ?,Authentication proves who you are; authorisation decides what you may do.,EASY,DRAFT
+Security Engineer,Security Fundamentals,Authentication and authorisation,What is multi-factor authentication?,"Proof from two or more kinds: something you know, have or are.",MEDIUM,DRAFT
+Security Engineer,Security Fundamentals,Authentication and authorisation,What are the risks of a JWT and how do you limit them?,"It is hard to revoke and readable by anyone holding it. Keep it short lived, verify signature, algorithm, issuer and audience, and keep secrets out of it.",HARD,DRAFT
+Security Engineer,Application Security,OWASP risks,What is SQL injection and the main defence?,Input changing a query's meaning; use parameterised queries.,EASY,DRAFT
+Security Engineer,Application Security,OWASP risks,What is cross-site scripting?,Running an attacker's script in another user's browser; encode output and use a content security policy.,MEDIUM,DRAFT
+Security Engineer,Application Security,OWASP risks,What is broken object-level authorisation?,Reaching another user's record by changing an ID; check ownership on the server for every object.,HARD,DRAFT
+Security Engineer,Application Security,CSRF and SSRF,What is CSRF?,Tricking a signed-in browser into sending a request the user did not intend.,EASY,DRAFT
+Security Engineer,Application Security,CSRF and SSRF,How do you defend against CSRF?,"Use anti-CSRF tokens and SameSite cookies, and do not change state on GET.",MEDIUM,DRAFT
+Security Engineer,Application Security,CSRF and SSRF,What is SSRF and how is it limited?,"Making a server fetch an attacker-chosen address. Allow-list destinations, block internal ranges and restrict egress.",HARD,DRAFT
+Security Engineer,Application Security,Secure development,What is threat modelling?,Working out what can go wrong with a design and what to do about it.,EASY,DRAFT
+Security Engineer,Application Security,Secure development,What does STRIDE stand for?,"Spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.",MEDIUM,DRAFT
+Security Engineer,Application Security,Secure development,How do you add security to a pipeline without stopping delivery?,"Run dependency, secret and static scans on each change, block only on agreed severities and give fast fixes.",HARD,DRAFT
+Security Engineer,Infrastructure Security,Network security,What does a firewall do?,Allows or blocks traffic by rules.,EASY,DRAFT
+Security Engineer,Infrastructure Security,Network security,What is zero trust?,No request is trusted because of its network location; each is verified.,MEDIUM,DRAFT
+Security Engineer,Infrastructure Security,Network security,How do you limit lateral movement?,"Segment the network, use workload identity and least privilege and monitor internal traffic.",HARD,DRAFT
+Security Engineer,Infrastructure Security,Cloud security,What is the shared responsibility model?,The provider secures the cloud itself; the customer secures what they put in it.,EASY,DRAFT
+Security Engineer,Infrastructure Security,Cloud security,Why prefer roles to long-lived access keys?,Roles give short-lived credentials that are not stored or shared.,MEDIUM,DRAFT
+Security Engineer,Infrastructure Security,Cloud security,A storage bucket was public. What do you do?,"Close access, check logs for what was read, rotate any exposed secrets, notify as required and add a preventive guardrail.",HARD,DRAFT
+Security Engineer,Infrastructure Security,Secrets management,Why not commit secrets to Git?,History keeps them and anyone with the repository can read them.,EASY,DRAFT
+Security Engineer,Infrastructure Security,Secrets management,What should you do with a leaked key?,"Revoke or rotate it at once, then check its use.",MEDIUM,DRAFT
+Security Engineer,Infrastructure Security,Secrets management,How do applications get secrets safely?,"From a secrets manager using their workload identity, with rotation and audit.",HARD,DRAFT
+Security Engineer,Operations and Response,Vulnerability management,What is a CVE?,A public identifier for a known vulnerability.,EASY,DRAFT
+Security Engineer,Operations and Response,Vulnerability management,How do you prioritise vulnerabilities?,"By exploitability, exposure and asset value, not the score alone.",MEDIUM,DRAFT
+Security Engineer,Operations and Response,Vulnerability management,A critical library flaw is announced today. What do you do?,"Find where it is used, mitigate exposed systems first, patch, verify and look for signs of exploitation.",HARD,DRAFT
+Security Engineer,Operations and Response,Logging and detection,What is a SIEM?,A system that collects security logs and raises alerts.,EASY,DRAFT
+Security Engineer,Operations and Response,Logging and detection,What must never appear in logs?,"Passwords, tokens and sensitive personal data.",MEDIUM,DRAFT
+Security Engineer,Operations and Response,Logging and detection,How do you reduce alert fatigue?,"Tune or remove noisy rules, add context, rank by risk and make every alert actionable.",HARD,DRAFT
+Security Engineer,Operations and Response,Incident response,What are the usual incident response phases?,"Preparation, detection and analysis, containment, eradication, recovery and lessons learned.",EASY,DRAFT
+Security Engineer,Operations and Response,Incident response,Why preserve evidence before rebuilding a machine?,Otherwise the cause and scope may never be known.,MEDIUM,DRAFT
+Security Engineer,Operations and Response,Incident response,You suspect an account is compromised. What are the first steps?,"Revoke sessions and reset credentials, check what it accessed and changed, contain and record a timeline.",HARD,DRAFT

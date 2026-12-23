@@ -2439,7 +2439,7 @@
     },
     "/api/v1/catalog/template.csv" : {
       "get" : {
-        "description" : "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, difficulty for a starter question. An admin uploads such a file.",
+        "description" : "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, difficulty and status (DRAFT waits for approval) for a question. An admin uploads such a file.",
         "operationId" : "getCsvTemplate",
         "responses" : {
           "200" : {

@@ -1,0 +1,37 @@
+track,topic,subtopic_path,question,answer,difficulty,status
+Business Analyst,Requirements,Elicitation,What is requirements elicitation?,"Drawing out needs from stakeholders through interviews, workshops, observation and documents.",EASY,DRAFT
+Business Analyst,Requirements,Elicitation,When is observation better than an interview?,When people do things they cannot easily describe or their account differs from practice.,MEDIUM,DRAFT
+Business Analyst,Requirements,Elicitation,Stakeholders give contradicting requirements. What do you do?,"Record both with their reasons, find the underlying goals, facilitate a decision by the owner and note it.",HARD,DRAFT
+Business Analyst,Requirements,Requirement types,What is a non-functional requirement?,"A requirement about how well the system works, such as speed or security.",EASY,DRAFT
+Business Analyst,Requirements,Requirement types,What is traceability?,Linking each requirement to its source and to the design and tests that satisfy it.,MEDIUM,DRAFT
+Business Analyst,Requirements,Requirement types,A change arrives late. How do you assess it?,"Trace what it touches, estimate effort and risk, compare with its value and take it to change control.",HARD,DRAFT
+Business Analyst,Requirements,Documentation,What is a use case?,"A description of how an actor reaches a goal with a system, including alternative paths.",EASY,DRAFT
+Business Analyst,Requirements,Documentation,What makes a requirement testable?,It states an observable result with clear conditions and no vague words.,MEDIUM,DRAFT
+Business Analyst,Requirements,Documentation,How much documentation is enough?,"Enough for the people who build, test, audit and maintain it to act without guessing; more costs upkeep.",HARD,DRAFT
+Business Analyst,Process and Modelling,Process modelling,What is BPMN?,A standard notation for drawing business processes.,EASY,DRAFT
+Business Analyst,Process and Modelling,Process modelling,What is the difference between as-is and to-be models?,As-is shows how work happens now; to-be shows the intended future.,MEDIUM,DRAFT
+Business Analyst,Process and Modelling,Process modelling,How do you find waste in a process?,"Follow real cases, measure waiting and rework, and question handoffs and duplicate entry.",HARD,DRAFT
+Business Analyst,Process and Modelling,Data modelling,What is an entity relationship diagram?,"A diagram of entities, their attributes and how they relate.",EASY,DRAFT
+Business Analyst,Process and Modelling,Data modelling,What is a data dictionary?,"A list of data elements with meaning, type and allowed values.",MEDIUM,DRAFT
+Business Analyst,Process and Modelling,Data modelling,"Two systems disagree about what a ""customer"" is. What do you do?","Define the terms with both owners, map the differences and name a source of truth for each attribute.",HARD,DRAFT
+Business Analyst,Process and Modelling,UML diagrams,What does a sequence diagram show?,Messages between participants in time order.,EASY,DRAFT
+Business Analyst,Process and Modelling,UML diagrams,When is a state diagram useful?,When something moves through statuses with rules about which changes are allowed.,MEDIUM,DRAFT
+Business Analyst,Process and Modelling,UML diagrams,How do you choose a diagram for an audience?,"Pick the one that answers their question with the least notation, and check they can read it back.",HARD,DRAFT
+Business Analyst,Analysis,Gap and SWOT analysis,What does SWOT stand for?,"Strengths, weaknesses, opportunities and threats.",EASY,DRAFT
+Business Analyst,Analysis,Gap and SWOT analysis,What is gap analysis?,Comparing the current state with the target to find what must change.,MEDIUM,DRAFT
+Business Analyst,Analysis,Gap and SWOT analysis,How do you turn an analysis into action?,"Rank gaps by value and effort, give each an owner and a measure, and review.",HARD,DRAFT
+Business Analyst,Analysis,Root cause analysis,"What are the ""five whys""?",Asking why repeatedly to move from a symptom toward a cause.,EASY,DRAFT
+Business Analyst,Analysis,Root cause analysis,What is a fishbone diagram?,A chart grouping possible causes of a problem by category.,MEDIUM,DRAFT
+Business Analyst,Analysis,Root cause analysis,"The obvious cause is ""user error"". What do you do?",Ask why the system allowed or invited it and look for design and process fixes.,HARD,DRAFT
+Business Analyst,Analysis,SQL for analysts,What does GROUP BY do?,Combines rows with the same values so aggregates are computed per group.,EASY,DRAFT
+Business Analyst,Analysis,SQL for analysts,What is the difference between WHERE and HAVING?,WHERE filters rows before grouping; HAVING filters groups afterwards.,MEDIUM,DRAFT
+Business Analyst,Analysis,SQL for analysts,A report total is higher than expected after a join. Why?,"The join multiplied rows, for example one-to-many twice; aggregate before joining or check the keys.",HARD,DRAFT
+Business Analyst,Delivery,Agile analysis,What does an analyst do in an agile team?,"Keeps needs clear and small, with examples, just before they are built.",EASY,DRAFT
+Business Analyst,Delivery,Agile analysis,What is a specification by example?,Describing behaviour with concrete examples that become tests.,MEDIUM,DRAFT
+Business Analyst,Delivery,Agile analysis,How do you avoid a mini-waterfall inside sprints?,"Refine only a little ahead, slice vertically and have analysis, build and test overlap.",HARD,DRAFT
+Business Analyst,Delivery,Testing support,What is user acceptance testing?,Users checking that the solution meets their needs before release.,EASY,DRAFT
+Business Analyst,Delivery,Testing support,Who writes acceptance test scenarios?,"Usually the analyst with users and testers, from the acceptance criteria.",MEDIUM,DRAFT
+Business Analyst,Delivery,Testing support,Users reject a feature that matches the specification. What happens?,"Find what the specification missed, agree the change and its priority, and improve how needs are validated.",HARD,DRAFT
+Business Analyst,Delivery,Business case,What is a business case?,"The reasons, costs, benefits and risks of a proposed investment.",EASY,DRAFT
+Business Analyst,Delivery,Business case,What is return on investment?,Net benefit divided by cost.,MEDIUM,DRAFT
+Business Analyst,Delivery,Business case,Benefits are hard to quantify. How do you make the case?,"Use proxies and ranges, state assumptions, describe the risk of doing nothing and propose a small trial.",HARD,DRAFT

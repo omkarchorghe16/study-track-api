@@ -1,0 +1,37 @@
+track,topic,subtopic_path,question,answer,difficulty,status
+Project Manager,Project Fundamentals,Project lifecycle,What makes work a project?,It is temporary and produces a unique result.,EASY,DRAFT
+Project Manager,Project Fundamentals,Project lifecycle,What is a project charter?,"The document that authorises the project and states goals, sponsor and authority.",MEDIUM,DRAFT
+Project Manager,Project Fundamentals,Project lifecycle,"How do you choose predictive, agile or hybrid delivery?","By how stable requirements are, the cost of change, regulation and how early value can be delivered.",HARD,DRAFT
+Project Manager,Project Fundamentals,Scope,What is scope creep?,Uncontrolled growth of scope without matching time or money.,EASY,DRAFT
+Project Manager,Project Fundamentals,Scope,What is a work breakdown structure?,A hierarchical split of the work into manageable packages.,MEDIUM,DRAFT
+Project Manager,Project Fundamentals,Scope,"A sponsor asks for a ""small"" extra. How do you handle it?","Assess the impact, record it as a change and get an explicit decision on what moves.",HARD,DRAFT
+Project Manager,Project Fundamentals,Stakeholder analysis,What is a RACI chart?,"It shows who is Responsible, Accountable, Consulted and Informed for each activity.",EASY,DRAFT
+Project Manager,Project Fundamentals,Stakeholder analysis,What is a power-interest grid for?,To decide how closely to engage each stakeholder.,MEDIUM,DRAFT
+Project Manager,Project Fundamentals,Stakeholder analysis,A key stakeholder is disengaged. What do you do?,"Find what they care about, show how the project affects it, ask for specific decisions and involve the sponsor if needed.",HARD,DRAFT
+Project Manager,Planning,Scheduling,What is the critical path?,"The longest chain of dependent tasks, which sets the shortest possible duration.",EASY,DRAFT
+Project Manager,Planning,Scheduling,What is float?,How long a task can slip without delaying the project.,MEDIUM,DRAFT
+Project Manager,Planning,Scheduling,You must finish earlier. What are your options?,"Crash by adding resources to critical tasks, fast-track by overlapping them, or reduce scope; each adds cost or risk.",HARD,DRAFT
+Project Manager,Planning,Estimation and budget,What is a contingency reserve?,Time or money held for identified risks.,EASY,DRAFT
+Project Manager,Planning,Estimation and budget,What is three-point estimating?,"Combining optimistic, most likely and pessimistic estimates.",MEDIUM,DRAFT
+Project Manager,Planning,Estimation and budget,What is earned value management?,"Comparing planned value, earned value and actual cost to measure schedule and cost performance.",HARD,DRAFT
+Project Manager,Planning,Risk management,What is the difference between a risk and an issue?,A risk may happen; an issue already has.,EASY,DRAFT
+Project Manager,Planning,Risk management,Name the usual responses to a threat.,"Avoid, mitigate, transfer, accept or escalate.",MEDIUM,DRAFT
+Project Manager,Planning,Risk management,How do you keep a risk register useful?,"Review it regularly, give each risk an owner and trigger, and close stale entries.",HARD,DRAFT
+Project Manager,Execution and Control,Status reporting,What should a status report answer?,"Where we are, what changed, what is at risk and what decisions are needed.",EASY,DRAFT
+Project Manager,Execution and Control,Status reporting,What is a RAG status?,"A red, amber or green rating of health against agreed thresholds.",MEDIUM,DRAFT
+Project Manager,Execution and Control,Status reporting,The team reports green but you doubt it. What do you do?,"Check evidence such as working deliverables and burn rate, and make it safe to report amber early.",HARD,DRAFT
+Project Manager,Execution and Control,Change control,What is a change request?,"A formal proposal to alter scope, schedule or cost.",EASY,DRAFT
+Project Manager,Execution and Control,Change control,What is a baseline?,The approved plan that progress is measured against.,MEDIUM,DRAFT
+Project Manager,Execution and Control,Change control,When should you re-baseline?,"When approved changes make the old baseline meaningless, never just to hide slippage.",HARD,DRAFT
+Project Manager,Execution and Control,Team and conflict,What are Tuckman's team stages?,"Forming, storming, norming, performing and adjourning.",EASY,DRAFT
+Project Manager,Execution and Control,Team and conflict,How do you manage people who do not report to you?,"Agree goals with their managers, make commitments visible and build trust.",MEDIUM,DRAFT
+Project Manager,Execution and Control,Team and conflict,A critical person leaves mid-project. What do you do?,"Capture knowledge at once, redistribute work, update the plan and risks and tell the sponsor.",HARD,DRAFT
+Project Manager,Closing and Governance,Project closure,What happens at project closure?,"Acceptance, handover, closing contracts and recording lessons.",EASY,DRAFT
+Project Manager,Closing and Governance,Project closure,What is a lessons learned review?,Recording what worked and what to change.,MEDIUM,DRAFT
+Project Manager,Closing and Governance,Project closure,The project is failing. Should it be stopped?,"Compare remaining cost with remaining value, ignore sunk cost and put the options to the sponsor.",HARD,DRAFT
+Project Manager,Closing and Governance,Governance,What does a steering committee do?,"Takes key decisions, unblocks and oversees the project.",EASY,DRAFT
+Project Manager,Closing and Governance,Governance,What is a stage gate?,A checkpoint where the project must meet criteria to continue.,MEDIUM,DRAFT
+Project Manager,Closing and Governance,Governance,How do you escalate well?,"State the problem, impact, options and recommendation, with the date a decision is needed.",HARD,DRAFT
+Project Manager,Closing and Governance,Vendors,What is a statement of work?,"A description of what a supplier will deliver, when and to what standard.",EASY,DRAFT
+Project Manager,Closing and Governance,Vendors,What is the difference between fixed price and time and materials?,Fixed price puts overrun risk on the supplier; time and materials puts it on the buyer.,MEDIUM,DRAFT
+Project Manager,Closing and Governance,Vendors,A vendor is slipping. What do you do?,"Check the contract and facts, agree a recovery plan with milestones, escalate and prepare a fallback.",HARD,DRAFT

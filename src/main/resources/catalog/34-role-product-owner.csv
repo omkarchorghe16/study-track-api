@@ -1,0 +1,37 @@
+track,topic,subtopic_path,question,answer,difficulty,status
+Product Owner,Product Backlog,Backlog ownership,Who is accountable for the Product Backlog?,The Product Owner.,EASY,DRAFT
+Product Owner,Product Backlog,Backlog ownership,What is backlog refinement?,Breaking down and clarifying items so they are small and understood enough to select.,MEDIUM,DRAFT
+Product Owner,Product Backlog,Backlog ownership,Stakeholders add items directly and priorities conflict. What do you do?,"Keep one ordered backlog that you own, agree an intake path and explain ordering against the Product Goal.",HARD,DRAFT
+Product Owner,Product Backlog,User stories,What is the usual user story format?,"As a user type, I want something, so that I get a benefit.",EASY,DRAFT
+Product Owner,Product Backlog,User stories,What does INVEST stand for?,"Independent, Negotiable, Valuable, Estimable, Small and Testable.",MEDIUM,DRAFT
+Product Owner,Product Backlog,User stories,How do you split a large story?,"Slice by workflow step, rule, data type or happy path first, so each slice still delivers something usable.",HARD,DRAFT
+Product Owner,Product Backlog,Acceptance criteria,What are acceptance criteria?,Conditions an item must meet to be accepted.,EASY,DRAFT
+Product Owner,Product Backlog,Acceptance criteria,How do they differ from the Definition of Done?,Criteria are specific to one item; the Definition of Done applies to all work.,MEDIUM,DRAFT
+Product Owner,Product Backlog,Acceptance criteria,How do you write criteria for a performance need?,"State a measurable target with its conditions, such as response time at a given load and percentile.",HARD,DRAFT
+Product Owner,Prioritisation and Value,Prioritisation methods,What does MoSCoW stand for?,"Must have, Should have, Could have and Won't have this time.",EASY,DRAFT
+Product Owner,Prioritisation and Value,Prioritisation methods,What is WSJF?,"Weighted shortest job first: cost of delay divided by job size, higher first.",MEDIUM,DRAFT
+Product Owner,Prioritisation and Value,Prioritisation methods,"Everything is ""must have"". How do you break the tie?","Ask what fails if it is missing from this release, set a capacity limit and compare cost of delay.",HARD,DRAFT
+Product Owner,Prioritisation and Value,Value and metrics,What is a north star metric?,One measure that best reflects the value users get from the product.,EASY,DRAFT
+Product Owner,Prioritisation and Value,Value and metrics,What is the difference between a leading and a lagging indicator?,A leading indicator moves early and predicts; a lagging one confirms results later.,MEDIUM,DRAFT
+Product Owner,Prioritisation and Value,Value and metrics,A feature shipped on time but usage is low. What next?,"Check whether users found it and could use it, interview them, compare with the expected outcome and improve or remove it.",HARD,DRAFT
+Product Owner,Prioritisation and Value,Minimum viable product,What is an MVP?,The smallest thing that lets you test an important assumption with real users.,EASY,DRAFT
+Product Owner,Prioritisation and Value,Minimum viable product,How do you decide what is in an MVP?,Keep only what is needed to test the riskiest assumption and give users a complete path.,MEDIUM,DRAFT
+Product Owner,Prioritisation and Value,Minimum viable product,Stakeholders keep adding to the MVP. How do you hold the line?,"Restate the hypothesis and success measure, park additions with reasons and show the delay each causes.",HARD,DRAFT
+Product Owner,Discovery,User research,Why interview users?,To learn their problems and behaviour before building.,EASY,DRAFT
+Product Owner,Discovery,User research,"Why ask about past behaviour rather than ""would you use this?""",People predict their own behaviour poorly; past actions are better evidence.,MEDIUM,DRAFT
+Product Owner,Discovery,User research,Research and a key customer's demand disagree. What do you do?,"Check who each represents, find the underlying need, weigh revenue and strategy openly and test before committing.",HARD,DRAFT
+Product Owner,Discovery,Experiments,What is an A/B test?,Showing two variants to random user groups to compare a measure.,EASY,DRAFT
+Product Owner,Discovery,Experiments,What should be decided before an experiment starts?,"The hypothesis, the metric, the sample size or duration and what result leads to what action.",MEDIUM,DRAFT
+Product Owner,Discovery,Experiments,An A/B test shows no difference. What can you conclude?,Only that no effect of the detectable size was found; check power and segments before dropping the idea.,HARD,DRAFT
+Product Owner,Discovery,Roadmapping,What is a product roadmap?,"A view of where the product is heading and why, over time.",EASY,DRAFT
+Product Owner,Discovery,Roadmapping,What is a now-next-later roadmap?,One that orders themes by horizon instead of promising dates.,MEDIUM,DRAFT
+Product Owner,Discovery,Roadmapping,Sales promised a date you cannot meet. What do you do?,"Tell them early what is feasible, offer a smaller scope, speak to the customer together and agree how dates are promised in future.",HARD,DRAFT
+Product Owner,Working with the Team,Sprint collaboration,What does the Product Owner bring to Sprint Planning?,The most important items and how they link to the Product Goal.,EASY,DRAFT
+Product Owner,Working with the Team,Sprint collaboration,Who decides how much fits in a Sprint?,The Developers.,MEDIUM,DRAFT
+Product Owner,Working with the Team,Sprint collaboration,An urgent request arrives mid-Sprint. What do you do?,"Weigh it against the Sprint Goal with the Developers, swap scope if the goal stays safe, otherwise put it next.",HARD,DRAFT
+Product Owner,Working with the Team,Stakeholders,Who attends a Sprint Review?,The Scrum Team and key stakeholders.,EASY,DRAFT
+Product Owner,Working with the Team,Stakeholders,How do you keep stakeholders aligned?,"Share the Product Goal and ordering openly, meet regularly and show working increments.",MEDIUM,DRAFT
+Product Owner,Working with the Team,Stakeholders,Two powerful stakeholders want opposite things. How do you decide?,"Compare both against the Product Goal and data, decide as Product Owner and explain the reasons.",HARD,DRAFT
+Product Owner,Working with the Team,Release planning,What is incremental delivery?,Releasing small usable pieces over time.,EASY,DRAFT
+Product Owner,Working with the Team,Release planning,What is a feature flag used for?,"To deploy code while controlling who sees the feature, and to switch it off quickly.",MEDIUM,DRAFT
+Product Owner,Working with the Team,Release planning,How do you decide whether to release with known defects?,"Judge impact and likelihood with the team, check the Definition of Done, plan a fix and rollback and tell affected users.",HARD,DRAFT

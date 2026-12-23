@@ -83,6 +83,19 @@ Done: show or hide catalog tracks and topics.
 - [x] 3. Folio Pro's approach in the API: standard errors, request logging, metrics, rate limits, architecture and coverage checks, PostgreSQL migration test, API snapshot (M).
 - [x] 4. Folio Pro's approach in Angular: shared UI components, HTTP interceptor, lint and format, browser tests (M).
 - [ ] 5. Easier to use: role picker on first visit, Today list, layered answers, auto-scored multiple choice and mock interview, filters, chat follow-ups (L).
+  - [x] Role picker on a first visit ("Who are you?") that adds that role's topics.
+  - [x] Dashboard "Today" list.
+  - [ ] Short answer first, then "explain more" and the example.
+  - [ ] Multiple choice scored automatically, and a mock interview mode.
+  - [ ] Filter by type and difficulty in Search and Saved.
+  - [ ] Suggested follow-up questions in the AI chat.
+
+## Asked for on 2026-12-22
+
+- [x] More roles: Software Architect, Engineering Manager, Scrum Master, Product Owner, Business Analyst,
+      Project Manager, Security Engineer, Mobile Developer (288 questions, waiting for approval).
+- [ ] More questions at every level for the older roles (about half their subtopics have none).
+- [ ] Import question banks written outside the app (format to be agreed).
 
 ## Long term (lowest priority)
 

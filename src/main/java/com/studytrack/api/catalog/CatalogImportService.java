@@ -85,6 +85,10 @@ public class CatalogImportService {
         if (row.difficulty() != null && parseDifficulty(row.difficulty()) == null) {
             return "difficulty must be EASY, MEDIUM or HARD";
         }
+        if (row.status() != null && !row.status().strip().equalsIgnoreCase("DRAFT")
+                && !row.status().strip().equalsIgnoreCase("PUBLISHED")) {
+            return "status must be DRAFT, PUBLISHED or empty";
+        }
         if (row.track().length() > MAX_TRACK_NAME_LENGTH || row.topic().length() > MAX_TOPIC_NAME_LENGTH) {
             return "track or topic name is longer than " + MAX_TOPIC_NAME_LENGTH + " characters";
         }
@@ -200,8 +204,12 @@ public class CatalogImportService {
                 nextSortOrder = Math.max(nextSortOrder, existing.getSortOrder() + 1);
             }
             Difficulty difficulty = row.difficulty() == null ? Difficulty.MEDIUM : parseDifficulty(row.difficulty());
-            questions.add(catalogQuestionRepository.save(new CatalogQuestionEntity(subtopic.getId(), row.question(),
-                    row.answer(), difficulty, nextSortOrder)));
+            CatalogQuestionEntity question = new CatalogQuestionEntity(subtopic.getId(), row.question(),
+                    row.answer(), difficulty, nextSortOrder);
+            if (row.status() != null && row.status().strip().equalsIgnoreCase("DRAFT")) {
+                question.describeDraft(QuestionType.THEORY, null, null, null, null, null);
+            }
+            questions.add(catalogQuestionRepository.save(question));
             questionsAdded++;
         }
 

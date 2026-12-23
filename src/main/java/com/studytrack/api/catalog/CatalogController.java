@@ -26,10 +26,10 @@ import java.util.List;
 @Tag(name = "Catalog", description = "Shared tracks, topics and subtopics that users can copy into their own topics")
 public class CatalogController {
     private static final String CSV_TEMPLATE = """
-            track,topic,subtopic_path,question,answer,difficulty
+            track,topic,subtopic_path,question,answer,difficulty,status
             Full-Stack Java Developer,Core Java,Collections,,,
             Full-Stack Java Developer,Core Java,Collections > HashMap,,,
-            Full-Stack Java Developer,Core Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY
+            Full-Stack Java Developer,Core Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY,DRAFT
             Full-Stack Java Developer,Core Java,Multithreading,,,
             Full-Stack Java Developer,Spring Boot,,,,
             """;
@@ -75,7 +75,7 @@ public class CatalogController {
     @GetMapping("/template.csv")
     @Operation(summary = "Download a sample catalog CSV",
             description = "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, "
-                    + "difficulty for a starter question. An admin uploads such a file.")
+                    + "difficulty and status (DRAFT waits for approval) for a question. An admin uploads such a file.")
     public ResponseEntity<byte[]> getCsvTemplate() {
         return ResponseEntity.ok()
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))

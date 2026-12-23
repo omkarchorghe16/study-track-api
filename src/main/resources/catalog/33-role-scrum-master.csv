@@ -1,0 +1,37 @@
+track,topic,subtopic_path,question,answer,difficulty,status
+Scrum Master,Scrum Framework,Accountabilities,What are the three accountabilities in Scrum?,"Product Owner, Scrum Master and Developers.",EASY,DRAFT
+Scrum Master,Scrum Framework,Accountabilities,What is the Scrum Master accountable for?,The Scrum Team's effectiveness and establishing Scrum as the Scrum Guide defines it.,MEDIUM,DRAFT
+Scrum Master,Scrum Framework,Accountabilities,How does a Scrum Master serve the organisation?,"By leading and coaching Scrum adoption, helping people understand empirical work and removing barriers between stakeholders and teams.",HARD,DRAFT
+Scrum Master,Scrum Framework,Events,How long may the Daily Scrum be?,15 minutes.,EASY,DRAFT
+Scrum Master,Scrum Framework,Events,What are the timeboxes for a one-month Sprint?,"Sprint Planning 8 hours, Sprint Review 4 hours and Retrospective 3 hours at most.",MEDIUM,DRAFT
+Scrum Master,Scrum Framework,Events,"Who can cancel a Sprint, and when?","Only the Product Owner, when the Sprint Goal becomes obsolete.",HARD,DRAFT
+Scrum Master,Scrum Framework,Artifacts and commitments,Name the three Scrum artifacts.,"Product Backlog, Sprint Backlog and Increment.",EASY,DRAFT
+Scrum Master,Scrum Framework,Artifacts and commitments,Which commitment belongs to each artifact?,"Product Goal for the Product Backlog, Sprint Goal for the Sprint Backlog and Definition of Done for the Increment.",MEDIUM,DRAFT
+Scrum Master,Scrum Framework,Artifacts and commitments,Work does not meet the Definition of Done at Sprint end. What happens?,It is not part of the Increment and cannot be released or presented as done; it returns to the Product Backlog for reconsideration.,HARD,DRAFT
+Scrum Master,Facilitation and Coaching,Retrospectives,What is a retrospective for?,To plan ways to improve quality and effectiveness.,EASY,DRAFT
+Scrum Master,Facilitation and Coaching,Retrospectives,How do you stop retrospectives becoming complaints with no change?,"Pick one or two actions with owners, put them in the next Sprint and review them first next time.",MEDIUM,DRAFT
+Scrum Master,Facilitation and Coaching,Retrospectives,The team is silent in retrospectives. What do you try?,"Anonymous writing first, small groups, different formats, check for safety and whether earlier actions were ignored.",HARD,DRAFT
+Scrum Master,Facilitation and Coaching,Facilitation,What does a facilitator do?,"Helps a group reach its goal by guiding the process, not deciding the content.",EASY,DRAFT
+Scrum Master,Facilitation and Coaching,Facilitation,How do you handle one person dominating a meeting?,"Use round-robin or silent writing, invite others by name and speak to the person privately.",MEDIUM,DRAFT
+Scrum Master,Facilitation and Coaching,Facilitation,A group cannot agree. What can you do?,"Restate the shared goal, separate facts from preferences, use a decision technique such as fist of five and agree who decides if needed.",HARD,DRAFT
+Scrum Master,Facilitation and Coaching,Coaching and conflict,What is the difference between coaching and mentoring?,Coaching helps people find their own answers; mentoring shares your experience and advice.,EASY,DRAFT
+Scrum Master,Facilitation and Coaching,Coaching and conflict,When should a team resolve a conflict itself?,When it is about the work and people can talk safely; step in when it turns personal or stalls.,MEDIUM,DRAFT
+Scrum Master,Facilitation and Coaching,Coaching and conflict,A manager assigns tasks directly to Developers mid-Sprint. What do you do?,"Talk with the manager about the need and the cost, route the work through the Product Owner and make its effect on the Sprint Goal visible.",HARD,DRAFT
+Scrum Master,Agile Practices,Estimation,What are story points?,A relative measure of the size of work.,EASY,DRAFT
+Scrum Master,Agile Practices,Estimation,Why use planning poker?,Hidden simultaneous estimates avoid anchoring and reveal different understandings.,MEDIUM,DRAFT
+Scrum Master,Agile Practices,Estimation,Management wants to compare teams by velocity. How do you answer?,Velocity is a team's own planning aid with its own scale; comparing it inflates points. Offer outcome and flow measures instead.,HARD,DRAFT
+Scrum Master,Agile Practices,Kanban and flow,What is a work-in-progress limit?,A cap on how many items may be in a stage at once.,EASY,DRAFT
+Scrum Master,Agile Practices,Kanban and flow,What does Little's Law relate?,Average work in progress equals average throughput times average cycle time.,MEDIUM,DRAFT
+Scrum Master,Agile Practices,Kanban and flow,Cycle time keeps growing. How do you investigate?,"Look at the age of items and where they wait, check WIP and blockers, split large items and limit work entering.",HARD,DRAFT
+Scrum Master,Agile Practices,Impediments,What is an impediment?,Anything that slows or stops the team's progress toward the Sprint Goal.,EASY,DRAFT
+Scrum Master,Agile Practices,Impediments,Should the Scrum Master solve every impediment?,No. Help the team solve what it can and take on or escalate what is beyond it.,MEDIUM,DRAFT
+Scrum Master,Agile Practices,Impediments,An impediment sits with another department for weeks. What do you do?,"Make its cost visible, find the owner, agree a date, escalate with data and agree a workaround meanwhile.",HARD,DRAFT
+Scrum Master,Scaling and Delivery,Scaling agile,Why do several teams on one product need coordination?,"They share a codebase and goal, so dependencies and integration must be managed.",EASY,DRAFT
+Scrum Master,Scaling and Delivery,Scaling agile,What should several Scrum Teams on one product share?,"The Product Goal, Product Backlog and Product Owner, and a compatible Definition of Done.",MEDIUM,DRAFT
+Scrum Master,Scaling and Delivery,Scaling agile,How do you reduce cross-team dependencies?,"Organise around features or value streams, give teams the skills they need, and fix shared bottlenecks with clear interfaces.",HARD,DRAFT
+Scrum Master,Scaling and Delivery,Metrics and charts,What does a burndown chart show?,Remaining work over time.,EASY,DRAFT
+Scrum Master,Scaling and Delivery,Metrics and charts,What does a cumulative flow diagram reveal?,"How many items are in each state over time, showing bottlenecks where a band widens.",MEDIUM,DRAFT
+Scrum Master,Scaling and Delivery,Metrics and charts,How do you forecast a release date honestly?,"Use past throughput to give a range with a probability, state assumptions and update it often.",HARD,DRAFT
+Scrum Master,Scaling and Delivery,Definition of Ready and Done,What is the Definition of Done?,The shared standard an Increment must meet to be complete.,EASY,DRAFT
+Scrum Master,Scaling and Delivery,Definition of Ready and Done,Is a Definition of Ready part of Scrum?,No. It is an optional team agreement; it should not become a gate that blocks work.,MEDIUM,DRAFT
+Scrum Master,Scaling and Delivery,Definition of Ready and Done,The Definition of Done is weak and defects escape. What do you do?,"Show the defects' cost, add checks step by step, automate them and agree the new standard with the team.",HARD,DRAFT
