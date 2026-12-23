@@ -74,6 +74,8 @@ kubectl rollout status --namespace dev deployment/study-track-api
 { docker images "${image%:*}" --format '{{.CreatedAt}}|{{.Tag}}' | sort -r | cut -d'|' -f2 \
     | grep -vxE "<none>|local|previous|${image##*:}" | tail -n +2 || true; } \
   | while read -r old_tag; do docker rmi "${image%:*}:${old_tag}" >/dev/null 2>&1 || true; done
+# Build cache: drop the least recently used beyond 10 GB, so recent builds are still reused.
+docker builder prune --all --force --max-used-space 10GB >/dev/null 2>&1 || true
 
 port_forward_log="$(mktemp)"
 kubectl port-forward --address 127.0.0.1 --namespace dev \

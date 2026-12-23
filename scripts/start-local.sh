@@ -174,6 +174,7 @@ start_docker() {
   say "Building and starting the API and the UI (the first build takes a few minutes)"
   (cd "$repo_root" && UI_PORT="$ui_port" docker compose -f "$compose_file" ${profile[@]+"${profile[@]}"} up --build -d)
   docker image prune --force --filter label=com.docker.compose.project=study-track >/dev/null || true
+  docker builder prune --all --force --max-used-space 10GB >/dev/null 2>&1 || true
   local url="http://localhost:${ui_port}"
   wait_for_url "${url}/api/v1/status" 240 || fail "The app did not become ready. See: docker compose -f compose.stack.yaml logs study-track-api"
   say "StudyTrack is running: ${url}"
