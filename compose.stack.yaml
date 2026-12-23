@@ -1,17 +1,20 @@
-# The whole app in Docker: PostgreSQL, the API and the UI. Open http://localhost:8080 (API docs: /swagger-ui.html).
+# The UI and the API in Docker, using the PostgreSQL on your Mac. Open http://localhost:8088.
 #   mvn -DskipTests package
 #   docker compose -f compose.stack.yaml up --build -d
+# For a separate database inside Docker instead, add --profile bundled-db and set
+# STACK_POSTGRES_URL=jdbc:postgresql://postgres:5432/study_track
 # The UI image is built from the sibling folder ../study-track-ui (change it with UI_CONTEXT in .env).
-# compose.yaml, next to this file, runs only the API against a PostgreSQL on your Mac instead.
+# compose.yaml, next to this file, runs only the API.
 name: study-track
 services:
   postgres:
     image: postgres:16-alpine
+    profiles: ["bundled-db"]
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-study_track}
       POSTGRES_USER: ${POSTGRES_USER:-study_track}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -29,15 +32,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:8083:8083"
+      - "127.0.0.1:${API_PORT:-8093}:8083"
     environment:
       SERVER_PORT: 8083
-      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-study_track}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      POSTGRES_URL: ${STACK_POSTGRES_URL:-jdbc:postgresql://host.docker.internal:5432/study_track}
       POSTGRES_USER: ${POSTGRES_USER:-study_track}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
       # The address people open in the browser; the UI forwards /api here.
-      FRONTEND_ORIGIN: http://localhost:${UI_PORT:-8080}
+      FRONTEND_ORIGIN: http://localhost:${UI_PORT:-8088}
       APP_CURRENT_USER_ID: ${APP_CURRENT_USER_ID:-1}
       APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
       APP_TIME_ZONE: ${APP_TIME_ZONE:-America/Chicago}
@@ -55,10 +62,9 @@ services:
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
-      - media:/app/data/media
+      # The same folder a local run uses, so uploaded images show in both.
+      - ${MEDIA_HOST_DIR:-./data/media}:/app/data/media
 
   study-track-ui:
     build:
@@ -69,10 +75,9 @@ services:
     depends_on:
       - study-track-api
     ports:
-      - "127.0.0.1:${UI_PORT:-8080}:80"
+      - "127.0.0.1:${UI_PORT:-8088}:80"
     environment:
       API_UPSTREAM: http://study-track-api:8083
 
 volumes:
   pgdata:
-  media:

@@ -1,5 +1,15 @@
 package com.studytrack.api.catalog;
 
+import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
+import com.studytrack.api.catalog.CatalogDtos.VisibilityRequest;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import com.studytrack.api.catalog.CatalogDtos.CatalogImportResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -32,5 +42,25 @@ public class CatalogAdminController {
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")
     public CatalogImportResponse importCatalogCsv(@RequestPart("file") MultipartFile file) throws IOException {
         return catalogAdminService.importCatalogCsv(file.getBytes());
+    }
+
+    @GetMapping("/visibility")
+    @Operation(summary = "Every track and subject with its visibility, hidden ones included")
+    public List<AdminCatalogTrackResponse> listCatalogVisibility() {
+        return catalogAdminService.listCatalogVisibility();
+    }
+
+    @PatchMapping("/tracks/{trackId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Show or hide a track")
+    public void setTrackVisible(@PathVariable Long trackId, @Valid @RequestBody VisibilityRequest request) {
+        catalogAdminService.setTrackVisible(trackId, request.visible());
+    }
+
+    @PatchMapping("/subjects/{catalogSubjectId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Show or hide a catalog subject")
+    public void setSubjectVisible(@PathVariable Long catalogSubjectId, @Valid @RequestBody VisibilityRequest request) {
+        catalogAdminService.setSubjectVisible(catalogSubjectId, request.visible());
     }
 }

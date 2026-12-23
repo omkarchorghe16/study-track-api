@@ -1,0 +1,25 @@
+track,subject,topic_path,question,answer,difficulty
+Software Engineering Essentials,AI and LLM Fundamentals,Large language models,What is a large language model?,"A neural network trained on text to predict the next token, which lets it answer, summarise and write code.",EASY
+Software Engineering Essentials,AI and LLM Fundamentals,Retrieval-augmented generation,What is retrieval-augmented generation?,"Relevant documents are retrieved and given to the model with the question, so answers use current and private data.",MEDIUM
+Software Engineering Essentials,AI and LLM Fundamentals,Evaluation and safety,How do you evaluate an LLM feature?,"A labelled test set with clear pass criteria, automated and human grading, and checks for hallucination and prompt injection on every change.",HARD
+Software Engineering Essentials,AI and LLM Fundamentals,Prompting,What makes a good prompt?,"Clear task, context, constraints and the output format wanted.",EASY
+Software Engineering Essentials,AI and LLM Fundamentals,Embeddings and vector search,What is an embedding?,"A vector representing meaning, so similar texts are close together.",MEDIUM
+Software Engineering Essentials,AI and LLM Fundamentals,Agents and tool use,What are the main risks of an agent with tools?,"Wrong or injected instructions causing real actions; limit permissions, confirm destructive steps and log them.",HARD
+Software Engineering Essentials,Operating Systems,Processes and threads,Process or thread?,A process has its own memory; threads in it share that memory.,EASY
+Software Engineering Essentials,Operating Systems,Virtual memory,What is virtual memory?,Each process gets its own address space mapped to physical memory or disk by pages.,MEDIUM
+Software Engineering Essentials,Operating Systems,Concurrency and deadlocks,What four conditions cause deadlock?,"Mutual exclusion, hold and wait, no preemption and circular wait; break any one.",HARD
+Software Engineering Essentials,Operating Systems,Scheduling,What is a context switch?,Saving one thread's state and loading another's.,EASY
+Software Engineering Essentials,Operating Systems,File systems,What is an inode?,"The record of a file's metadata and data blocks, without its name.",MEDIUM
+Software Engineering Essentials,Operating Systems,Memory management,What is thrashing?,The system spends its time paging because working sets exceed memory.,HARD
+Software Engineering Essentials,Software Engineering Practices,Code review,What is code review for?,"Catching defects, sharing knowledge and keeping code consistent.",EASY
+Software Engineering Essentials,Software Engineering Practices,Agile and Scrum,What happens in a retrospective?,The team picks improvements to how it works and follows them up.,MEDIUM
+Software Engineering Essentials,Software Engineering Practices,Technical debt,How do you argue for paying down technical debt?,"Show its cost in incidents and lead time, and propose small measurable steps alongside features.",HARD
+Software Engineering Essentials,Software Engineering Practices,Estimation,Why estimate in ranges?,They show uncertainty honestly.,EASY
+Software Engineering Essentials,Software Engineering Practices,Documentation,What belongs in an architecture decision record?,"The context, the decision, alternatives and consequences.",MEDIUM
+Software Engineering Essentials,Software Engineering Practices,Feature flags and releases,What is the downside of feature flags?,They multiply code paths; give each an owner and remove it after rollout.,HARD
+Software Engineering Essentials,Behavioral Interview,Introducing yourself,"How do you answer ""Tell me about yourself""?","A short present, past and future summary tied to the role.",EASY
+Software Engineering Essentials,Behavioral Interview,Conflict and teamwork,How do you answer a question about conflict?,"Use situation, task, action and result; show listening and the agreed outcome without blaming.",MEDIUM
+Software Engineering Essentials,Behavioral Interview,Failure and leadership,How do you describe a failure well?,"Own your part, state the impact, what you changed and how it has held since.",HARD
+Software Engineering Essentials,Behavioral Interview,Motivation,Why do you want this role?,Connect the company's work to your experience and goals with a specific example.,EASY
+Software Engineering Essentials,Behavioral Interview,Prioritisation,How do you handle competing deadlines?,"Clarify impact and dates, agree priorities with stakeholders and report early if something slips.",MEDIUM
+Software Engineering Essentials,Behavioral Interview,Disagreeing with a decision,How do you disagree with your manager?,"Give evidence and options privately, then commit to the decision.",HARD

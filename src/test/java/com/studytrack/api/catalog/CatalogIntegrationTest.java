@@ -63,6 +63,35 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void hiddenTracksAndSubjectsLeaveTheCatalogButStayOnTheAdminList() throws Exception {
+        mvc.perform(importRequest(CATALOG_CSV)).andExpect(status().isOk());
+        Long trackId = jdbcTemplate.queryForObject(
+                "SELECT id FROM study_track.catalog_tracks WHERE name = 'Python Developer'", Long.class);
+        Long subjectId = jdbcTemplate.queryForObject(
+                "SELECT id FROM study_track.catalog_subjects WHERE name = 'Core Java'", Long.class);
+
+        hide("/api/v1/admin/catalog/tracks/" + trackId);
+        hide("/api/v1/admin/catalog/subjects/" + subjectId);
+
+        mvc.perform(get("/api/v1/catalog/tracks"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].subjectCount").value(1));
+        mvc.perform(get("/api/v1/catalog/subjects/" + subjectId + "/topics")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/v1/catalog/subjects/" + subjectId + "/enroll")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/catalog/tracks/" + trackId + "/subjects")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/admin/catalog/visibility")).andExpect(jsonPath("$.length()").value(2));
+
+        jdbcTemplate.update("UPDATE study_track.users SET is_admin = FALSE WHERE id = 1");
+        mvc.perform(get("/api/v1/admin/catalog/visibility")).andExpect(status().isForbidden());
+    }
+
+    private void hide(String path) throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(path)
+                        .contentType("application/json").content("{\"visible\":false}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void adminImportAddsTracksSubjectsAndTopicsAndReportsBadRows() throws Exception {
         mvc.perform(importRequest(CATALOG_CSV))
                 .andExpect(status().isOk())

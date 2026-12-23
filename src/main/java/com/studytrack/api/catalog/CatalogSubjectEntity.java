@@ -30,6 +30,9 @@ public class CatalogSubjectEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    @Column(nullable = false)
+    private boolean visible = true;
+
     protected CatalogSubjectEntity() {
     }
 
@@ -61,5 +64,13 @@ public class CatalogSubjectEntity {
 
     public int getSortOrder() {
         return sortOrder;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 }

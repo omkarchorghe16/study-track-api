@@ -148,7 +148,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Core Java and Spring questions\",\n  \"icon\": \"☕\"\n}"
+              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Core Java and Spring questions\",\n  \"icon\": \"\u2615\"\n}"
             }
           },
           "event": [
@@ -207,7 +207,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Updated description\",\n  \"icon\": \"☕\",\n  \"archived\": false\n}"
+              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Updated description\",\n  \"icon\": \"\u2615\",\n  \"archived\": false\n}"
             }
           }
         },
@@ -1835,6 +1835,53 @@
                 "subjects",
                 "{{subjectId}}"
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog visibility (admin)",
+      "item": [
+        {
+          "name": "List visibility",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/visibility"
+          }
+        },
+        {
+          "name": "Show or hide a track",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/tracks/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"visible\": true}"
+            }
+          }
+        },
+        {
+          "name": "Show or hide a subject",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/subjects/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"visible\": true}"
             }
           }
         }

@@ -1,0 +1,46 @@
+track,subject,topic_path,question,answer,difficulty
+React Developer,JavaScript for React,"ES6+ features > let, const and arrow functions",What is the difference between let and const?,"const cannot be reassigned, though the object it holds can still change.",EASY
+React Developer,JavaScript for React,Array methods,map or forEach?,"map returns a new array, which rendering needs; forEach returns nothing.",MEDIUM
+React Developer,JavaScript for React,Closures and scope,What is a stale closure in React?,"A callback that captured old state or props. Add dependencies, use a functional update or a ref.",HARD
+React Developer,TypeScript with React,Typing props and state,How do you type props?,Declare an interface and annotate the component's parameter.,EASY
+React Developer,TypeScript with React,Typing hooks and events,How do you type useState that starts empty?,useState<User | null>(null).,MEDIUM
+React Developer,TypeScript with React,Generic components,Why make a list component generic?,"The item type flows into render callbacks, so callers get full type checking.",HARD
+React Developer,React Fundamentals,Rendering lists and keys,Why do list items need keys?,So React matches items between renders and keeps their state with the right one.,EASY
+React Developer,React Fundamentals,Controlled vs uncontrolled components,What is a controlled input?,Its value comes from state and changes through onChange.,MEDIUM
+React Developer,React Fundamentals,Virtual DOM and reconciliation,What does React do when an element's type changes?,"It unmounts the old subtree and mounts a new one, losing its state.",HARD
+React Developer,Hooks,useState,Why not mutate state directly?,React would not see a new reference and may not re-render.,EASY
+React Developer,Hooks,useEffect > Dependencies and cleanup,When does an effect's cleanup run?,Before the effect runs again and on unmount.,MEDIUM
+React Developer,Hooks,useTransition and useDeferredValue,What do transitions do?,They mark updates as non-urgent so typing and clicks stay responsive while a heavy render is interrupted.,HARD
+React Developer,Component Patterns,Composition vs inheritance,How do React components reuse UI?,"By composition, passing children and props.",EASY
+React Developer,Component Patterns,Lifting state up,When lift state up?,When siblings need the same data; move it to their closest common parent.,MEDIUM
+React Developer,Component Patterns,Compound components,How do compound components share state?,"The parent provides context that its child parts read, giving a flexible API.",HARD
+React Developer,Routing,React Router > Routes and nested routes,What is an Outlet?,Where a parent route renders its child route.,EASY
+React Developer,Routing,React Router > Protected routes,How do you protect a route?,A wrapper or loader redirects signed-out users; the server must still check every request.,MEDIUM
+React Developer,Routing,React Router > Loaders and actions,Why load data in loaders?,"Data is fetched in parallel before render, which avoids request waterfalls.",HARD
+React Developer,State Management,Context API,What is context for?,Passing values deeply without prop drilling.,EASY
+React Developer,State Management,Redux Toolkit > Slices and reducers,Why can Redux Toolkit reducers look mutable?,Immer records the changes and produces a new immutable state.,MEDIUM
+React Developer,State Management,Redux Toolkit > RTK Query,How does RTK Query invalidate cache?,"Queries provide tags and mutations invalidate them, which refetches the affected queries.",HARD
+React Developer,Data Fetching,fetch and Axios,Does fetch reject on a 404?,"No, only on network failure; check response.ok.",EASY
+React Developer,Data Fetching,TanStack Query > Caching and invalidation,What is staleTime in TanStack Query?,How long data counts as fresh before it may be refetched.,MEDIUM
+React Developer,Data Fetching,Suspense for data,What does Suspense do?,Shows a fallback while a child waits for data from a Suspense-aware source; pair it with an error boundary.,HARD
+React Developer,Forms,React Hook Form,Why use React Hook Form?,Less code and fewer re-renders using uncontrolled inputs.,EASY
+React Developer,Forms,Validation with Zod and Yup,Why validate with a schema?,One definition gives runtime checks and TypeScript types.,MEDIUM
+React Developer,Forms,Formik,Why can large controlled forms be slow?,Every keystroke re-renders the form; isolate fields or use uncontrolled inputs.,HARD
+React Developer,Styling,CSS Modules,What do CSS Modules solve?,Class names are scoped to the component.,EASY
+React Developer,Styling,Tailwind CSS,What is utility-first CSS?,Styling with small single-purpose classes in markup.,MEDIUM
+React Developer,Styling,Styled-components,What is the cost of runtime CSS-in-JS?,"Styles are generated while rendering, adding work and complicating server components.",HARD
+React Developer,Testing,React Testing Library,What should component tests check?,"What the user sees and does, not internal state.",EASY
+React Developer,Testing,Mocking API calls with MSW,Why use MSW?,"It intercepts network requests, so components use their real data code.",MEDIUM
+React Developer,Testing,Jest and Vitest,How do you test code with timers?,"Use fake timers, advance them inside act and restore them afterwards.",HARD
+React Developer,Performance,Web vitals,What are the core web vitals?,"LCP, INP and CLS: loading, responsiveness and visual stability.",EASY
+React Developer,Performance,React.memo,When does React.memo not help?,When props are new objects or functions on each render.,MEDIUM
+React Developer,Performance,Virtualization of long lists,How does virtualization work?,Only visible rows are rendered inside a sized scroll area.,HARD
+React Developer,Next.js,Routing: pages and app router,How are routes defined in Next.js?,By folders and files.,EASY
+React Developer,Next.js,Server components and client components,What can a server component not do?,"Use state, effects or browser events.",MEDIUM
+React Developer,Next.js,Rendering strategies > ISR,What is incremental static regeneration?,Static pages are rebuilt after a time or on demand while the old copy is still served.,HARD
+React Developer,Tooling and Deployment,npm and package management,What is package-lock.json?,"The exact dependency tree, for repeatable installs.",EASY
+React Developer,Tooling and Deployment,Vite and bundlers,Why is Vite's dev server fast?,It serves source as native modules and transforms on demand.,MEDIUM
+React Developer,Tooling and Deployment,CI/CD and deployment,How do you avoid broken chunks after a deploy?,"Keep old hashed assets for a while, serve index.html uncached and reload on a chunk load error.",HARD
+React Developer,Security and Accessibility,XSS and secure rendering,Why is dangerouslySetInnerHTML risky?,It injects raw HTML; sanitise it first.,EASY
+React Developer,Security and Accessibility,Accessibility (a11y) and ARIA,What is the first rule of ARIA?,Use a native element instead when one does the job.,MEDIUM
+React Developer,Security and Accessibility,Authentication with JWT,How do you revoke a JWT?,"Keep access tokens short-lived and revoke refresh tokens server-side, or keep a deny list.",HARD

@@ -1,0 +1,46 @@
+track,subject,topic_path,question,answer,difficulty
+Angular Developer,Web Foundations,HTML and CSS > Flexbox and grid,Flexbox or grid?,Flexbox lays out in one direction; grid controls rows and columns together.,EASY
+Angular Developer,Web Foundations,JavaScript essentials > Event loop,"What runs first, a resolved promise or setTimeout 0?",The promise callback: microtasks run before the next task.,MEDIUM
+Angular Developer,Web Foundations,HTML and CSS > Accessibility basics,What makes a custom control accessible?,"A real role and name, keyboard operation, visible focus and state exposed through ARIA. A native element is better when one exists.",HARD
+Angular Developer,TypeScript,Types and interfaces,Interface or type alias?,Both describe shapes. Interfaces can merge and extend; type aliases can also name unions and mapped types.,EASY
+Angular Developer,TypeScript,Type narrowing and guards,What is a type guard?,"A check such as typeof, in or a predicate function that narrows a union inside a branch.",MEDIUM
+Angular Developer,TypeScript,Utility types,How would you build a deeply read-only type?,"A recursive mapped type that marks each property readonly and recurses into objects, leaving functions as they are.",HARD
+Angular Developer,Angular Fundamentals,Data binding > Interpolation,What is interpolation?,{{ value }} renders a component value as text in the template.,EASY
+Angular Developer,Angular Fundamentals,Architecture overview > Standalone components,What are standalone components?,"Components that declare their own imports, so no NgModule is needed and lazy loading is simpler.",MEDIUM
+Angular Developer,Angular Fundamentals,"Control flow > @if, @for and @switch",Why does @for require track?,It identifies items so Angular moves and reuses DOM nodes instead of recreating them.,HARD
+Angular Developer,Components and Templates,Inputs and outputs,How do parent and child components communicate?,Data goes down through inputs and events come back through outputs.,EASY
+Angular Developer,Components and Templates,Component lifecycle hooks,When is ngOnChanges called?,Before ngOnInit and whenever a bound input's reference changes.,MEDIUM
+Angular Developer,Components and Templates,Change detection > Default vs OnPush,When does an OnPush component update?,"When an input reference changes, an event fires inside it, a signal it reads changes, an async pipe emits, or it is marked for check.",HARD
+Angular Developer,Directives and Pipes,Built-in pipes,What is a pipe?,A template transform such as date or currency.,EASY
+Angular Developer,Directives and Pipes,Custom directives,When write a directive instead of a component?,To add behaviour to an existing element without its own template.,MEDIUM
+Angular Developer,Directives and Pipes,Custom pure and impure pipes,Why avoid impure pipes?,They run on every change detection. A computed value or pure pipe with immutable data is cheaper.,HARD
+Angular Developer,Services and Dependency Injection,providedIn and scopes,What does providedIn root do?,Creates one app-wide instance that can be tree-shaken if unused.,EASY
+Angular Developer,Services and Dependency Injection,Injection tokens,What is an InjectionToken for?,"Injecting values that have no class, such as configuration or an interface implementation.",MEDIUM
+Angular Developer,Services and Dependency Injection,Hierarchical injection,How does Angular resolve a dependency?,"It searches the element injectors up the component tree, then the environment injectors, stopping at the first provider.",HARD
+Angular Developer,Signals,"signal, computed and effect",What is a signal?,A value that notifies its readers when it changes.,EASY
+Angular Developer,Signals,Signals vs RxJS,When use signals and when RxJS?,Signals for synchronous state; RxJS for streams over time with cancellation and combination.,MEDIUM
+Angular Developer,Signals,Resource and linkedSignal,What is linkedSignal for?,"A writable signal that resets from a source, for example a selection that returns to the first item when the list changes.",HARD
+Angular Developer,Routing,Route configuration,What is router-outlet?,The place where the component of the active route is shown.,EASY
+Angular Developer,Routing,Guards and resolvers,What is the difference between a guard and a resolver?,A guard decides whether navigation may happen; a resolver loads data before it completes.,MEDIUM
+Angular Developer,Routing,Preloading strategies,How do lazy loading and preloading work together?,"Code is split per route and fetched after startup in the background, so later navigation is instant without a larger first load.",HARD
+Angular Developer,Forms,Template-driven forms,When are template-driven forms enough?,"For small, simple forms bound with ngModel.",EASY
+Angular Developer,Forms,Reactive forms > Validators,How do you write a custom validator?,A function taking a control and returning null when valid or an error object.,MEDIUM
+Angular Developer,Forms,Reactive forms > Custom and async validators,How do async validators behave?,"They run after sync validators pass, the control is PENDING meanwhile, and they should be debounced and complete.",HARD
+Angular Developer,HTTP and RxJS,RxJS basics > Observables and subscriptions,When does an HttpClient request start?,Only on subscribe.,EASY
+Angular Developer,HTTP and RxJS,"RxJS operators > switchMap, mergeMap, concatMap and exhaustMap","Which operator suits type-ahead search, and which a save button?",switchMap cancels stale searches. exhaustMap ignores extra clicks while a save runs.,MEDIUM
+Angular Developer,HTTP and RxJS,Interceptors,How would you refresh an expired token in an interceptor?,"On 401 run one shared refresh, queue other requests on it, retry with the new token, and log out if refresh fails.",HARD
+Angular Developer,State Management,Service-based state,How can a service hold state?,It keeps a private signal or subject and exposes read-only values and methods to change them.,EASY
+Angular Developer,State Management,"NgRx > Actions, reducers and selectors",What is a reducer?,A pure function returning new state from the old state and an action.,MEDIUM
+Angular Developer,State Management,NgRx > Effects,What must an NgRx effect do about errors?,"Catch them inside the inner stream, or the effect stream ends and stops reacting.",HARD
+Angular Developer,UI and Styling,Sass and theming,What are CSS variables useful for?,Theming at runtime without recompiling styles.,EASY
+Angular Developer,UI and Styling,Angular Material and CDK,What is the CDK?,"Unstyled behaviour building blocks such as overlays, focus trapping and drag and drop.",MEDIUM
+Angular Developer,UI and Styling,Animations,How do you keep animations smooth?,"Animate transform and opacity, avoid layout properties and respect reduced motion.",HARD
+Angular Developer,Testing,TestBed and component testing,What is TestBed?,Angular's test module that creates components with their dependencies.,EASY
+Angular Developer,Testing,Testing services and HTTP,How do you test an HTTP service?,"Provide the testing backend, expect the request, flush a response and verify nothing is outstanding.",MEDIUM
+Angular Developer,Testing,End-to-end testing > Playwright,How do you keep end-to-end tests stable?,"Use role-based locators and auto-waiting, control data with stubs, avoid fixed sleeps and keep tests independent.",HARD
+Angular Developer,Performance and Build,Lazy loading and code splitting,Why lazy load?,The first load downloads less code.,EASY
+Angular Developer,Performance and Build,Bundle size and tree shaking,What breaks tree shaking?,"CommonJS modules, side effects at import and wide barrel imports.",MEDIUM
+Angular Developer,Performance and Build,Server-side rendering and hydration,What causes hydration mismatches?,"Server and client rendering different DOM, such as from direct DOM changes, random values or browser-only checks.",HARD
+Angular Developer,Security and Best Practices,XSS protection and sanitization,How does Angular protect against XSS?,It escapes interpolation and sanitises bound HTML and URLs.,EASY
+Angular Developer,Security and Best Practices,Upgrading Angular versions,How do you upgrade Angular safely?,"One major version at a time with ng update, running tests after each.",MEDIUM
+Angular Developer,Security and Best Practices,Authentication with JWT and OAuth,Where should a browser app keep tokens?,"Prefer HttpOnly, Secure, SameSite cookies or a backend-for-frontend; local storage is readable by any injected script.",HARD

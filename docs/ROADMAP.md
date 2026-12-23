@@ -1,0 +1,66 @@
+# Roadmap and to-do
+
+Proposals to discuss; nothing here is decided. Priority: **P0** before anyone else uses the app, **P1** next, **P2**
+later. Size: S, M or L (relative).
+
+## P0: identity and safety
+
+- [ ] Login (L). There is none: everyone is user 1, who is an admin, and the Kubernetes port may be reachable from your
+      network. Decide: reuse `folio-accounts-api` (it already issues tokens that Folio Pro checks) or build it into
+      StudyTrack (Phase 7 in the build plan). Recommended: reuse.
+- [ ] Roles (M): learner, content editor, admin. Today it is one `is_admin` flag.
+- [ ] Rate limits and daily budgets on AI calls (M), per user.
+- [ ] Real secrets (S): the database password is `admin`; keys sit in env files.
+- [ ] Database and image backups with a tested restore (S).
+
+## P1: content
+
+- [ ] Question coverage (L). Every subject has easy, medium and hard questions, but not every topic. Target one of each
+      per leaf topic (about 750 topics).
+- [ ] Review AI-drafted answers (M): add a status (draft, reviewed, published) and show only published ones.
+- [ ] Edit, hide and delete catalog questions and topics on the Admin page (M). Import only adds.
+- [ ] Offer new catalog questions to people who already added the subject (M). Copies never update today.
+- [ ] Catalog difficulty filter and per-subject counts of easy, medium, hard (S).
+- [ ] "Report a wrong answer" on a question (S).
+
+## P1: learning features
+
+- [ ] Practice and mock-interview mode: pick subjects, difficulty and count; timed; score history (M).
+- [ ] AI grading of a typed answer (M).
+- [ ] Better spaced repetition (SM-2 or FSRS) (M).
+- [ ] Weak-topic report and study plan with a target date (M).
+- [ ] Code questions with syntax highlighting, and multiple-choice questions (M).
+
+## P1: admin toggles
+
+Done: show or hide catalog tracks and subjects.
+
+- [ ] Feature switches: AI explanations, imports, read-aloud, catalog (M).
+- [ ] Hide single topics or questions (S).
+- [ ] Per-subject switches, for example AI on or off (S).
+- [ ] User management and an audit log of admin changes (M, needs login).
+
+## P1: quality and operations
+
+- [ ] Browser smoke tests for every screen (M, required by the shared quality-gates rule).
+- [ ] Coverage gate, dependency and image scanning, delete-merged-branches workflow (S).
+- [ ] Tests on real PostgreSQL with Testcontainers, so search and migrations are covered (M).
+- [ ] Metrics, dashboards and logs in the existing Folio Grafana (M).
+- [ ] Deploy from CI and versioned images (M).
+
+## P2: enterprise
+
+- [ ] Organisations and teams with their own catalog and assignments (L).
+- [ ] Single sign-on (OIDC or SAML) and user provisioning (L).
+- [ ] Manager reports on team progress (M).
+- [ ] Privacy: export and delete a user's data, retention rules (M).
+- [ ] Accessibility audit (WCAG 2.2 AA) and translations (M).
+- [ ] Cloud deployment: managed database, object storage for images, TLS, a domain (L).
+- [ ] Installable mobile app (PWA) or iOS app (L).
+
+## Questions to decide
+
+1. Only for you, for a small group, or a product for companies?
+2. Login: reuse `folio-accounts-api`, or separate?
+3. Who reviews AI-written content?
+4. Stay on free AI keys, or set a budget?

@@ -1,0 +1,25 @@
+track,subject,topic_path,question,answer,difficulty
+QA and Test Automation Engineer,Testing Fundamentals,Types of testing > Smoke and sanity,Smoke or sanity testing?,Smoke checks a build is testable; sanity checks a specific change makes sense.,EASY
+QA and Test Automation Engineer,Testing Fundamentals,Test design techniques > Boundary value analysis,Which values do you test for a field accepting 1 to 100?,"0, 1, 2, 99, 100 and 101.",MEDIUM
+QA and Test Automation Engineer,Testing Fundamentals,Test documentation > Test plan and strategy,How do you decide what to test with little time?,"Rank by risk, meaning likelihood and impact, and state what is left untested.",HARD
+QA and Test Automation Engineer,Manual and API Testing,REST API testing > HTTP methods and status codes,What does a 500 mean in a test?,The server failed; report it with the request and correlation id.,EASY
+QA and Test Automation Engineer,Manual and API Testing,REST API testing > Postman,How do you chain requests in Postman?,Save a value from one response to a variable in a script and use it in the next.,MEDIUM
+QA and Test Automation Engineer,Manual and API Testing,Database testing with SQL,What do you verify in the database after an API call?,"The right rows, values and constraints, no duplicates or orphans, and rollback on failure.",HARD
+QA and Test Automation Engineer,Test Automation,Automation strategy > Test pyramid,What is the test pyramid?,"Many unit tests, fewer integration tests and few end-to-end tests.",EASY
+QA and Test Automation Engineer,Test Automation,Selenium WebDriver > Waits,Implicit or explicit wait?,Explicit waits for a specific condition; avoid mixing them and avoid sleeps.,MEDIUM
+QA and Test Automation Engineer,Test Automation,Flaky test handling,How do you deal with flaky tests?,"Quarantine with an owner, find the cause (timing, shared data, order), fix it and do not hide it with retries.",HARD
+QA and Test Automation Engineer,Programming for Testers,Java for automation > OOP concepts,How does encapsulation help a page object?,Locators stay private and tests call intent-named methods.,EASY
+QA and Test Automation Engineer,Programming for Testers,Unit testing frameworks > JUnit and TestNG,What is a data provider?,A method that supplies several input sets to one test.,MEDIUM
+QA and Test Automation Engineer,Programming for Testers,Java for automation > Collections,Which collection do you use to compare two lists ignoring order but keeping duplicates?,"Count items in a map, or sort both and compare.",HARD
+QA and Test Automation Engineer,API and Backend Automation,REST Assured,What is REST Assured?,"A Java library for testing HTTP APIs with given, when, then.",EASY
+QA and Test Automation Engineer,API and Backend Automation,Mocking and stubbing services,Why stub a third-party service?,Tests become repeatable and can force errors and timeouts.,MEDIUM
+QA and Test Automation Engineer,API and Backend Automation,Contract testing,What does consumer-driven contract testing catch?,"Provider changes that would break a consumer, without deploying both together.",HARD
+QA and Test Automation Engineer,Performance and Security Testing,"Performance testing concepts > Load, stress and soak tests","Load, stress or soak?","Expected traffic, beyond the limit, and long duration.",EASY
+QA and Test Automation Engineer,Performance and Security Testing,Performance testing concepts > Throughput and latency,Why report percentiles instead of averages?,Averages hide the slow tail that users feel.,MEDIUM
+QA and Test Automation Engineer,Performance and Security Testing,Security testing > SQL injection and XSS,"How do you test for SQL injection, with permission?","Send crafted input to each parameter, watch for errors or changed results, and confirm queries are parameterised.",HARD
+QA and Test Automation Engineer,CI/CD and Quality Practices,Shift-left testing,What is shift-left?,Testing earlier in development.,EASY
+QA and Test Automation Engineer,CI/CD and Quality Practices,Running tests in CI pipelines,How do you keep a pipeline fast?,"Run fast tests first, parallelise and keep slow suites for merge or nightly runs.",MEDIUM
+QA and Test Automation Engineer,CI/CD and Quality Practices,Code coverage and mutation testing,Why is high coverage not enough?,"It shows code ran, not that results were checked; mutation testing shows whether tests catch changes.",HARD
+QA and Test Automation Engineer,Interview Topics,Test case writing exercises,What tests would you write for a login form?,"Valid and invalid credentials, empty fields, lockout, case and spaces, password masking, session and security cases.",EASY
+QA and Test Automation Engineer,Interview Topics,Testing scenarios and real-time questions,A bug cannot be reproduced. What do you do?,"Collect logs, data, versions and steps, try the same environment, and record what you saw.",MEDIUM
+QA and Test Automation Engineer,Interview Topics,Automation framework walkthrough,How do you explain your framework?,"Its layers, data and configuration handling, reporting, CI integration and one trade-off you made.",HARD

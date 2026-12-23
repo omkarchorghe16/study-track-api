@@ -22,6 +22,7 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, subjects, topics and starter questions from a CSV |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
+| GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../subjects/{id}` | Admin only: show or hide catalog tracks and subjects |
 | GET, POST | `/api/v1/subjects` | List (with topic and item counts) or create subjects |
 | GET, PUT, DELETE | `/api/v1/subjects/{id}` | Read, replace or delete a subject (delete cascades) |
 | GET | `/api/v1/subjects/{id}/topics` | The subject's topic tree with item counts |
@@ -59,7 +60,7 @@ Import `postman/StudyTrack-API.postman_collection.json` and the environment
 
 ## 1. Database overview
 
-Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V17). Since V10 every table lives in the
+Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V18). Since V10 every table lives in the
 PostgreSQL schema **`study_track`** (Flyway's `flyway_schema_history` stays in `public`), and every table and
 column has a `COMMENT` (see `\d+ study_track.questions` in psql or the IDE's database view). Hibernate runs
 with `ddl-auto: validate` and `hibernate.default_schema: study_track`; native SQL writes `study_track.<table>`.

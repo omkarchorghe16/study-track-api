@@ -8,7 +8,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 
 | Controller | Package | Endpoints | Tables |
 |---|---|---|---|
-| `CatalogAdminController` | `catalog` | `/admin/catalog/import` | catalog_* |
+| `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/subjects/{id}` | catalog_* |
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, subjects, topics, questions |
 | `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
@@ -48,3 +48,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V15__create_catalog_questions.sql` | Catalog starter questions |
 | `V16__create_question_explanations.sql` | Per-user explanations (replaced by V17) |
 | `V17__share_explanations.sql` | Shared explanations |
+| `V18__add_catalog_visibility.sql` | `visible` flag on catalog tracks and subjects |

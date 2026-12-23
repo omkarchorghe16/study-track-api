@@ -1,0 +1,31 @@
+track,subject,topic_path,question,answer,difficulty
+Python Developer,Python Core,Data structures > Lists and tuples,What is the difference between a list and a tuple?,A list is mutable. A tuple is immutable and can be a dictionary key if its items are hashable.,EASY
+Python Developer,Python Core,Decorators and closures,What is a decorator?,"A callable that takes a function and returns a replacement, used for logging, caching or access checks. functools.wraps keeps the original metadata.",MEDIUM
+Python Developer,Python Core,Memory management > Reference counting and garbage collection,How does CPython free memory?,Objects are freed when their reference count reaches zero. A generational collector also finds reference cycles.,HARD
+Python Developer,Object-Oriented Python,Classes and objects,What is self?,The instance a method is called on. Python passes it as the first argument.,EASY
+Python Developer,Object-Oriented Python,Dataclasses,What does @dataclass generate?,"__init__, __repr__ and __eq__ from annotated fields; ordering and frozen instances are options. Use default_factory for mutable defaults.",MEDIUM
+Python Developer,Object-Oriented Python,Inheritance and MRO,How does super() work with multiple inheritance?,"It calls the next class in the method resolution order (C3 linearisation), not necessarily the parent, so cooperating classes must all call super with compatible arguments.",HARD
+Python Developer,Concurrency and Async,Threading and the GIL,What is the GIL?,A lock in standard CPython that lets one thread run Python bytecode at a time. Free-threaded builds can disable it.,EASY
+Python Developer,Concurrency and Async,Multiprocessing,When use processes instead of threads?,"For CPU-bound work, to run on several cores. Threads or asyncio suit I/O-bound work.",MEDIUM
+Python Developer,Concurrency and Async,asyncio > Coroutines and the event loop,What happens if a coroutine makes a blocking call?,The whole event loop stalls. Use an async library or move the call to a thread with asyncio.to_thread.,HARD
+Python Developer,Data Structures and Algorithms,Hash tables,What is the average cost of a dict lookup?,"O(1), degrading to O(n) with many collisions.",EASY
+Python Developer,Data Structures and Algorithms,"Linked lists, stacks and queues",Why use deque for a queue?,"Appends and pops at both ends are O(1), while list.pop(0) is O(n).",MEDIUM
+Python Developer,Data Structures and Algorithms,Recursion and dynamic programming,Why can memoised recursion still fail for large input?,Python has a recursion limit and no tail-call optimisation. Rewrite it bottom-up with a table or an explicit stack.,HARD
+Python Developer,Web Frameworks,Django > Views and URLs,What does a Django view do?,It takes a request and returns a response; the URL configuration maps paths to views.,EASY
+Python Developer,Web Frameworks,Django > Models and ORM,What is the difference between select_related and prefetch_related?,"select_related joins foreign-key and one-to-one rows in one query. prefetch_related runs a second query and joins in Python, for many-valued relations.",MEDIUM
+Python Developer,Web Frameworks,FastAPI > Async endpoints,When should a FastAPI endpoint be async def?,"When everything it awaits is non-blocking. A plain def runs in a thread pool, which is safer for blocking libraries.",HARD
+Python Developer,Databases and ORMs,SQL fundamentals > Joins,What is a join?,It combines rows from tables on a related column.,EASY
+Python Developer,Databases and ORMs,SQLAlchemy > Sessions,What does a SQLAlchemy session do?,"It tracks objects, batches changes as a unit of work and controls the transaction. Use one per request.",MEDIUM
+Python Developer,Databases and ORMs,Migrations with Alembic,How do you add a required column to a large live table safely?,"Add it nullable, backfill in batches while the app writes both, then add the constraint in a later release.",HARD
+Python Developer,Testing,unittest,What is a test fixture?,"The known state a test needs, set up before it and cleaned up after.",EASY
+Python Developer,Testing,pytest > Parametrization,What does pytest.mark.parametrize do?,"Runs one test function with several sets of inputs, each reported separately.",MEDIUM
+Python Developer,Testing,pytest > Mocking,Where should you patch a dependency?,"Where it is looked up, not where it is defined. A module that did from x import y needs the patch on its own name.",HARD
+Python Developer,Data Analysis,Pandas > DataFrames and Series,What is a Series?,A one-dimensional labelled array; a DataFrame is a table of Series sharing an index.,EASY
+Python Developer,Data Analysis,Pandas > Grouping and merging,What does groupby do?,"Splits rows by key, applies a function to each group and combines the results.",MEDIUM
+Python Developer,Data Analysis,NumPy > Arrays and broadcasting,What are NumPy's broadcasting rules?,"Compare shapes from the right: dimensions must be equal or one of them 1, which is stretched without copying.",HARD
+Python Developer,Tooling and Deployment,Virtual environments and pip,Why use a virtual environment?,It isolates a project's packages so versions do not clash between projects.,EASY
+Python Developer,Tooling and Deployment,Linting and formatting > mypy,What do type hints and mypy give you?,Static checks that catch type mistakes before running. Python itself does not enforce hints.,MEDIUM
+Python Developer,Tooling and Deployment,Poetry and packaging,Why commit a lock file?,"It pins the exact resolved versions, so builds are repeatable across machines and CI.",HARD
+Python Developer,Automation and Scripting,Working with APIs using requests,Why set a timeout on requests?,Without one a call can hang for ever.,EASY
+Python Developer,Automation and Scripting,Command-line tools with argparse and Click,How should a command-line tool report failure?,Write the message to stderr and exit with a non-zero status.,MEDIUM
+Python Developer,Automation and Scripting,Web scraping,How do you make a scraper robust and polite?,"Check the site's terms and robots rules, rate limit, retry with backoff, identify the client, and prefer an official API.",HARD

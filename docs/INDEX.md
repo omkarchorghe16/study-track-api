@@ -10,6 +10,7 @@ Open the one file that answers your question.
 | Environment variables | [`configuration.md`](configuration.md) |
 | How do I run, deploy and test it? | [`running-and-deploying.md`](running-and-deploying.md) |
 | Phases, original design, later ideas | [`BUILD_PLAN.md`](BUILD_PLAN.md) |
+| What could come next? | [`ROADMAP.md`](ROADMAP.md) |
 | What rules must code follow? | `.github/instructions/*.instructions.md` and `.github/skills/*/SKILL.md` |
 
 ## Keeping them current

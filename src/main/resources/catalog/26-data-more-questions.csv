@@ -1,0 +1,28 @@
+track,subject,topic_path,question,answer,difficulty
+Data Engineer,SQL and Databases,SQL fundamentals > Aggregations and GROUP BY,WHERE or HAVING?,WHERE filters rows before grouping; HAVING filters groups.,EASY
+Data Engineer,SQL and Databases,SQL fundamentals > Window functions,"ROW_NUMBER, RANK and DENSE_RANK?",ROW_NUMBER is unique; RANK leaves gaps after ties; DENSE_RANK does not.,MEDIUM
+Data Engineer,SQL and Databases,Data modeling > Slowly changing dimensions,How does SCD type 2 work?,A change closes the current row and inserts a new version with validity dates and a current flag.,HARD
+Data Engineer,Python for Data,File formats > CSV and JSON,What is the weakness of CSV?,"No types or schema, and fragile quoting.",EASY
+Data Engineer,Python for Data,File formats > Parquet and Avro,Parquet or Avro?,Parquet is columnar for analytics; Avro is row-based for writes and streaming with schema evolution.,MEDIUM
+Data Engineer,Python for Data,Testing data code,How do you test a transformation?,"Small fixed inputs with expected outputs, including nulls, duplicates and late rows, plus schema checks.",HARD
+Data Engineer,Data Warehousing,OLTP vs OLAP,OLTP or OLAP?,OLTP handles many small transactions; OLAP scans large history for analysis.,EASY
+Data Engineer,Data Warehousing,Warehouse concepts > Fact and dimension tables,What is a fact table's grain?,What one row represents; decide it first.,MEDIUM
+Data Engineer,Data Warehousing,Lakehouse > Iceberg,What do table formats like Iceberg add to a data lake?,"Atomic commits, schema and partition evolution and time travel over files.",HARD
+Data Engineer,Big Data and Spark,Apache Spark > Transformations and actions,What is lazy evaluation in Spark?,Transformations build a plan that runs only when an action is called.,EASY
+Data Engineer,Big Data and Spark,Apache Spark > Joins and broadcast,When use a broadcast join?,"When one side is small enough to copy to every executor, avoiding a shuffle.",MEDIUM
+Data Engineer,Big Data and Spark,Apache Spark > Performance tuning,How do you handle data skew?,"Enable adaptive execution, salt hot keys, broadcast the small side or process hot keys separately.",HARD
+Data Engineer,Streaming,"Apache Kafka > Topics, partitions and offsets",What is an offset?,A record's position within a partition.,EASY
+Data Engineer,Streaming,Apache Kafka > Consumer groups,How do consumer groups scale?,"Each partition goes to one consumer in the group, so partitions cap parallelism.",MEDIUM
+Data Engineer,Streaming,Apache Kafka > Delivery semantics,How do you get exactly-once results?,"Idempotent producers and transactions within Kafka; for external systems, idempotent writes or deduplication.",HARD
+Data Engineer,Orchestration and ETL,ETL vs ELT,ETL or ELT?,ELT loads raw data first and transforms inside the warehouse.,EASY
+Data Engineer,Orchestration and ETL,Apache Airflow > Scheduling and backfills,What makes a task safe to backfill?,It depends on its run's date range and is idempotent.,MEDIUM
+Data Engineer,Orchestration and ETL,dbt > Incremental models,What goes wrong with incremental models?,"Late or updated rows are missed; use a lookback window, a unique key and periodic full refresh.",HARD
+Data Engineer,Data Quality and Governance,Data lineage and catalogs,What is data lineage?,Where data came from and how it was changed.,EASY
+Data Engineer,Data Quality and Governance,Data contracts,What is a data contract?,"An agreed schema and quality guarantee between producer and consumer, checked automatically.",MEDIUM
+Data Engineer,Data Quality and Governance,Privacy and compliance,How do you delete a person's data in a lake?,"Know where it is through lineage, use table formats with deletes and compaction, or destroy per-person encryption keys.",HARD
+Data Engineer,Cloud Data Platforms,AWS > S3 and Glue,What does the Glue Data Catalog hold?,Table definitions for data in storage.,EASY
+Data Engineer,Cloud Data Platforms,AWS > Athena,How do you cut Athena cost?,"Partition, use compressed columnar files and select only needed columns.",MEDIUM
+Data Engineer,Cloud Data Platforms,AWS > Kinesis,What causes a hot shard?,An uneven partition key; choose a higher-cardinality key or add shards.,HARD
+Data Engineer,Architecture and Practices,Medallion architecture,"What are bronze, silver and gold layers?","Raw, cleaned and business-ready data.",EASY
+Data Engineer,Architecture and Practices,Lambda and Kappa architecture,Lambda or Kappa?,Lambda runs batch and streaming paths; Kappa uses one streaming path and replays for reprocessing.,MEDIUM
+Data Engineer,Architecture and Practices,Data mesh,What does data mesh require?,"Domain ownership, data as a product, a self-serve platform and federated governance.",HARD

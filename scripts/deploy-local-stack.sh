@@ -45,5 +45,4 @@ bash "${repo_root}/scripts/deploy-local-k8s.sh" "$tag"
 printf '== Deploying the UI\n'
 bash "${ui_root}/scripts/deploy-local-k8s.sh" "$tag"
 
-printf '\nDone. Open http://study-track.localhost (needs the ingress-nginx controller), or run:\n'
-printf '  kubectl port-forward --namespace dev service/study-track-ui 8080:80   # then http://localhost:8080\n'
+printf '\nDone. Open http://localhost:8091\n'

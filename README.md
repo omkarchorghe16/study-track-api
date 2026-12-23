@@ -4,15 +4,30 @@ Spring Boot (Java 21) back end for **StudyTrack**, a study tracker: subjects, to
 images, progress and flashcards, a shared catalog, AI explanations and import of Word, PDF, Markdown, text and CSV notes.
 The front end is [`study-track-ui`](https://github.com/omkarchorghe16/study-track-ui).
 
-## Quick start
+## Run it
 
-| What | Command | URL |
-|---|---|---|
-| Everything in one click (Mac) | `Start-StudyTrack-Docker.command` or `Start-StudyTrack-Kubernetes.command` | http://localhost:8080 |
-| Create the local database (once) | `bash scripts/create-local-db.sh` | |
-| Run the API | `mvn spring-boot:run` | http://localhost:8083/swagger-ui.html |
-| Test | `mvn test` | |
-| Docs check | `bash scripts/check-docs.sh` | |
+Start PostgreSQL first. From the `study-track-api` folder:
+
+| Where | Start | App | API docs | API health |
+|---|---|---|---|---|
+| On your Mac | `bash scripts/start-local.sh local` | http://localhost:4201 | http://localhost:8083/swagger-ui.html | http://localhost:8083/actuator/health |
+| Docker | `bash scripts/start-local.sh docker` | http://localhost:8088 | http://localhost:8088/swagger-ui.html | http://localhost:8093/actuator/health |
+| Kubernetes (`dev`) | `bash scripts/start-local.sh k8s` | http://localhost:8091 | http://localhost:8091/swagger-ui.html | `kubectl get pods -n dev` |
+
+Stop all three with `bash scripts/start-local.sh stop`; see what runs with `bash scripts/start-local.sh status`.
+
+**There is no login.** Open the app and start using it; you act as user 1, who is an admin.
+
+Pages (add to any app address): `/dashboard`, `/catalog`, `/subjects`, `/import`, `/search`, `/settings`, `/admin`.
+
+All three use the `study_track` database on your Mac. Add `--own-db` to `docker` or `k8s` for a separate, empty
+database inside Docker or the cluster (it gets the shared catalog, not your subjects).
+
+| Also | Command |
+|---|---|
+| Create the local database (once) | `bash scripts/create-local-db.sh` |
+| Test | `mvn test` |
+| Docs check | `bash scripts/check-docs.sh` |
 
 ## Documentation
 
@@ -25,12 +40,13 @@ Start at [`docs/INDEX.md`](docs/INDEX.md).
 | [`docs/configuration.md`](docs/configuration.md) | Environment variables |
 | [`docs/running-and-deploying.md`](docs/running-and-deploying.md) | Local, Docker, Kubernetes and tests |
 | [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) | Phases and later ideas |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | To-do list and enterprise gaps |
 
 ## Status and known gaps
 
 Build plan phases 1 to 6 are done. Phase 7 (accounts and deployment) is deferred, apart from Docker and local Kubernetes.
 
 - There is no login. Every request acts as user `1`, an admin. Do not expose this API publicly.
-- No CI workflow and no coverage gate.
+- CI (`.github/workflows/ci.yml`) runs the tests and the docs check; there is no coverage gate.
 - The catalog's starter answers were drafted by AI and should be reviewed.
 - PDF imports read text only, not images.

@@ -9,6 +9,10 @@ spring:
     url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/study_track}
     username: ${POSTGRES_USER:study_track}
     password: ${POSTGRES_PASSWORD:admin}
+    hikari:
+      # The PostgreSQL on the Mac is shared with other applications (100 connections in all): keep the pool small.
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
   jpa:
     hibernate:
       ddl-auto: validate

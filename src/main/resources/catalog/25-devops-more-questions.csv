@@ -1,0 +1,31 @@
+track,subject,topic_path,question,answer,difficulty
+DevOps Engineer,Linux and Shell,Linux fundamentals > File system and permissions,What does chmod 640 mean?,"Owner reads and writes, group reads, others nothing.",EASY
+DevOps Engineer,Linux and Shell,"Shell scripting > Text processing: grep, sed and awk",How do you count the top client IPs in a log?,"awk '{print $1}' log, then sort, uniq -c and sort -rn.",MEDIUM
+DevOps Engineer,Linux and Shell,"Troubleshooting > CPU, memory and disk analysis",Load is high but CPU is idle. Why?,"Processes are waiting on I/O; check iowait, iostat and processes in state D.",HARD
+DevOps Engineer,Networking,DNS,What does DNS do?,Translates names into addresses and other records.,EASY
+DevOps Engineer,Networking,Load balancers and reverse proxies,Layer 4 or layer 7?,Layer 4 routes connections; layer 7 understands HTTP and can route by path or header.,MEDIUM
+DevOps Engineer,Networking,TCP/IP and the OSI model,What happens in a TCP and TLS 1.3 connection?,"A three-way handshake, then one TLS round trip to agree keys and check the certificate before data flows.",HARD
+DevOps Engineer,Git and Version Control,Resolving conflicts,What causes a merge conflict?,"Two branches changed the same lines, or one edited a file the other deleted.",EASY
+DevOps Engineer,Git and Version Control,Branching strategies,What is trunk-based development?,"Small short-lived branches merged often into main, with feature flags for unfinished work.",MEDIUM
+DevOps Engineer,Git and Version Control,Git hooks,Why not rely on client hooks for policy?,They can be skipped; enforce checks in CI or server-side rules.,HARD
+DevOps Engineer,CI/CD,CI/CD concepts > Continuous integration,What is continuous integration?,"Merging often, with an automated build and test on each change.",EASY
+DevOps Engineer,CI/CD,Deployment strategies > Canary,Canary or blue-green?,Canary shifts a little traffic first to limit impact; blue-green switches everything between two environments.,MEDIUM
+DevOps Engineer,CI/CD,Pipeline security,How do you secure a pipeline?,"Least-privilege tokens, short-lived cloud credentials, pinned actions, protected environments and signed artefacts.",HARD
+DevOps Engineer,Containers and Docker,Images and containers,Image or container?,An image is a read-only template; a container is a running instance of it.,EASY
+DevOps Engineer,Containers and Docker,Multi-stage builds,Why use multi-stage builds?,"Build tools stay out of the final image, which is smaller and safer.",MEDIUM
+DevOps Engineer,Containers and Docker,Dockerfile best practices,How do you harden an image?,"Small base pinned by digest, non-root user, no secrets in layers, and regular scanning and rebuilding.",HARD
+DevOps Engineer,Kubernetes,Workloads > Pods,What is a pod?,The smallest deployable unit: one or more containers sharing network and storage.,EASY
+DevOps Engineer,Kubernetes,Configuration > Resource requests and limits,Requests or limits?,"Requests reserve capacity for scheduling; limits cap use. Exceeding memory gets the container killed, CPU is throttled.",MEDIUM
+DevOps Engineer,Kubernetes,Troubleshooting pods,How do you debug CrashLoopBackOff?,"Check describe and events, then logs with --previous, exit codes, probes, configuration and dependencies.",HARD
+DevOps Engineer,Infrastructure as Code,Terraform > Providers and resources,What is a Terraform resource?,A declared piece of infrastructure that Terraform creates and manages.,EASY
+DevOps Engineer,Infrastructure as Code,Terraform > State and remote backends,Why use a remote state backend?,"Shared state with locking, encryption and history.",MEDIUM
+DevOps Engineer,Infrastructure as Code,Configuration drift and immutability,How do you detect and handle drift?,"Run scheduled plans, restrict manual changes, then import or revert differences.",HARD
+DevOps Engineer,Cloud (AWS),Storage and databases > S3,What is S3?,Object storage organised in buckets and keys.,EASY
+DevOps Engineer,Cloud (AWS),Networking > VPC and subnets,Public or private subnet?,"A public subnet routes to an internet gateway; a private one reaches out through NAT, if at all.",MEDIUM
+DevOps Engineer,Cloud (AWS),"IAM > Users, roles and policies",How are IAM permissions evaluated?,Deny by default; an explicit deny wins; boundaries and service control policies cap what allows can grant.,HARD
+DevOps Engineer,Monitoring and Observability,Metrics with Prometheus,How does Prometheus collect metrics?,It scrapes HTTP endpoints at intervals.,EASY
+DevOps Engineer,Monitoring and Observability,Distributed tracing,What is a trace?,The path of one request across services as timed spans sharing a trace id.,MEDIUM
+DevOps Engineer,Monitoring and Observability,"SLIs, SLOs and error budgets",What is an error budget?,"The failure allowed by an SLO; when it is spent, reliability work takes priority over releases.",HARD
+DevOps Engineer,Security and Reliability,Secrets management > Vault,Why not keep secrets in Git?,History keeps them and everyone with access can read them.,EASY
+DevOps Engineer,Security and Reliability,Backup and disaster recovery,RPO or RTO?,RPO is how much data may be lost; RTO is how long recovery may take.,MEDIUM
+DevOps Engineer,Security and Reliability,Incident response and postmortems,What makes a postmortem useful?,"Blameless timeline, contributing causes, and owned actions that are tracked to done.",HARD

@@ -54,12 +54,15 @@ kubectl create secret generic study-track-secrets \
   --dry-run=client \
   --output yaml | kubectl apply -f -
 
+# The in-cluster database is only needed when POSTGRES_URL points at it; otherwise the pods use the Mac's PostgreSQL.
+if grep -Eq '^POSTGRES_URL=.*//study-track-postgres[:/]' "$secret_file"; then
+  kubectl apply -f "${repo_root}/k8s/postgres.yaml"
+  kubectl rollout status --namespace dev --timeout=300s statefulset/study-track-postgres
+fi
+
 kubectl apply \
-  -f "${repo_root}/k8s/postgres.yaml" \
   -f "${repo_root}/k8s/media-pvc.yaml" \
   -f "${repo_root}/k8s/service.yaml"
-
-kubectl rollout status --namespace dev --timeout=300s statefulset/study-track-postgres
 
 sed "s|study-track-api:REPLACE_WITH_LOCAL_TAG|${image}|" "$deployment_file" \
   | kubectl apply -f -

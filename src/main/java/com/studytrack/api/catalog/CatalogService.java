@@ -92,7 +92,9 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<CatalogTrackResponse> listTracks() {
-        List<CatalogTrackEntity> tracks = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc();
+        List<CatalogTrackEntity> tracks = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
+                .filter(CatalogTrackEntity::isVisible)
+                .toList();
         if (tracks.isEmpty()) {
             return List.of();
         }
@@ -108,10 +110,13 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<CatalogSubjectResponse> listTrackSubjects(Long trackId) {
-        if (!catalogTrackRepository.existsById(trackId)) {
+        if (catalogTrackRepository.findById(trackId).filter(CatalogTrackEntity::isVisible).isEmpty()) {
             throw new NoSuchElementException("Track " + trackId + " not found");
         }
-        List<CatalogSubjectEntity> subjects = catalogSubjectRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId);
+        List<CatalogSubjectEntity> subjects = catalogSubjectRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId)
+                .stream()
+                .filter(CatalogSubjectEntity::isVisible)
+                .toList();
         List<Long> subjectIds = subjects.stream().map(CatalogSubjectEntity::getId).toList();
         Map<Long, Long> topicCounts = subjectIds.isEmpty() ? Map.of()
                 : catalogSubjectRepository.countTopicsBySubject(subjectIds).stream()
@@ -132,7 +137,7 @@ public class CatalogService {
     /** Returns the subject's topics as a tree; siblings are ordered by sort order, then id. */
     @Transactional(readOnly = true)
     public List<CatalogTopicNodeResponse> listSubjectTopics(Long catalogSubjectId) {
-        findCatalogSubject(catalogSubjectId);
+        findVisibleSubject(catalogSubjectId);
         return buildNodes(readTopicsByParent(catalogSubjectId), 0L);
     }
 
@@ -143,7 +148,7 @@ public class CatalogService {
      */
     @Transactional
     public SubjectResponse enrollInSubject(Long catalogSubjectId) {
-        CatalogSubjectEntity catalogSubject = findCatalogSubject(catalogSubjectId);
+        CatalogSubjectEntity catalogSubject = findVisibleSubject(catalogSubjectId);
         SubjectResponse subject = subjectService.createSubjectFromCatalog(catalogSubject.getId(),
                 catalogSubject.getName(), catalogSubject.getDescription(), catalogSubject.getIcon());
         List<CatalogTopicEntity> catalogTopics =
@@ -175,8 +180,12 @@ public class CatalogService {
                 CatalogAnswerFormatter.formatToHtml(question.getAnswer()), question.getDifficulty());
     }
 
-    private CatalogSubjectEntity findCatalogSubject(Long catalogSubjectId) {
+    /** A hidden subject, or a subject of a hidden track, is reported as not found. */
+    private CatalogSubjectEntity findVisibleSubject(Long catalogSubjectId) {
         return catalogSubjectRepository.findById(catalogSubjectId)
+                .filter(CatalogSubjectEntity::isVisible)
+                .filter(subject -> catalogTrackRepository.findById(subject.getTrackId())
+                        .filter(CatalogTrackEntity::isVisible).isPresent())
                 .orElseThrow(() -> new NoSuchElementException("Catalog subject " + catalogSubjectId + " not found"));
     }
 

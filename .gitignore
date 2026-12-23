@@ -7,4 +7,6 @@ target/
 application-secrets.yml
 application-secrets.yaml
 application-k8s.env
+application-k8s-owndb.env
 data/
+.run-local/

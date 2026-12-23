@@ -20,7 +20,14 @@ spec:
         # Starts the API only once PostgreSQL accepts connections, instead of crash-looping until it does.
         - name: wait-for-postgres
           image: busybox:1.36
-          command: ["sh", "-c", "until nc -z study-track-postgres 5432; do echo waiting for postgres; sleep 2; done"]
+          command:
+            - sh
+            - -c
+            # Host and port come from POSTGRES_URL (jdbc:postgresql://host:port/database).
+            - 'address=${POSTGRES_URL#*//}; address=${address%%/*}; until nc -z "${address%:*}" "${address#*:}"; do echo waiting for postgres; sleep 2; done'
+          envFrom:
+            - secretRef:
+                name: study-track-secrets
       containers:
         - name: app
           image: study-track-api:REPLACE_WITH_LOCAL_TAG
@@ -33,9 +40,9 @@ spec:
               value: "8083"
             - name: MEDIA_STORAGE_DIR
               value: /app/data/media
-            # The address people open in the browser (the ingress host); the UI forwards /api to this service.
+            # The address people open in the browser (the UI LoadBalancer); the UI forwards /api to this service.
             - name: FRONTEND_ORIGIN
-              value: http://study-track.localhost
+              value: http://localhost:8091
             - name: JAVA_TOOL_OPTIONS
               value: "-XX:MaxRAMPercentage=70"
           envFrom:
