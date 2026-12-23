@@ -3,6 +3,14 @@
 Proposals to discuss; nothing here is decided. Priority: **P0** before anyone else uses the app, **P1** next, **P2**
 later. Size: S, M or L (relative).
 
+## Study features (agreed, built in this order)
+
+- [ ] 1. Subtopic study page: one question at a time (M). Built, waiting for your test.
+- [ ] 2. Easy, medium and hard progress; search inside a topic; saved questions (S).
+- [ ] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Decide first whether login comes before it.
+- [ ] 4. Practice test with a timer, score and history (M).
+- [ ] 5. Weak areas, study goal and daily plan (M).
+
 ## P0: identity and safety
 
 - [ ] Login (L). There is none: everyone is user 1, who is an admin, and the Kubernetes port may be reachable from your
