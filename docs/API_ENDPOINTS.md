@@ -32,6 +32,8 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | POST | `/api/v1/practice/{id}/finish` | Finish the test |
 | GET | `/api/v1/stats/weak-areas` | Up to five weakest subtopics: `[{topicId, topicName, subtopicId, subtopicName, weakness, signalCount}]` |
 | GET, PUT, DELETE | `/api/v1/study-goal` | `{targetDate}`; returns `{targetDate, daysLeft, questionsLeft, questionsPerDay}`, `204` when none, `400` for a past date |
+| GET | `/api/v1/items/notes?page&size` | Items with notes, by topic and subtopic (same shape as `/items/saved`) |
+| GET | `/api/v1/stats/activity?days=84` | Flashcard reviews per day: `[{date, reviewCount}]`, `400` outside 1 to 366 |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
 | GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades) |
 | GET | `/api/v1/topics/{id}/subtopics` | The topic's subtopic tree with item counts |

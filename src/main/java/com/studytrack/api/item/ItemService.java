@@ -96,8 +96,16 @@ public class ItemService {
     /** One page of the questions the user bookmarked or wrote notes on. */
     @Transactional(readOnly = true)
     public SavedPageResponse listSavedItems(int page, int size) {
-        Page<StudyItemRepository.SavedItemRow> rows =
-                studyItemRepository.findSavedItems(currentUser.getUserId(), PageRequest.of(page, size));
+        return toSavedPage(studyItemRepository.findSavedItems(currentUser.getUserId(), PageRequest.of(page, size)), page, size);
+    }
+
+    /** One page of the items that have notes, ordered by topic and subtopic. */
+    @Transactional(readOnly = true)
+    public SavedPageResponse listNotedItems(int page, int size) {
+        return toSavedPage(studyItemRepository.findNotedItems(currentUser.getUserId(), PageRequest.of(page, size)), page, size);
+    }
+
+    private SavedPageResponse toSavedPage(Page<StudyItemRepository.SavedItemRow> rows, int page, int size) {
         Map<Long, ItemProgressResponse> progress =
                 findProgress(rows.getContent().stream().map(StudyItemRepository.SavedItemRow::getId).toList());
         List<SavedItemResponse> items = rows.getContent().stream()

@@ -60,7 +60,7 @@ public class StatsService {
                 topics.stream().mapToLong(TopicProgressResponse::newCount).sum(),
                 reviewsByDay.getOrDefault(today, 0L),
                 countCurrentStreak(reviewDays, today), countLongestStreak(reviewDays),
-                topics, listDailyCounts(reviewsByDay, today));
+                topics, listDailyCounts(reviewsByDay, today, ACTIVITY_DAYS));
     }
 
     /** Days in a row with reviews ending today, or ending yesterday when today has none yet. */
@@ -91,9 +91,18 @@ public class StatsService {
         return longest;
     }
 
-    private static List<DailyReviewCount> listDailyCounts(Map<LocalDate, Long> reviewsByDay, LocalDate today) {
-        List<DailyReviewCount> days = new ArrayList<>(ACTIVITY_DAYS);
-        for (LocalDate day = today.minusDays(ACTIVITY_DAYS - 1); !day.isAfter(today); day = day.plusDays(1)) {
+    /** Flashcard reviews per day for the last {@code days} days, oldest first, today last. */
+    @Transactional(readOnly = true)
+    public List<DailyReviewCount> listActivity(int days) {
+        LocalDate today = studyCalendar.today();
+        Map<LocalDate, Long> reviewsByDay = progressService.listReviewDays(today.minusDays(days - 1)).stream()
+                .collect(Collectors.groupingBy(Function.identity(), TreeMap::new, Collectors.counting()));
+        return listDailyCounts(reviewsByDay, today, days);
+    }
+
+    private static List<DailyReviewCount> listDailyCounts(Map<LocalDate, Long> reviewsByDay, LocalDate today, int count) {
+        List<DailyReviewCount> days = new ArrayList<>(count);
+        for (LocalDate day = today.minusDays(count - 1); !day.isAfter(today); day = day.plusDays(1)) {
             days.add(new DailyReviewCount(day, reviewsByDay.getOrDefault(day, 0L)));
         }
         return days;

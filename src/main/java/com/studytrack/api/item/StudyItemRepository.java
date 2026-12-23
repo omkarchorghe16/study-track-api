@@ -89,6 +89,20 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
             """)
     Page<SavedItemRow> findSavedItems(Long userId, Pageable pageable);
 
+    /** The user's items that have notes, grouped by topic and subtopic. */
+    @Query(value = """
+            select i.id as id, i.title as title, i.difficulty as difficulty, i.notesHtml as notesHtml,
+                   s.id as topicId, s.name as topicName, t.id as subtopicId, t.name as subtopicName
+            from StudyItemEntity i, SubtopicEntity t, TopicEntity s
+            where t.id = i.subtopicId and s.id = t.topicId and s.userId = :userId
+              and i.notesHtml is not null and i.notesHtml <> ''
+            order by s.name, t.name, i.id
+            """, countQuery = """
+            select count(i) from StudyItemEntity i
+            where i.userId = :userId and i.notesHtml is not null and i.notesHtml <> ''
+            """)
+    Page<SavedItemRow> findNotedItems(Long userId, Pageable pageable);
+
     interface SavedItemRow {
         Long getId();
 

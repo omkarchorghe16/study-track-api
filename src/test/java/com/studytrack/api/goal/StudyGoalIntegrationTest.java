@@ -53,6 +53,12 @@ class StudyGoalIntegrationTest {
                 .andExpect(jsonPath("$[0].weakness").value(50));
         setGoal(LocalDate.now().minusDays(3)).andExpect(status().isBadRequest());
         mvc.perform(delete("/api/v1/study-goal")).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/v1/stats/activity?days=7")).andExpect(jsonPath("$.length()").value(7));
+        mvc.perform(get("/api/v1/stats/activity?days=0")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/items/notes")).andExpect(jsonPath("$.totalItems").value(0));
+        jdbcTemplate.update("UPDATE study_track.questions SET notes_html = '<p>n</p>' WHERE id = ?", first);
+        mvc.perform(get("/api/v1/items/notes")).andExpect(jsonPath("$.items[0].notesHtml").value("<p>n</p>"));
     }
 
     private org.springframework.test.web.servlet.ResultActions setGoal(LocalDate date) throws Exception {

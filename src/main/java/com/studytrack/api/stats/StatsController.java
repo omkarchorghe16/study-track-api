@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -28,6 +29,15 @@ public class StatsController {
     @Operation(summary = "Progress overview", description = "Totals, progress per topic, flashcards due today, streak and reviews per day for the last 30 days.")
     public StatsOverviewResponse getOverview() {
         return statsService.getOverview();
+    }
+
+    @GetMapping("/activity")
+    @Operation(summary = "Flashcard reviews per day", description = "The last `days` days (1 to 366), oldest first.")
+    public List<StatsDtos.DailyReviewCount> listActivity(@RequestParam(defaultValue = "84") int days) {
+        if (days < 1 || days > 366) {
+            throw new IllegalArgumentException("days must be between 1 and 366");
+        }
+        return statsService.listActivity(days);
     }
 
     /** {@code weakness} is 0 to 100; see {@link WeakAreaRepository} for what counts. */

@@ -6,10 +6,17 @@ later. Size: S, M or L (relative).
 ## Study features (agreed, built in this order)
 
 - [x] 1. Subtopic study page: one question at a time (M). Done.
-- [ ] 2. Easy, medium and hard progress; search inside a topic; saved questions (S). Built, waiting for your test.
-- [ ] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Built, waiting for your test. There is no login (see Long term).
-- [ ] 4. Practice test with a timer, score and history (M). Built, waiting for your test. AI grading is not included.
-- [ ] 5. Weak areas, study goal and daily plan (M). Built, waiting for your test.
+- [x] 2. Easy, medium and hard progress; search inside a topic; saved questions (S). Done.
+- [x] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Done. There is no login (see Long term).
+- [x] 4. Practice test with a timer, score and history (M). Done. AI grading is not included.
+- [x] 5. Weak areas, study goal and daily plan (M). Done.
+
+## Look and ease of use
+
+- [x] Sidebar layout and four themes, Midnight by default. Done.
+- [x] Jump to anything (Ctrl/⌘ K), focus mode, study timer, loading placeholders, text size and reading width. Done.
+- [x] Install as an app, 12-week activity calendar, practice score trend, notes page with export. Done.
+- [ ] Offline reading (M).
 
 ## P0: identity and safety
 
@@ -73,3 +80,4 @@ Done: show or hide catalog tracks and topics.
 
 - [ ] Login and registration (L). Not wanted for now; possibly as a separate API, to be decided then. Until then everyone
   is user 1, an admin, so do not expose the app beyond your own machine.
+- [ ] iOS mobile app (L). After the web app and its requirements are complete.

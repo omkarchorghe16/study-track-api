@@ -2041,6 +2041,27 @@
           }
         }
       ]
+    },
+    {
+      "name": "Notes and activity",
+      "item": [
+        {
+          "name": "Notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/items/notes"
+          }
+        },
+        {
+          "name": "Activity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/stats/activity?days=84"
+          }
+        }
+      ]
     }
   ],
   "variable": [
