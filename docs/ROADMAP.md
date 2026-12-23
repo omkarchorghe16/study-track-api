@@ -3,6 +3,29 @@
 Proposals to discuss; nothing here is decided. Priority: **P0** before anyone else uses the app, **P1** next, **P2**
 later. Size: S, M or L (relative).
 
+## Next session (noted 2026-12-23, to discuss)
+
+Search (the ⌘K box now finds topics, subtopics and questions):
+
+- [ ] Decide: keep both the "Search…" box and the "Search" menu item, or only one.
+- [ ] Decide: also show catalog topics not added yet, with "Add".
+
+Content:
+
+- [ ] Finish drafting questions for empty subtopics of the older roles: 13 of 400 done. Stopped when the Gemini quota
+      ran out; choose another provider in Settings or wait for the quota to reset.
+- [ ] Review waiting drafts (Admin → Question drafts).
+
+Upkeep:
+
+- [ ] Dependabot pull requests. Failing checks: API #8, #9 (Spring Boot 4), #10 (springdoc 3); UI #10 (@eslint/js 10).
+      Passing: API #7 (Java 25); UI #7 (nginx 1.31), #8 (Node 26), #9 (16 minor updates), #11 (eslint 10).
+- [ ] Local PostgreSQL accepts connections without checking the password (`trust` in pg_hba.conf). Changing it also
+      affects the other apps on that server.
+- [ ] Local PostgreSQL has run out of connections once (limit 100, shared with other apps).
+- [ ] Schedule backups, and back up the Docker and Kubernetes databases too.
+- [ ] Mock interview across several topics of a role.
+
 ## Study features (agreed, built in this order)
 
 - [x] 1. Subtopic study page: one question at a time (M). Done.
@@ -96,8 +119,8 @@ Done: show or hide catalog tracks and topics.
   - [x] Multiple choice scored automatically (flashcards, subtopic study and practice tests).
   - [x] A mock interview mode (one topic; 2 minutes per question; review and score at the end).
   - [ ] Mock interview across several topics of a role.
-  - [ ] Filter by type and difficulty in Search and Saved.
-  - [ ] Suggested follow-up questions in the AI chat.
+  - [x] Filter by type and difficulty in Search and Saved.
+  - [x] Suggested follow-up questions in the AI chat.
 
 ## Asked for on 2026-12-22
 

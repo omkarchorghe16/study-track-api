@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 98 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 99 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -200,6 +200,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | POST | `/api/v1/subtopics` | Create a subtopic |  | CreateSubtopicRequest | 201, 400 |
+| GET | `/api/v1/subtopics/search` | Find subtopics by name | q* (query), limit (query) |  | 200 |
 | GET | `/api/v1/subtopics/{subtopicId}` | Get a subtopic | subtopicId* (path) |  | 200 |
 | PUT | `/api/v1/subtopics/{subtopicId}` | Replace a subtopic's name, description and sort order | subtopicId* (path) | ReplaceSubtopicRequest | 200 |
 | DELETE | `/api/v1/subtopics/{subtopicId}` | Delete a subtopic | subtopicId* (path) |  | 204 |

@@ -75,4 +75,9 @@ public final class SubtopicDtos {
                     mediumDone + other.mediumDone, hard + other.hard, hardDone + other.hardDone);
         }
     }
+
+    /** A subtopic found by name; {@code path} is its parents and itself, {@code itemCount} its own questions. */
+    public record SubtopicMatchResponse(Long subtopicId, String name, String path, Long topicId, String topicName,
+                                        long itemCount) {
+    }
 }

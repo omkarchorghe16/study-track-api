@@ -2113,6 +2113,32 @@
         },
         "type" : "object"
       },
+      "SubtopicMatchResponse" : {
+        "properties" : {
+          "itemCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "SubtopicNodeResponse" : {
         "properties" : {
           "allItemsDone" : {
@@ -4998,6 +5024,50 @@
           }
         },
         "summary" : "Create a subtopic",
+        "tags" : [ "Subtopics" ]
+      }
+    },
+    "/api/v1/subtopics/search" : {
+      "get" : {
+        "description" : "Across the user's topics. Spaces and punctuation are ignored: multi-threading finds Multithreading.",
+        "operationId" : "searchSubtopics",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubtopicMatchResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find subtopics by name",
         "tags" : [ "Subtopics" ]
       }
     },
