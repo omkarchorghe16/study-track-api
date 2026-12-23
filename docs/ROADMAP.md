@@ -9,7 +9,7 @@ later. Size: S, M or L (relative).
 - [ ] 2. Easy, medium and hard progress; search inside a topic; saved questions (S). Built, waiting for your test.
 - [ ] 3. Discuss with AI: follow-up questions, saved chats, daily limit (M). Built, waiting for your test. Login is still open (P0).
 - [ ] 4. Practice test with a timer, score and history (M). Built, waiting for your test. AI grading is not included.
-- [ ] 5. Weak areas, study goal and daily plan (M).
+- [ ] 5. Weak areas, study goal and daily plan (M). Built, waiting for your test.
 
 ## P0: identity and safety
 

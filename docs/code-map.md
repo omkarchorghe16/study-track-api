@@ -9,6 +9,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | Controller | Package | Endpoints | Tables |
 |---|---|---|---|
 | `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/topics/{id}` | catalog_* |
+| `StudyGoalController` | `goal` | `/study-goal` |
 | `PracticeController` | `practice` | `/practice`, `/practice/{id}`, `/answers/{itemId}`, `/finish` |
 | `DiscussionController` | `discussion` | `/discussions`, `/discussions/messages/{id}/notes` |
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |
@@ -54,3 +55,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V19__rename_subjects_to_topics.sql` | Subjects renamed to topics, topics to subtopics |
 | `V20__create_discussion_messages.sql` | AI chat messages |
 | `V21__create_practice.sql` | Practice tests and their answers |
+| `V22__create_study_goals.sql` | Study goal per user |

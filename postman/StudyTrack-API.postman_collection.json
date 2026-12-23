@@ -1995,6 +1995,52 @@
           }
         }
       ]
+    },
+    {
+      "name": "Study plan",
+      "item": [
+        {
+          "name": "Weak areas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/stats/weak-areas"
+          }
+        },
+        {
+          "name": "Get goal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/study-goal"
+          }
+        },
+        {
+          "name": "Set goal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/study-goal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targetDate\": \"2027-03-01\"}"
+            }
+          }
+        },
+        {
+          "name": "Remove goal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/study-goal"
+          }
+        }
+      ]
     }
   ],
   "variable": [

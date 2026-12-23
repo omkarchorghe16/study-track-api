@@ -30,6 +30,8 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET | `/api/v1/practice/{id}` | `{id, topicName, secondsLeft, finishedAt, scorePercent, questions: [{itemId, title, difficulty, subtopicName, result}]}` |
 | PUT | `/api/v1/practice/{id}/answers/{itemId}` | `{result: CORRECT, PARTLY or WRONG}`; `409` when the test is over |
 | POST | `/api/v1/practice/{id}/finish` | Finish the test |
+| GET | `/api/v1/stats/weak-areas` | Up to five weakest subtopics: `[{topicId, topicName, subtopicId, subtopicName, weakness, signalCount}]` |
+| GET, PUT, DELETE | `/api/v1/study-goal` | `{targetDate}`; returns `{targetDate, daysLeft, questionsLeft, questionsPerDay}`, `204` when none, `400` for a past date |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
 | GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades) |
 | GET | `/api/v1/topics/{id}/subtopics` | The topic's subtopic tree with item counts |
@@ -67,7 +69,7 @@ Import `postman/StudyTrack-API.postman_collection.json` and the environment
 
 ## 1. Database overview
 
-Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V21). Since V10 every table lives in the
+Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V22). Since V10 every table lives in the
 PostgreSQL schema **`study_track`** (Flyway's `flyway_schema_history` stays in `public`), and every table and
 column has a `COMMENT` (see `\d+ study_track.questions` in psql or the IDE's database view). Hibernate runs
 with `ddl-auto: validate` and `hibernate.default_schema: study_track`; native SQL writes `study_track.<table>`.

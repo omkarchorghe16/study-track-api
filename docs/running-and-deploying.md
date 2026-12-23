@@ -14,7 +14,7 @@ Stop all three with `bash scripts/start-local.sh stop`; see what runs with `bash
 
 **There is no login.** Open the app and start using it; you act as user 1, who is an admin.
 
-Pages (add to any app address): `/dashboard`, `/catalog`, `/topics`, `/import`, `/search`, `/settings`, `/admin`.
+Pages (add to any app address): `/dashboard`, `/catalog`, `/topics`, `/import`, `/search`, `/settings`, `/admin`, `/practice`, `/saved`.
 
 All three use the `study_track` database on your Mac. Add `--own-db` to `docker` or `k8s` for a separate, empty
 database inside Docker or the cluster (it gets the shared catalog, not your topics).
