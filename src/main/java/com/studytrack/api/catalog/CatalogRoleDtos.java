@@ -9,7 +9,7 @@ public final class CatalogRoleDtos {
     private CatalogRoleDtos() {
     }
 
-    public record RoleSuggestionResponse(String name, String description) {
+    public record AvailableRoleResponse(String name, String department) {
     }
 
     public record AddRoleRequest(@NotBlank @Size(max = 120) String name, @Size(max = 1000) String description) {

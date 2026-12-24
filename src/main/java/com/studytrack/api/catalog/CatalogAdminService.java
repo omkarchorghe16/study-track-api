@@ -41,7 +41,8 @@ public class CatalogAdminService {
     public List<AdminCatalogTrackResponse> listCatalogVisibility() {
         currentUser.requireAdmin();
         return catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
-                .map(track -> new AdminCatalogTrackResponse(track.getId(), track.getName(), track.isVisible(),
+                .map(track -> new AdminCatalogTrackResponse(track.getId(), track.getName(), track.getDepartment(),
+                        track.isVisible(),
                         listTopics(track.getId())))
                 .toList();
     }

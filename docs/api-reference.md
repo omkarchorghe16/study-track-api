@@ -69,8 +69,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
+| GET | `/api/v1/admin/catalog/roles` | Listed roles the catalog does not have yet, by department |  |  | 200 |
 | POST | `/api/v1/admin/catalog/roles` | Add a role with AI-written topics and subtopics, hidden until approved |  | AddRoleRequest | 201, 409, 424 |
-| POST | `/api/v1/admin/catalog/roles/suggestions` | Ask the AI for roles the catalog does not have yet |  |  | 409, 424 |
 
 ## Discussions
 

@@ -6,7 +6,7 @@ import com.studytrack.api.ai.AiFeature;
 import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddRoleRequest;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddedRoleResponse;
-import com.studytrack.api.catalog.CatalogRoleDtos.RoleSuggestionResponse;
+import com.studytrack.api.catalog.CatalogRoleDtos.AvailableRoleResponse;
 import com.studytrack.api.config.CacheConfig;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import com.studytrack.api.llm.LlmException;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** New roles with AI: suggests ones the catalog lacks and lays out the topics of those the admin picks. Admin only. */
+/** Adds listed roles the catalog lacks, with topics and subtopics written by AI. Admin only. */
 @Service
 public class CatalogRoleService {
     private static final int MAX_NAME_LENGTH = 120;
@@ -55,18 +55,13 @@ public class CatalogRoleService {
         this.aiGuard = aiGuard;
     }
 
-    public List<RoleSuggestionResponse> suggestRoles() {
+    /** The listed roles the catalog does not have yet. */
+    public List<AvailableRoleResponse> listAvailableRoles() {
         currentUser.requireAdmin();
         List<String> existing = listRoleNames();
-        Suggestions answer = ask(CatalogRolePrompt.buildSuggestionRequest(existing), Suggestions.class);
-        Map<String, RoleSuggestionResponse> roles = new LinkedHashMap<>();
-        for (Suggestion each : orEmpty(answer.roles())) {
-            String name = clean(each.name(), MAX_NAME_LENGTH);
-            if (!name.isEmpty() && existing.stream().noneMatch(name::equalsIgnoreCase)) {
-                roles.putIfAbsent(keyOf(name), new RoleSuggestionResponse(name, clean(each.description(), 1000)));
-            }
-        }
-        return List.copyOf(roles.values());
+        return CatalogRoleDirectory.listRoles().stream()
+                .filter(role -> existing.stream().noneMatch(role.name()::equalsIgnoreCase))
+                .toList();
     }
 
     /** Saves the role hidden, so it waits for approval; approving it then shows its topics. */
@@ -165,12 +160,6 @@ public class CatalogRoleService {
 
     private static String keyOf(String name) {
         return name.toLowerCase(Locale.ROOT);
-    }
-
-    private record Suggestions(List<Suggestion> roles) {
-    }
-
-    private record Suggestion(String name, String description) {
     }
 
     private record Syllabus(List<Topic> topics) {

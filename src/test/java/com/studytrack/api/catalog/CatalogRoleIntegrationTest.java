@@ -39,15 +39,15 @@ class CatalogRoleIntegrationTest {
     }
 
     @Test
-    void suggestionsLeaveOutRolesTheCatalogHas() throws Exception {
-        fakeLlm.answerWith(request -> """
-                {"roles":[{"name":"java developer","description":"x"},{"name":"Data Scientist","description":"Models data."},
-                 {"name":"data scientist","description":"again"}]}""");
+    void offeredRolesLeaveOutTheOnesTheCatalogHas() throws Exception {
+        jdbcTemplate.update("INSERT INTO study_track.catalog_tracks (name) VALUES ('data scientist')");
 
-        mvc.perform(post("/api/v1/admin/catalog/roles/suggestions"))
+        mvc.perform(get("/api/v1/admin/catalog/roles"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].name").value("Data Scientist"));
+                .andExpect(jsonPath("$[0].name").value("Full-Stack Java Developer"))
+                .andExpect(jsonPath("$[0].department").value("Software development"))
+                .andExpect(jsonPath("$[?(@.name == 'Data Scientist')]").isEmpty())
+                .andExpect(jsonPath("$[?(@.name == 'Data Analyst')].department").value("Data and AI"));
     }
 
     @Test
@@ -62,6 +62,7 @@ class CatalogRoleIntegrationTest {
 
         mvc.perform(get("/api/v1/admin/catalog/visibility"))
                 .andExpect(jsonPath("$[1].name").value("Data Scientist"))
+                .andExpect(jsonPath("$[1].department").value("Data and AI"))
                 .andExpect(jsonPath("$[1].visible").value(false))
                 .andExpect(jsonPath("$[1].topics[0].visible").value(true));
         add("data scientist").andExpect(status().isConflict());

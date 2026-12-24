@@ -21,6 +21,9 @@ public class CatalogTrackEntity {
     @Column(length = 1000)
     private String description;
 
+    @Column(length = 80)
+    private String department;
+
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
@@ -32,6 +35,7 @@ public class CatalogTrackEntity {
 
     public CatalogTrackEntity(String name, int sortOrder) {
         this.name = name;
+        this.department = CatalogRoleDirectory.findDepartment(name);
         this.sortOrder = sortOrder;
     }
 
@@ -45,6 +49,10 @@ public class CatalogTrackEntity {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getDepartment() {
+        return department;
     }
 
     public int getSortOrder() {

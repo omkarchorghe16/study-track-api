@@ -2,12 +2,13 @@ package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogRoleDtos.AddRoleRequest;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddedRoleResponse;
-import com.studytrack.api.catalog.CatalogRoleDtos.RoleSuggestionResponse;
+import com.studytrack.api.catalog.CatalogRoleDtos.AvailableRoleResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +19,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/catalog/roles")
-@Tag(name = "Catalog roles", description = "New roles with AI (admin only)")
+@Tag(name = "Catalog roles", description = "Adding roles with AI-written topics (admin only)")
 public class CatalogRoleController {
     private final CatalogRoleService catalogRoleService;
 
@@ -26,12 +27,10 @@ public class CatalogRoleController {
         this.catalogRoleService = catalogRoleService;
     }
 
-    @PostMapping("/suggestions")
-    @Operation(summary = "Ask the AI for roles the catalog does not have yet")
-    @ApiResponse(responseCode = "409", description = "AI is switched off or has no key")
-    @ApiResponse(responseCode = "424", description = "The AI failed or gave no usable answer")
-    public List<RoleSuggestionResponse> suggestRoles() {
-        return catalogRoleService.suggestRoles();
+    @GetMapping
+    @Operation(summary = "Listed roles the catalog does not have yet, by department")
+    public List<AvailableRoleResponse> listAvailableRoles() {
+        return catalogRoleService.listAvailableRoles();
     }
 
     @PostMapping

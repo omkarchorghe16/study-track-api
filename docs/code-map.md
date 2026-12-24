@@ -12,7 +12,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `StudyGoalController` | `goal` | `/study-goal` |
 | `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
 | `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` |
-| `CatalogRoleController` | `catalog` | `/admin/catalog/roles`, `/roles/suggestions` | catalog_* |
+| `CatalogRoleController` | `catalog` | `/admin/catalog/roles` | catalog_* |
 | `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/approve-all`, `/catalog/sync` |
 | `AiControlController` | `ai` | `/admin/ai` |
 | `GradingController` | `grading` | `/items/{id}/grade` |
@@ -67,3 +67,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V24__add_question_choices_and_explanation.sql` | Multiple choice options and the longer explanation on questions |
 | `V25__add_content_switches_reports_and_usage.sql` | Hidden catalog content, AI switches and daily usage, reports, spaced-repetition state |
 | `V26__publish_waiting_question_drafts.sql` | Publishes waiting question drafts: only new roles and topics need approval |
+| `V27__add_role_department.sql` | Department of each catalog role |

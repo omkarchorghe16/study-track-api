@@ -58,6 +58,9 @@
       },
       "AdminCatalogTrackResponse" : {
         "properties" : {
+          "department" : {
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -190,6 +193,17 @@
             "type" : "integer"
           },
           "topicName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AvailableRoleResponse" : {
+        "properties" : {
+          "department" : {
+            "type" : "string"
+          },
+          "name" : {
             "type" : "string"
           }
         },
@@ -1790,17 +1804,6 @@
         },
         "type" : "object"
       },
-      "RoleSuggestionResponse" : {
-        "properties" : {
-          "description" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
       "SaveSessionRequest" : {
         "properties" : {
           "itemId" : {
@@ -2944,6 +2947,26 @@
       }
     },
     "/api/v1/admin/catalog/roles" : {
+      "get" : {
+        "operationId" : "listAvailableRoles",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AvailableRoleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Listed roles the catalog does not have yet, by department",
+        "tags" : [ "Catalog roles" ]
+      },
       "post" : {
         "operationId" : "addRole",
         "requestBody" : {
@@ -2989,41 +3012,6 @@
           }
         },
         "summary" : "Add a role with AI-written topics and subtopics, hidden until approved",
-        "tags" : [ "Catalog roles" ]
-      }
-    },
-    "/api/v1/admin/catalog/roles/suggestions" : {
-      "post" : {
-        "operationId" : "suggestRoles",
-        "responses" : {
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/RoleSuggestionResponse"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "AI is switched off or has no key"
-          },
-          "424" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/RoleSuggestionResponse"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "The AI failed or gave no usable answer"
-          }
-        },
-        "summary" : "Ask the AI for roles the catalog does not have yet",
         "tags" : [ "Catalog roles" ]
       }
     },
@@ -5794,9 +5782,6 @@
     "description" : "Service identity and database connectivity",
     "name" : "Status"
   }, {
-    "description" : "New roles with AI (admin only)",
-    "name" : "Catalog roles"
-  }, {
     "description" : "The user the app acts as",
     "name" : "Users"
   }, {
@@ -5814,6 +5799,9 @@
   }, {
     "description" : "AI-drafted questions awaiting approval (admin only)",
     "name" : "Catalog drafts"
+  }, {
+    "description" : "Adding roles with AI-written topics (admin only)",
+    "name" : "Catalog roles"
   }, {
     "description" : "Manage catalog subtopics and questions, and send new ones to topics",
     "name" : "Catalog content"

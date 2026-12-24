@@ -1844,11 +1844,11 @@
       "name": "Catalog visibility (admin)",
       "item": [
         {
-          "name": "Suggest new roles with AI",
+          "name": "List roles that can be added",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/suggestions"
+            "url": "{{baseUrl}}/api/v1/admin/catalog/roles"
           }
         },
         {
