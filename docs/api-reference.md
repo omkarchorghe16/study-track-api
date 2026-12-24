@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 111 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 114 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -33,6 +33,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/import` | Import tracks, topics and subtopics from a CSV |  | object | 400, 403 |
 | PATCH | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Show or hide a catalog topic | catalogTopicId* (path) | VisibilityRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/tracks/{trackId}` | Show or hide a track | trackId* (path) | VisibilityRequest | 204 |
+| POST | `/api/v1/admin/catalog/tracks/{trackId}/topics` | Add a topic to a role, visible at once | trackId* (path) | AddTopicRequest | 201, 409 |
 | GET | `/api/v1/admin/catalog/visibility` | Every track and topic with its visibility, hidden ones included |  |  | 200 |
 
 ## Catalog content
@@ -233,6 +234,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/topics/{topicId}` | Get a topic | topicId* (path) |  | 404 |
 | PUT | `/api/v1/topics/{topicId}` | Replace a topic | topicId* (path) | TopicRequest | 409 |
 | DELETE | `/api/v1/topics/{topicId}` | Delete a topic | topicId* (path) |  | 204 |
+| POST | `/api/v1/topics/{topicId}/remove` | Remove a topic from my topics | topicId* (path) |  | 200 |
+| POST | `/api/v1/topics/{topicId}/restore` | Put a removed topic back into my topics | topicId* (path) |  | 200 |
 
 ## Users
 

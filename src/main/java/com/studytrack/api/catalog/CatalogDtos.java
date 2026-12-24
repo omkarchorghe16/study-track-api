@@ -1,5 +1,7 @@
 package com.studytrack.api.catalog;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
@@ -23,6 +25,9 @@ public final class CatalogDtos {
     }
 
     public record AdminCatalogTopicResponse(Long id, String name, boolean visible, long questionCount) {
+    }
+
+    public record AddTopicRequest(@NotBlank @Size(max = 120) String name, @Size(max = 1000) String description) {
     }
 
     public record VisibilityRequest(@NotNull Boolean visible) {

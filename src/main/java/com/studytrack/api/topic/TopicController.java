@@ -58,6 +58,18 @@ public class TopicController {
         return topicService.replaceTopic(topicId, request);
     }
 
+    @PostMapping("/{topicId}/remove")
+    @Operation(summary = "Remove a topic from my topics", description = "Progress is kept; restore brings it back.")
+    public TopicResponse removeTopic(@PathVariable Long topicId) {
+        return topicService.setRemoved(topicId, true);
+    }
+
+    @PostMapping("/{topicId}/restore")
+    @Operation(summary = "Put a removed topic back into my topics")
+    public TopicResponse restoreTopic(@PathVariable Long topicId) {
+        return topicService.setRemoved(topicId, false);
+    }
+
     @DeleteMapping("/{topicId}")
     @Operation(summary = "Delete a topic", description = "Also deletes all its subtopics and items.")
     @ApiResponse(responseCode = "204", description = "Deleted")

@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.NoSuchElementException;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -102,6 +103,32 @@ public class TopicService {
             topic.setSortOrder(request.sortOrder());
         }
         return toResponseWithCounts(topicRepository.saveAndFlush(topic));
+    }
+
+    /** Takes the topic out of the user's list, or puts it back. Progress is kept, so anyone may do it to their own. */
+    @Transactional
+    public TopicResponse setRemoved(Long topicId, boolean removed) {
+        TopicEntity topic = findOwnedTopic(topicId);
+        topic.setArchived(removed);
+        return toResponseWithCounts(topicRepository.saveAndFlush(topic));
+    }
+
+    /** Like {@link #mapCopiedTopics}, without the topics the user removed. */
+    @Transactional(readOnly = true)
+    public Map<Long, Long> mapListedTopics(List<Long> catalogTopicIds) {
+        return catalogTopicIds.isEmpty() ? Map.of()
+                : topicRepository.findByUserIdAndCatalogTopicIdIn(currentUser.getUserId(), catalogTopicIds).stream()
+                .filter(topic -> !topic.isArchived())
+                .collect(Collectors.toMap(TopicEntity::getCatalogTopicId, TopicEntity::getId));
+    }
+
+    /** Puts a removed copy of the catalog topic back; empty when there is none. */
+    @Transactional
+    public Optional<TopicResponse> restoreCopy(Long catalogTopicId) {
+        return topicRepository.findByUserIdAndCatalogTopicIdIn(currentUser.getUserId(), List.of(catalogTopicId)).stream()
+                .filter(TopicEntity::isArchived)
+                .findFirst()
+                .map(topic -> setRemoved(topic.getId(), false));
     }
 
     /** Deletes the topic with all its subtopics and items (database cascade). */

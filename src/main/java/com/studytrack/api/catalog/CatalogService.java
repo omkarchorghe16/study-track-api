@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /** Browsing the shared catalog and copying one of its topics into the current user's topics. */
@@ -128,7 +129,7 @@ public class CatalogService {
                 : catalogTopicRepository.countQuestionsByTopic(topicIds).stream()
                 .collect(Collectors.toMap(CatalogTopicRepository.TopicQuestionCount::getCatalogTopicId,
                         CatalogTopicRepository.TopicQuestionCount::getQuestionCount));
-        Map<Long, Long> copiedTopicIds = topicService.mapCopiedTopics(topicIds);
+        Map<Long, Long> copiedTopicIds = topicService.mapListedTopics(topicIds);
         return topics.stream()
                 .map(topic -> new CatalogTopicResponse(topic.getId(), topic.getTrackId(), topic.getName(),
                         topic.getDescription(), topic.getIcon(), subtopicCounts.getOrDefault(topic.getId(), 0L),
@@ -156,6 +157,11 @@ public class CatalogService {
     @Transactional
     public TopicResponse enrollInTopic(Long catalogTopicId) {
         CatalogTopicEntity catalogTopic = findVisibleTopic(catalogTopicId);
+        // Added before and then removed: bring that copy back, with its progress.
+        Optional<TopicResponse> removed = topicService.restoreCopy(catalogTopicId);
+        if (removed.isPresent()) {
+            return removed.get();
+        }
         TopicResponse topic = topicService.createTopicFromCatalog(catalogTopic.getId(),
                 catalogTopic.getName(), catalogTopic.getDescription(), catalogTopic.getIcon());
         List<CatalogSubtopicEntity> catalogSubtopics =

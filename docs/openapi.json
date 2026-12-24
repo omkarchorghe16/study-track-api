@@ -15,6 +15,22 @@
         "required" : [ "roles" ],
         "type" : "object"
       },
+      "AddTopicRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "AdminCatalogTopicResponse" : {
         "properties" : {
           "id" : {
@@ -3556,6 +3572,54 @@
         "tags" : [ "Catalog admin" ]
       }
     },
+    "/api/v1/admin/catalog/tracks/{trackId}/topics" : {
+      "post" : {
+        "operationId" : "addTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddTopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCatalogTopicResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminCatalogTopicResponse"
+                }
+              }
+            },
+            "description" : "The role already has a topic with this name"
+          }
+        },
+        "summary" : "Add a topic to a role, visible at once",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
     "/api/v1/admin/catalog/visibility" : {
       "get" : {
         "operationId" : "listCatalogVisibility",
@@ -6056,6 +6120,63 @@
         },
         "summary" : "List a topic's items",
         "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/remove" : {
+      "post" : {
+        "description" : "Progress is kept; restore brings it back.",
+        "operationId" : "removeTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remove a topic from my topics",
+        "tags" : [ "Topics" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/restore" : {
+      "post" : {
+        "operationId" : "restoreTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Put a removed topic back into my topics",
+        "tags" : [ "Topics" ]
       }
     },
     "/api/v1/topics/{topicId}/subtopics" : {

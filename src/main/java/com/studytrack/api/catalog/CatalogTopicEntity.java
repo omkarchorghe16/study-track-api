@@ -42,6 +42,10 @@ public class CatalogTopicEntity {
         this.sortOrder = sortOrder;
     }
 
+    public void describe(String description) {
+        this.description = description;
+    }
+
     public Long getId() {
         return id;
     }

@@ -1,5 +1,7 @@
 package com.studytrack.api.catalog;
 
+import com.studytrack.api.catalog.CatalogDtos.AddTopicRequest;
+import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
 import com.studytrack.api.catalog.CatalogDtos.VisibilityRequest;
 import jakarta.validation.Valid;
@@ -55,6 +57,14 @@ public class CatalogAdminController {
     @Operation(summary = "Show or hide a track")
     public void setTrackVisible(@PathVariable Long trackId, @Valid @RequestBody VisibilityRequest request) {
         catalogAdminService.setTrackVisible(trackId, request.visible());
+    }
+
+    @PostMapping("/tracks/{trackId}/topics")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Add a topic to a role, visible at once")
+    @ApiResponse(responseCode = "409", description = "The role already has a topic with this name")
+    public AdminCatalogTopicResponse addTopic(@PathVariable Long trackId, @Valid @RequestBody AddTopicRequest request) {
+        return catalogAdminService.addTopic(trackId, request);
     }
 
     @PatchMapping("/topics/{catalogTopicId}")

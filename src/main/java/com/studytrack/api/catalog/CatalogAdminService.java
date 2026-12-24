@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTopicResponse;
+import com.studytrack.api.catalog.CatalogDtos.AddTopicRequest;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -69,6 +70,27 @@ public class CatalogAdminService {
         catalogTopicRepository.findById(catalogTopicId)
                 .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"))
                 .setVisible(visible);
+    }
+
+    /** A topic the admin adds needs no approval: it is visible at once. */
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
+    @Transactional
+    public AdminCatalogTopicResponse addTopic(Long trackId, AddTopicRequest request) {
+        currentUser.requireAdmin();
+        if (!catalogTrackRepository.existsById(trackId)) {
+            throw new NoSuchElementException("Track " + trackId + " not found");
+        }
+        String name = request.name().strip();
+        List<CatalogTopicEntity> topics = catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId);
+        if (topics.stream().anyMatch(each -> each.getName().equalsIgnoreCase(name))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This role already has a topic named " + name);
+        }
+        int order = topics.stream().mapToInt(CatalogTopicEntity::getSortOrder).max().orElse(-1) + 1;
+        CatalogTopicEntity topic = new CatalogTopicEntity(trackId, name, order);
+        String description = request.description();
+        topic.describe(description == null || description.isBlank() ? null : description.strip());
+        CatalogTopicEntity saved = catalogTopicRepository.save(topic);
+        return new AdminCatalogTopicResponse(saved.getId(), saved.getName(), true, 0);
     }
 
     private List<AdminCatalogTopicResponse> listTopics(Long trackId) {

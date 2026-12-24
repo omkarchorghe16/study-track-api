@@ -46,7 +46,7 @@ public interface ItemProgressRepository extends JpaRepository<ItemProgressEntity
             join SubtopicEntity t on t.id = i.subtopicId
             join TopicEntity s on s.id = t.topicId
             left join ItemProgressEntity p on p.itemId = i.id and p.userId = :userId
-            where s.userId = :userId
+            where s.userId = :userId and s.archived = false
               and (p.nextReviewAt < :dueBefore
                    or (p.nextReviewAt is null and (p.id is null or p.status <> com.studytrack.api.item.ItemStatus.DONE)))
             group by t.topicId
