@@ -5,6 +5,13 @@ later. Size: S, M or L (relative).
 
 ## Pending now (updated 2026-12-24)
 
+Where we stopped on 2026-12-24: everything is on `main` in both repositories and deployed to Docker (8088) and
+Kubernetes (8091). To check or decide next:
+
+- [ ] Add one role with a real AI provider from Admin, "Add roles"; so far only tests with a fake one have run it.
+- [ ] Should picked roles also change the order of Practice and due questions? Today they order roles and topics.
+- [ ] Resume drafting questions (about 298 subtopics empty). Anthropic is off, so it uses free providers only.
+
 Content:
 
 - [ ] Questions for empty subtopics of the older roles. About 300 of 387 were still empty when last checked; a Groq
