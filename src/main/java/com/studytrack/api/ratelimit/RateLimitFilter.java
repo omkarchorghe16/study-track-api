@@ -24,8 +24,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Limits the expensive POSTs (AI calls and file imports) per client address: {@code app.rate-limit.per-minute}
@@ -35,9 +37,15 @@ import java.util.regex.Pattern;
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class RateLimitFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
-    private static final Pattern EXPENSIVE = Pattern.compile("/api/v1/(imports(/.*)?|discussions(/.*)?"
-            + "|items/[^/]+/(explanation(/.*)?|grade)|settings/llm/test|admin/catalog/(import|questions/import|explanations(/.*)?"
-            + "|subtopics/[^/]+/drafts|topics/[^/]+/subtopics/missing|roles(/suggestions|/[^/]+/topics)?))/?");
+    /** What follows /api/v1/. Kept as separate simple patterns: one long one invites catastrophic backtracking. */
+    private static final List<Pattern> EXPENSIVE = Stream.of(
+                    "imports(/.*)?", "discussions(/.*)?", "items/[^/]+/explanation(/.*)?", "items/[^/]+/grade",
+                    "settings/llm/test", "admin/catalog/import", "admin/catalog/questions/import",
+                    "admin/catalog/explanations(/.*)?", "admin/catalog/subtopics/[^/]+/drafts",
+                    "admin/catalog/topics/[^/]+/subtopics/missing", "admin/catalog/topics/[^/]+/questions/extract",
+                    "admin/catalog/roles", "admin/catalog/roles/suggestions", "admin/catalog/roles/[^/]+/topics")
+            .map(path -> Pattern.compile("/api/v1/" + path + "/?"))
+            .toList();
 
     private final int perMinute;
     private final ObjectMapper objectMapper;
@@ -57,7 +65,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return perMinute <= 0 || !"POST".equals(request.getMethod())
-                || !EXPENSIVE.matcher(request.getRequestURI()).matches();
+                || EXPENSIVE.stream().noneMatch(pattern -> pattern.matcher(request.getRequestURI()).matches());
     }
 
     @Override
