@@ -111,6 +111,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   place that stores HTML with images (or keeps a `media_files` id) must be added to its `not exists`
   checks, or its images will be deleted.
 
+- Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `study_track` on the Mac's PostgreSQL.
+  Never create another one in Docker or Kubernetes (no database service, StatefulSet or volume).
+
 ## Logging
 
 - `LoggingAspect` logs start/completion and duration of public controller and service methods with

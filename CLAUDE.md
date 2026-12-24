@@ -9,6 +9,11 @@ and Q&A items with progress tracking and LLM-assisted imports of Word/PDF notes.
 question (`docs/code-map.md` maps controllers and migrations). The build plan is in `docs/BUILD_PLAN.md`.
 Work one phase at a time.
 
+## Database
+
+Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `study_track` on the Mac's PostgreSQL.
+Never create another one in Docker or Kubernetes (no database service, StatefulSet or volume).
+
 ## Rules
 
 Before any code change, use the `java-coding-standards` skill (`.claude/skills/java-coding-standards/SKILL.md`).
