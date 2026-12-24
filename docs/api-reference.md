@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 114 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 118 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -45,6 +45,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/v1/admin/catalog/questions/{id}` | Correct a catalog question | id* (path) | DraftUpdateRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/questions/{id}` | Show or hide a question | id* (path) | VisibilityRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/questions/{id}` | Delete a question from the catalog | id* (path) |  | 204 |
+| POST | `/api/v1/admin/catalog/subtopics/approve` | Approve waiting subtopics |  | ApproveSubtopicsRequest | 204 |
+| GET | `/api/v1/admin/catalog/subtopics/pending` | Subtopics waiting for approval, across the catalog |  |  | 200 |
 | PATCH | `/api/v1/admin/catalog/subtopics/{id}` | Show or hide a subtopic | id* (path) | VisibilityRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/subtopics/{id}` | Delete a subtopic and its questions from the catalog | id* (path) |  | 204 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/content` | Subtopics and questions of a catalog topic, hidden ones included | catalogTopicId* (path) |  | 200 |
@@ -127,6 +129,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | DELETE | `/api/v1/items/{itemId}` | Delete an item | itemId* (path) |  | 204 |
 | GET | `/api/v1/subtopics/{subtopicId}/items` | List a subtopic's items | subtopicId* (path), includeSubtopics (query), difficulty (query), tag (query), status (query), page (query), size (query) |  | 404 |
 | GET | `/api/v1/topics/{topicId}/items` | List a topic's items | topicId* (path), difficulty (query), tag (query), status (query), page (query), size (query) |  | 404 |
+| GET | `/api/v1/topics/{topicId}/items/next` | The next question to study | topicId* (path), subtopicId (query) |  | 200 |
 
 ## LLM settings
 
@@ -160,6 +163,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
+| POST | `/api/v1/items/{itemId}/answers` | Submit an answer | itemId* (path) | AnswerRequest | 200 |
 | PATCH | `/api/v1/items/{itemId}/progress` | Update an item's progress | itemId* (path) | UpdateItemProgressRequest | 200 |
 | POST | `/api/v1/reviews` | Log a flashcard result |  | ReviewRequest | 200 |
 | GET | `/api/v1/reviews/due` | Flashcards due today | topicId* (query), limit (query) |  | 404 |

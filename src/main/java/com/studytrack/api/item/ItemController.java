@@ -1,5 +1,6 @@
 package com.studytrack.api.item;
 
+import com.studytrack.api.item.ItemDtos.NextItemResponse;
 import com.studytrack.api.item.ItemDtos.DuplicateCheckRequest;
 import com.studytrack.api.item.ItemDtos.SavedPageResponse;
 import com.studytrack.api.item.ItemDtos.DuplicateItemResponse;
@@ -65,6 +66,12 @@ public class ItemController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return itemService.listTopicItems(topicId, difficulty, tag, status, page, size);
+    }
+
+    @GetMapping("/topics/{topicId}/items/next")
+    @Operation(summary = "The next question to study", description = "The first one in list order that was not answered and is not done.")
+    public NextItemResponse findNextItem(@PathVariable Long topicId, @RequestParam(required = false) Long subtopicId) {
+        return itemService.findNextItem(topicId, subtopicId);
     }
 
     @GetMapping("/items/notes")

@@ -3,6 +3,7 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentQuestion;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
+import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
 import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.config.CacheConfig;
@@ -20,16 +21,19 @@ import java.util.stream.Collectors;
 /** An admin's view of one catalog topic: show, hide, correct and delete its subtopics and questions. */
 @Service
 public class CatalogContentService {
+    private final CatalogTrackRepository catalogTrackRepository;
     private final CatalogTopicRepository catalogTopicRepository;
     private final CatalogSubtopicRepository catalogSubtopicRepository;
     private final CatalogQuestionRepository catalogQuestionRepository;
     private final CatalogPublisher catalogPublisher;
     private final CurrentUser currentUser;
 
-    public CatalogContentService(CatalogTopicRepository catalogTopicRepository,
+    public CatalogContentService(CatalogTrackRepository catalogTrackRepository,
+                                 CatalogTopicRepository catalogTopicRepository,
                                  CatalogSubtopicRepository catalogSubtopicRepository,
                                  CatalogQuestionRepository catalogQuestionRepository,
                                  CatalogPublisher catalogPublisher, CurrentUser currentUser) {
+        this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
         this.catalogQuestionRepository = catalogQuestionRepository;
@@ -69,13 +73,41 @@ public class CatalogContentService {
     @Transactional
     public void setSubtopicVisible(Long id, boolean visible) {
         currentUser.requireAdmin();
-        CatalogSubtopicEntity subtopic = findSubtopic(id);
+        show(findSubtopic(id), visible);
+    }
+
+    /** The subtopics the AI added that nobody has approved yet, grouped by topic. */
+    @Transactional(readOnly = true)
+    public List<PendingSubtopic> listPending() {
+        currentUser.requireAdmin();
+        return catalogSubtopicRepository.findByPendingTrueOrderByCatalogTopicIdAscSortOrderAscIdAsc().stream()
+                .map(subtopic -> {
+                    CatalogTopicEntity topic = catalogTopicRepository.findById(subtopic.getCatalogTopicId()).orElseThrow();
+                    return new PendingSubtopic(subtopic.getId(),
+                            catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName(), topic.getName(),
+                            subtopic.getName(), catalogQuestionRepository
+                            .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(subtopic.getId()).size());
+                })
+                .toList();
+    }
+
+    /** Approves the named waiting subtopics; ids that no longer wait are left alone. */
+    @CacheEvict(cacheNames = CacheConfig.CATALOG_SUBTOPICS, allEntries = true)
+    @Transactional
+    public void approveSubtopics(List<Long> ids) {
+        currentUser.requireAdmin();
+        catalogSubtopicRepository.findAllById(ids).stream()
+                .filter(CatalogSubtopicEntity::isPending)
+                .forEach(subtopic -> show(subtopic, true));
+    }
+
+    private void show(CatalogSubtopicEntity subtopic, boolean visible) {
         boolean approved = subtopic.isPending() && visible;
         subtopic.setVisible(visible);
         if (approved) {
             // Its questions could not reach the admin's own copy of the topic while it was waiting.
             catalogPublisher.addApprovedSubtopic(subtopic,
-                    catalogQuestionRepository.findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(id).stream()
+                    catalogQuestionRepository.findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(subtopic.getId()).stream()
                             .filter(CatalogQuestionEntity::isOffered).toList());
         }
     }

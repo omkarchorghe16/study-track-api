@@ -1,5 +1,7 @@
 package com.studytrack.api.item;
 
+import org.springframework.data.domain.Pageable;
+import com.studytrack.api.item.ItemDtos.NextItemResponse;
 import java.util.ArrayList;
 import com.studytrack.api.content.HtmlSanitizer;
 import com.studytrack.api.item.ItemDtos.DuplicateCheckRequest;
@@ -86,11 +88,46 @@ public class ItemService {
         return toPage(items, page, size);
     }
 
+    /** Where to carry on: in the topic, or in one of its subtopics with everything below it. */
+    @Transactional(readOnly = true)
+    public NextItemResponse findNextItem(Long topicId, Long subtopicId) {
+        TopicEntity topic = topicService.findOwnedTopic(topicId);
+        long userId = currentUser.getUserId();
+        List<StudyItemEntity> items = subtopicId == null
+                ? studyItemRepository.findTopicItems(topic.getId(), null, null, null, false, userId, Pageable.unpaged())
+                        .getContent()
+                : studyItemRepository.findSubtopicItems(
+                        subtopicService.findSubtreeSubtopicIds(subtopicService.findOwnedSubtopic(subtopicId).getId()),
+                        null, null, null, false, userId, Pageable.unpaged()).getContent();
+        List<Long> ids = items.stream().map(StudyItemEntity::getId).toList();
+        Map<Long, ItemProgressResponse> progress = findProgress(ids);
+        Set<Long> answered = findLastAnswers(ids).keySet();
+        for (int position = 0; position < items.size(); position++) {
+            StudyItemEntity item = items.get(position);
+            if (item.getItemType() == ItemType.QUESTION && !answered.contains(item.getId())
+                    && progress.getOrDefault(item.getId(), ItemProgressResponse.NOT_STARTED).status() != ItemStatus.DONE) {
+                return new NextItemResponse(item.getId(), position);
+            }
+        }
+        return new NextItemResponse(null, null);
+    }
+
+    private Map<Long, Boolean> findLastAnswers(List<Long> itemIds) {
+        if (itemIds.isEmpty()) {
+            return Map.of();
+        }
+        return studyItemRepository.findAnswers(currentUser.getUserId(), itemIds).stream()
+                .collect(Collectors.toMap(StudyItemRepository.AnswerRow::getItemId,
+                        StudyItemRepository.AnswerRow::getCorrect, (earlier, later) -> later));
+    }
+
     private ItemPageResponse toPage(Page<StudyItemEntity> items, int page, int size) {
         Map<Long, ItemProgressResponse> progressByItem = findProgress(
                 items.getContent().stream().map(StudyItemEntity::getId).toList());
+        Map<Long, Boolean> answers = findLastAnswers(items.getContent().stream().map(StudyItemEntity::getId).toList());
         List<ItemSummaryResponse> summaries = items.getContent().stream()
-                .map(item -> toSummary(item, progressByItem.getOrDefault(item.getId(), ItemProgressResponse.NOT_STARTED)))
+                .map(item -> toSummary(item, progressByItem.getOrDefault(item.getId(), ItemProgressResponse.NOT_STARTED),
+                        answers.get(item.getId())))
                 .toList();
         return new ItemPageResponse(summaries, page, size, items.getTotalElements(), items.getTotalPages());
     }
@@ -372,11 +409,12 @@ public class ItemService {
                 row.getLastReviewedAt(), row.getNextReviewAt());
     }
 
-    private ItemSummaryResponse toSummary(StudyItemEntity item, ItemProgressResponse progress) {
+    private ItemSummaryResponse toSummary(StudyItemEntity item, ItemProgressResponse progress,
+                                          Boolean lastAnswerCorrect) {
         boolean hasAnswer = item.getAnswerPlain() != null || item.getAnswerHtml() != null;
         return new ItemSummaryResponse(item.getId(), item.getSubtopicId(), item.getItemType(), item.getTitle(),
                 item.getDifficulty(), sortedTagNames(item), item.getSortOrder(), hasAnswer, progress.status(),
-                progress.bookmarked(), item.getUpdatedAt());
+                progress.bookmarked(), item.getUpdatedAt(), lastAnswerCorrect);
     }
 
     private ItemResponse toResponse(StudyItemEntity item, SubtopicEntity subtopic) {

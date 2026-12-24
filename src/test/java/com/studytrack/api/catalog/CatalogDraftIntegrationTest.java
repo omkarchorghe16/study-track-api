@@ -79,8 +79,12 @@ class CatalogDraftIntegrationTest {
         mvc.perform(post("/api/v1/catalog/topics/" + topic + "/enroll")).andExpect(status().is2xxSuccessful());
         assertThat(id("SELECT COUNT(*) FROM study_track.subtopics WHERE name = 'Records'")).isZero();
 
-        mvc.perform(patch("/api/v1/admin/catalog/subtopics/" + added).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"visible\":true}")).andExpect(status().is2xxSuccessful());
+        mvc.perform(get("/api/v1/admin/catalog/subtopics/pending"))
+                .andExpect(jsonPath("$[0].name").value("Records"))
+                .andExpect(jsonPath("$[0].topic").value("Core Java"));
+        mvc.perform(post("/api/v1/admin/catalog/subtopics/approve").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"ids\":[" + added + "]}")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/admin/catalog/subtopics/pending")).andExpect(jsonPath("$").isEmpty());
         assertThat(id("SELECT COUNT(*) FROM study_track.subtopics WHERE name = 'Records'")).isOne();
     }
 

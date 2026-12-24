@@ -113,6 +113,30 @@
         "required" : [ "result" ],
         "type" : "object"
       },
+      "AnswerResponse" : {
+        "properties" : {
+          "answeredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "chosenOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "correct" : {
+            "type" : "boolean"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ApproveRequest" : {
         "properties" : {
           "ids" : {
@@ -148,6 +172,20 @@
             "$ref" : "#/components/schemas/ImportJobResponse"
           }
         },
+        "type" : "object"
+      },
+      "ApproveSubtopicsRequest" : {
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "ids" ],
         "type" : "object"
       },
       "AttemptResponse" : {
@@ -1412,6 +1450,10 @@
             "enum" : [ "QUESTION", "NOTE", "EXAMPLE", "DIAGRAM" ],
             "type" : "string"
           },
+          "lastAnswerCorrect" : {
+            "description" : "Whether the latest submitted answer was right; null when never answered",
+            "type" : "boolean"
+          },
           "sortOrder" : {
             "format" : "int32",
             "type" : "integer"
@@ -1645,6 +1687,43 @@
           }
         },
         "required" : [ "name" ],
+        "type" : "object"
+      },
+      "NextItemResponse" : {
+        "properties" : {
+          "itemId" : {
+            "description" : "The first question not answered or done; null when none is left",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "position" : {
+            "description" : "Its place in the unfiltered list, from 0",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PendingSubtopic" : {
+        "properties" : {
+          "catalogSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "PracticeQuestionResponse" : {
@@ -3223,6 +3302,51 @@
         "tags" : [ "Catalog roles" ]
       }
     },
+    "/api/v1/admin/catalog/subtopics/approve" : {
+      "post" : {
+        "description" : "Their questions are released with them.",
+        "operationId" : "approveSubtopics",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveSubtopicsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Approve waiting subtopics",
+        "tags" : [ "Catalog content" ]
+      }
+    },
+    "/api/v1/admin/catalog/subtopics/pending" : {
+      "get" : {
+        "operationId" : "listPending",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PendingSubtopic"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Subtopics waiting for approval, across the catalog",
+        "tags" : [ "Catalog content" ]
+      }
+    },
     "/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts" : {
       "post" : {
         "operationId" : "generate",
@@ -4659,6 +4783,45 @@
         },
         "summary" : "Replace an item",
         "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/items/{itemId}/answers" : {
+      "post" : {
+        "description" : "Keeps every answer; a right one marks the question done.",
+        "operationId" : "recordAnswer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnswerResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Submit an answer",
+        "tags" : [ "Progress" ]
       }
     },
     "/api/v1/items/{itemId}/grade" : {
@@ -6119,6 +6282,43 @@
           }
         },
         "summary" : "List a topic's items",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/items/next" : {
+      "get" : {
+        "description" : "The first one in list order that was not answered and is not done.",
+        "operationId" : "findNextItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subtopicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NextItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The next question to study",
         "tags" : [ "Items" ]
       }
     },

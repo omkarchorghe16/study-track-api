@@ -79,4 +79,12 @@ public final class ProgressDtos {
             String itemTitle,
             Instant updatedAt) {
     }
+
+    /** A multiple choice question takes {@code chosenOption}; any other says whether the user got it right. */
+    public record AnswerRequest(Boolean correct, @Min(0) Integer chosenOption) {
+    }
+
+    public record AnswerResponse(Long itemId, boolean correct, Integer chosenOption, Instant answeredAt,
+                                 ItemStatus status) {
+    }
 }

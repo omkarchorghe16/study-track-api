@@ -45,6 +45,10 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write and publish 10 to 20 questions with AI, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
 | POST | `/api/v1/admin/catalog/tracks/{id}/topics` | `{name, description?}`: a topic of the role, visible at once (`409` when it exists) |
 | POST | `/api/v1/topics/{id}/remove`, `/restore` | Anyone: take their own topic out of their list and back; progress is kept |
+| POST | `/api/v1/items/{itemId}/answers` | `{correct}` or `{chosenOption}`; keeps the answer and marks the question done or learning |
+| GET | `/api/v1/topics/{topicId}/items/next?subtopicId=` | The next question not answered or done, with its position |
+| GET | `/api/v1/admin/catalog/subtopics/pending` | Every subtopic waiting for approval, with its role, topic and question count |
+| POST | `/api/v1/admin/catalog/subtopics/approve` | `{ids}`; approves them and releases their questions |
 | POST | `/api/v1/admin/catalog/questions/preview` | Same body as the import; says per entry `NEW`, `DUPLICATE` or `INVALID`, saves nothing |
 | POST | `/api/v1/admin/catalog/topics/{id}/questions/extract?part=0` | Multipart `file` (.pdf, .docx, .md, .txt, .csv): questions the AI reads in that part, and the number of parts |
 | POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing, hidden until approved (`PATCH .../subtopics/{id}` `{visible: true}`); returns their names |

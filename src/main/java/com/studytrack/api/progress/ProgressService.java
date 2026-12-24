@@ -1,5 +1,7 @@
 package com.studytrack.api.progress;
 
+import com.studytrack.api.progress.ProgressDtos.AnswerResponse;
+import com.studytrack.api.progress.ProgressDtos.AnswerRequest;
 import java.time.Duration;
 import com.studytrack.api.config.StudyCalendar;
 import com.studytrack.api.item.ItemDtos.ItemProgressResponse;
@@ -40,6 +42,7 @@ public class ProgressService {
     private final ItemProgressRepository itemProgressRepository;
     private final SubtopicProgressRepository subtopicProgressRepository;
     private final ReviewLogRepository reviewLogRepository;
+    private final QuestionAnswerRepository questionAnswerRepository;
     private final StudySessionRepository studySessionRepository;
     private final ReviewScheduler reviewScheduler;
     private final ItemService itemService;
@@ -50,12 +53,14 @@ public class ProgressService {
 
     public ProgressService(ItemProgressRepository itemProgressRepository,
                            SubtopicProgressRepository subtopicProgressRepository, ReviewLogRepository reviewLogRepository,
+                           QuestionAnswerRepository questionAnswerRepository,
                            StudySessionRepository studySessionRepository, ReviewScheduler reviewScheduler,
                            ItemService itemService, SubtopicService subtopicService, TopicService topicService,
                            StudyCalendar studyCalendar, CurrentUser currentUser) {
         this.itemProgressRepository = itemProgressRepository;
         this.subtopicProgressRepository = subtopicProgressRepository;
         this.reviewLogRepository = reviewLogRepository;
+        this.questionAnswerRepository = questionAnswerRepository;
         this.studySessionRepository = studySessionRepository;
         this.reviewScheduler = reviewScheduler;
         this.itemService = itemService;
@@ -89,6 +94,28 @@ public class ProgressService {
     @Transactional
     public SubtopicCompletionResponse unmarkSubtopicComplete(Long subtopicId) {
         return setSubtopicCompletion(subtopicId, null);
+    }
+
+    /** Keeps the answer; a right one completes the question, a wrong one leaves it to be learnt. */
+    @Transactional
+    public AnswerResponse recordAnswer(Long itemId, AnswerRequest request) {
+        StudyItemEntity item = itemService.findOwnedItem(itemId);
+        boolean multipleChoice = item.getCorrectOption() != null;
+        if (multipleChoice ? request.chosenOption() == null : request.correct() == null) {
+            throw new IllegalArgumentException(
+                    multipleChoice ? "Choose an option" : "Say whether your answer was correct");
+        }
+        boolean correct = multipleChoice
+                ? request.chosenOption().equals(item.getCorrectOption())
+                : request.correct();
+        Integer chosen = multipleChoice ? request.chosenOption() : null;
+        Instant answeredAt = studyCalendar.now();
+        questionAnswerRepository.save(
+                new QuestionAnswerEntity(currentUser.getUserId(), item.getId(), correct, chosen, answeredAt));
+        ItemProgressEntity progress = findOrCreateProgress(item.getId());
+        progress.setStatus(correct ? ItemStatus.DONE : ItemStatus.LEARNING);
+        itemProgressRepository.save(progress);
+        return new AnswerResponse(item.getId(), correct, chosen, answeredAt, progress.getStatus());
     }
 
     /** Logs a flashcard rating and schedules the next review with {@link ReviewScheduler}. */

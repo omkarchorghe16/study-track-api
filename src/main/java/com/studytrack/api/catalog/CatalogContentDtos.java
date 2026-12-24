@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.item.Difficulty;
+import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
@@ -14,6 +15,12 @@ public final class CatalogContentDtos {
 
     public record ContentSubtopic(Long catalogSubtopicId, String path, boolean visible, boolean pending,
                                   List<ContentQuestion> questions) {
+    }
+
+    public record PendingSubtopic(Long catalogSubtopicId, String role, String topic, String name, long questions) {
+    }
+
+    public record ApproveSubtopicsRequest(@NotEmpty List<Long> ids) {
     }
 
     public record DraftCountResponse(long drafts) {

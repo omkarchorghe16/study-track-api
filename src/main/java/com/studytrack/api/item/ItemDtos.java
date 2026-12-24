@@ -1,5 +1,6 @@
 package com.studytrack.api.item;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -83,7 +84,14 @@ public final class ItemDtos {
             boolean hasAnswer,
             ItemStatus status,
             boolean bookmarked,
-            Instant updatedAt) {
+            Instant updatedAt,
+            @Schema(description = "Whether the latest submitted answer was right; null when never answered")
+            Boolean lastAnswerCorrect) {
+    }
+
+    public record NextItemResponse(
+            @Schema(description = "The first question not answered or done; null when none is left") Long itemId,
+            @Schema(description = "Its place in the unfiltered list, from 0") Integer position) {
     }
 
     /** A bookmarked question or one with notes, with where it lives. */

@@ -70,6 +70,20 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
     Page<StudyItemEntity> findTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
                                            boolean notStarted, Long userId, Pageable pageable);
 
+    /** The user's answers to these items, oldest first. */
+    @Query("""
+            select a.itemId as itemId, a.correct as correct from QuestionAnswerEntity a
+            where a.userId = :userId and a.itemId in :itemIds
+            order by a.id
+            """)
+    List<AnswerRow> findAnswers(Long userId, Collection<Long> itemIds);
+
+    interface AnswerRow {
+        Long getItemId();
+
+        boolean getCorrect();
+    }
+
     /** The user's bookmarked questions and those with notes, most recently changed first. */
     @Query(value = """
             select i.id as id, i.title as title, i.difficulty as difficulty, i.notesHtml as notesHtml,

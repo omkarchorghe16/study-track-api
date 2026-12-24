@@ -1,5 +1,7 @@
 package com.studytrack.api.progress;
 
+import com.studytrack.api.progress.ProgressDtos.AnswerResponse;
+import com.studytrack.api.progress.ProgressDtos.AnswerRequest;
 import com.studytrack.api.item.ItemDtos.ItemProgressResponse;
 import com.studytrack.api.progress.ProgressDtos.DueItemsResponse;
 import com.studytrack.api.progress.ProgressDtos.ResumeResponse;
@@ -56,6 +58,12 @@ public class ProgressController {
     @Operation(summary = "Unmark a subtopic complete")
     public SubtopicCompletionResponse unmarkSubtopicComplete(@PathVariable Long subtopicId) {
         return progressService.unmarkSubtopicComplete(subtopicId);
+    }
+
+    @PostMapping("/items/{itemId}/answers")
+    @Operation(summary = "Submit an answer", description = "Keeps every answer; a right one marks the question done.")
+    public AnswerResponse recordAnswer(@PathVariable Long itemId, @Valid @RequestBody AnswerRequest request) {
+        return progressService.recordAnswer(itemId, request);
     }
 
     @PostMapping("/reviews")

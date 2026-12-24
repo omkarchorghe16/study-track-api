@@ -1,5 +1,7 @@
 package com.studytrack.api.catalog;
 
+import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
+import com.studytrack.api.catalog.CatalogContentDtos.ApproveSubtopicsRequest;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
 import com.studytrack.api.catalog.CatalogContentDtos.SyncResponse;
@@ -39,6 +41,19 @@ public class CatalogContentController {
     @Operation(summary = "Subtopics and questions of a catalog topic, hidden ones included")
     public List<ContentSubtopic> listContent(@PathVariable Long catalogTopicId) {
         return contentService.listContent(catalogTopicId);
+    }
+
+    @GetMapping("/admin/catalog/subtopics/pending")
+    @Operation(summary = "Subtopics waiting for approval, across the catalog")
+    public List<PendingSubtopic> listPending() {
+        return contentService.listPending();
+    }
+
+    @PostMapping("/admin/catalog/subtopics/approve")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Approve waiting subtopics", description = "Their questions are released with them.")
+    public void approveSubtopics(@Valid @RequestBody ApproveSubtopicsRequest request) {
+        contentService.approveSubtopics(request.ids());
     }
 
     @PatchMapping("/admin/catalog/subtopics/{id}")

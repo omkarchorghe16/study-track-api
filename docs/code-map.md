@@ -72,3 +72,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V29__create_user_preferred_roles.sql` | Roles each user picked; their topics come first |
 | `V30__add_role_topics_status.sql` | Whether a new role's topics are still being written, or failed |
 | `V31__add_subtopic_approval.sql` | AI-added subtopics wait for approval |
+| `V32__create_question_answers.sql` | Every answer a user submits, right or wrong |
