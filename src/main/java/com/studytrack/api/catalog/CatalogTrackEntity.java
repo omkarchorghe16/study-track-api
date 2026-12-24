@@ -55,6 +55,10 @@ public class CatalogTrackEntity {
         return visible;
     }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public void setVisible(boolean visible) {
         this.visible = visible;
     }

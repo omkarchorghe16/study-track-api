@@ -12,6 +12,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `StudyGoalController` | `goal` | `/study-goal` |
 | `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
 | `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` |
+| `CatalogRoleController` | `catalog` | `/admin/catalog/roles`, `/roles/suggestions` | catalog_* |
 | `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/approve-all`, `/catalog/sync` |
 | `AiControlController` | `ai` | `/admin/ai` |
 | `GradingController` | `grading` | `/items/{id}/grade` |

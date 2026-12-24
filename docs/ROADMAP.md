@@ -3,18 +3,29 @@
 Proposals to discuss; nothing here is decided. Priority: **P0** before anyone else uses the app, **P1** next, **P2**
 later. Size: S, M or L (relative).
 
-## Next session (noted 2026-12-23, to discuss)
-
-Search (the ⌘K box now finds topics, subtopics and questions):
-
-- [x] Keep the "Search…" box (⌘K); the "Search" menu item is removed.
-- [ ] Decide: also show catalog topics not added yet, with "Add".
+## Pending now (updated 2026-12-24)
 
 Content:
 
-- [ ] Finish drafting questions for empty subtopics of the older roles: 13 of 400 done. Stopped when the Gemini quota
-      ran out; choose another provider in Settings or wait for the quota to reset.
-- [x] Questions are published at once; the admin approves only new roles and topics (Admin → Roles and topics).
+- [ ] Questions for empty subtopics of the older roles. About 300 of 387 were still empty when last checked; a Groq
+      run fills them in parts, as the free limit allows.
+- [ ] Copy today's AI-written questions to the Docker and Kubernetes databases.
+
+To decide:
+
+- [ ] Search: also show catalog topics not added yet, with "Add".
+- [ ] Admin → Subtopics & questions no longer lists questions, so one question cannot be edited, hidden or deleted
+      there. Bring that back behind a click?
+- [ ] Dashboard: the role picker now shows every time. Keep it there, collapse it or move it down?
+
+Done on 2026-12-24:
+
+- [x] Admin: menu across the top, roles collapse when fully approved, Role and Topic pickers, question counts only.
+- [x] Catalog: "+" adds a topic; the subtopic preview is gone.
+- [x] Dashboard: the role picker is always shown.
+- [x] Admin → Architecture: content flow, business rules, system and AI call diagrams.
+- [x] Admin → Roles and topics: "Add roles" (AI suggests roles and writes their topics), newest role first, and an
+      "Approve" button after ticking. Built; not yet deployed.
 
 Upkeep:
 
@@ -65,7 +76,7 @@ which today always answers user 1.
 - [ ] Question coverage (L). Every topic has easy, medium and hard questions, but not every subtopic. Target one of each
       per leaf subtopic (about 750 subtopics).
 - [x] Review AI-drafted answers (M): dropped on 2026-12-23; questions are published at once.
-- [x] Edit, hide and delete catalog questions and subtopics on the Admin page (M).
+- [x] Hide and delete catalog subtopics on the Admin page (M). Single questions: removed from the page on 2026-12-24.
 - [x] Offer new catalog questions to people who already added the topic (M). On request; edits do not flow.
 - [ ] Catalog difficulty filter and per-topic counts of easy, medium, hard (S). Search and Saved filter by difficulty and kind.
 - [x] "Report a wrong answer" on a question (S).
@@ -120,7 +131,7 @@ Done: show or hide catalog tracks and topics.
 
 ## Agreed next (in this order)
 
-- [ ] 1. Question bank: types, drafts and approval, Gemini; fill Core Java first (L). Built.
+- [x] 1. Question bank: types and Gemini (L). Built; approval of drafts was dropped. Filling is tracked above.
 - [x] 2. Caching with Caffeine for the catalog, plus browser caching (S). Done.
 - [x] 3. Folio Pro's approach in the API: standard errors, request logging, metrics, rate limits, architecture and coverage checks, PostgreSQL migration test, API snapshot (M).
 - [x] 4. Folio Pro's approach in Angular: shared UI components, HTTP interceptor, lint and format, browser tests (M).
@@ -137,7 +148,7 @@ Done: show or hide catalog tracks and topics.
 ## Asked for on 2026-12-22
 
 - [x] More roles: Software Architect, Engineering Manager, Scrum Master, Product Owner, Business Analyst,
-      Project Manager, Security Engineer, Mobile Developer (288 questions, waiting for approval).
+      Project Manager, Security Engineer, Mobile Developer (288 questions, published).
 - [ ] More questions at every level for the older roles (about half their subtopics have none).
 - [x] Import question banks written outside the app (JSON, as drafts), with a ready-made prompt.
 

@@ -6,7 +6,8 @@ public enum AiFeature {
     CHAT("AI chat"),
     GRADING("AI grading of typed answers"),
     DRAFTS("AI question drafts"),
-    DOCUMENT_IMPORT("AI document import");
+    DOCUMENT_IMPORT("AI document import"),
+    ROLES("AI role suggestions");
 
     private final String label;
 

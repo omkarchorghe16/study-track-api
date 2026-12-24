@@ -23,6 +23,8 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
+| POST | `/api/v1/admin/catalog/roles/suggestions` | Admin only: roles the catalog lacks, suggested by AI (`409` AI off or no key, `424` AI failed) |
+| POST | `/api/v1/admin/catalog/roles` | `{name, description?}`: adds the role with AI-written topics and subtopics, hidden until approved (`409` exists or AI off, `424` AI failed) |
 | GET | `/api/v1/items/saved?page=0&size=20` | Bookmarked questions and those with notes: `{items: [{id, title, difficulty, bookmarked, notesHtml, topicId, topicName, subtopicId, subtopicName}], page, size, totalItems, totalPages}` |
 | GET, POST | `/api/v1/discussions` | Chat with the AI. `?itemId=` or `?subtopicId=`; POST `{itemId or subtopicId, message}` returns `{messages, remainingToday}`; `429` past the daily limit |
 | POST | `/api/v1/discussions/messages/{messageId}/notes` | Add an AI reply to the question's notes (`204`) |

@@ -1844,6 +1844,31 @@
       "name": "Catalog visibility (admin)",
       "item": [
         {
+          "name": "Suggest new roles with AI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/suggestions"
+          }
+        },
+        {
+          "name": "Add a role with AI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/roles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Data Scientist\"}"
+            }
+          }
+        },
+        {
           "name": "List visibility",
           "request": {
             "method": "GET",
