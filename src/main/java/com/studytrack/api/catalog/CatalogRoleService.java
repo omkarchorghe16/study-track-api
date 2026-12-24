@@ -7,6 +7,7 @@ import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddRoleRequest;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddedRoleResponse;
 import com.studytrack.api.catalog.CatalogRoleDtos.AvailableRoleResponse;
+import com.studytrack.api.catalog.CatalogRoleDtos.SuggestRolesRequest;
 import com.studytrack.api.config.CacheConfig;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import com.studytrack.api.llm.LlmException;
@@ -30,6 +31,9 @@ import java.util.Map;
 public class CatalogRoleService {
     private static final int MAX_NAME_LENGTH = 120;
     private static final int MAX_SUBTOPIC_LENGTH = 200;
+    private static final int MAX_DEPARTMENT_LENGTH = 80;
+    private static final int MAX_SUGGESTIONS = 30;
+    private static final String OTHER_DEPARTMENT = "Other";
 
     private final CatalogTrackRepository catalogTrackRepository;
     private final CatalogTopicRepository catalogTopicRepository;
@@ -64,6 +68,36 @@ public class CatalogRoleService {
                 .toList();
     }
 
+    /** Roles the AI proposes for the admin's question, without those the catalog has. Nothing is saved. */
+    public List<AvailableRoleResponse> suggestRoles(SuggestRolesRequest request) {
+        currentUser.requireAdmin();
+        List<String> existing = listRoleNames();
+        List<String> departments = CatalogRoleDirectory.listRoles().stream()
+                .map(AvailableRoleResponse::department).distinct().toList();
+        String question = clean(request.question(), 500);
+        Suggestions answer = ask(CatalogRolePrompt.buildSuggestRequest(question, departments, existing),
+                Suggestions.class);
+        Map<String, AvailableRoleResponse> roles = new LinkedHashMap<>();
+        for (Suggestion each : orEmpty(answer.roles())) {
+            String name = clean(each.name(), MAX_NAME_LENGTH);
+            if (!name.isEmpty() && existing.stream().noneMatch(name::equalsIgnoreCase)) {
+                roles.putIfAbsent(keyOf(name), toSuggestion(name, each.department()));
+            }
+        }
+        return roles.values().stream().limit(MAX_SUGGESTIONS).toList();
+    }
+
+    /** A listed role keeps its listed name and department. */
+    private static AvailableRoleResponse toSuggestion(String name, String department) {
+        return CatalogRoleDirectory.listRoles().stream()
+                .filter(listed -> listed.name().equalsIgnoreCase(name))
+                .findFirst()
+                .orElseGet(() -> {
+                    String cleaned = clean(department, MAX_DEPARTMENT_LENGTH);
+                    return new AvailableRoleResponse(name, cleaned.isEmpty() ? OTHER_DEPARTMENT : cleaned);
+                });
+    }
+
     /** Saves the role hidden, so it waits for approval; approving it then shows its topics. */
     @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
     public AddedRoleResponse addRole(AddRoleRequest request) {
@@ -75,15 +109,19 @@ public class CatalogRoleService {
         if (topics.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI gave no topics for " + name);
         }
-        return transaction.execute(status -> save(name, request.description(), topics));
+        return transaction.execute(status -> save(name, request, topics));
     }
 
-    private AddedRoleResponse save(String name, String description, Map<String, List<String>> topics) {
+    private AddedRoleResponse save(String name, AddRoleRequest request, Map<String, List<String>> topics) {
         requireNewRole(name);
         int sortOrder = catalogTrackRepository.findAll().stream()
                 .mapToInt(CatalogTrackEntity::getSortOrder).max().orElse(-1) + 1;
         CatalogTrackEntity track = new CatalogTrackEntity(name, sortOrder);
-        track.setDescription(clean(description, 1000));
+        track.setDescription(clean(request.description(), 1000));
+        String department = clean(request.department(), MAX_DEPARTMENT_LENGTH);
+        if (track.getDepartment() == null && !department.isEmpty()) {
+            track.setDepartment(department);
+        }
         track.setVisible(false);
         Long trackId = catalogTrackRepository.save(track).getId();
         int topicOrder = 0;
@@ -160,6 +198,12 @@ public class CatalogRoleService {
 
     private static String keyOf(String name) {
         return name.toLowerCase(Locale.ROOT);
+    }
+
+    private record Suggestions(List<Suggestion> roles) {
+    }
+
+    private record Suggestion(String name, String department) {
     }
 
     private record Syllabus(List<Topic> topics) {

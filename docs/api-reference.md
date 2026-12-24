@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 105 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 106 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -74,6 +74,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/catalog/roles` | Listed roles the catalog does not have yet, by department |  |  | 200 |
 | POST | `/api/v1/admin/catalog/roles` | Add a role with AI-written topics and subtopics, hidden until approved |  | AddRoleRequest | 201, 409, 424 |
+| POST | `/api/v1/admin/catalog/roles/suggestions` | Ask the AI for roles to add; nothing is saved |  | SuggestRolesRequest | 409, 424 |
 
 ## Discussions
 

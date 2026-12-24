@@ -55,6 +55,10 @@ public class CatalogTrackEntity {
         return department;
     }
 
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
     public int getSortOrder() {
         return sortOrder;
     }

@@ -1893,6 +1893,23 @@
           }
         },
         {
+          "name": "Ask AI for roles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/suggestions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"More roles for the Cybersecurity department\"}"
+            }
+          }
+        },
+        {
           "name": "Add a role with AI",
           "request": {
             "method": "POST",

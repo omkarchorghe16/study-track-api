@@ -79,6 +79,30 @@ class CatalogRoleIntegrationTest {
         assertEquals(1, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM study_track.catalog_tracks", Integer.class));
     }
 
+    @Test
+    void suggestionsLeaveOutExistingRolesAndASuggestedRoleKeepsItsDepartment() throws Exception {
+        fakeLlm.answerWith(request -> """
+                {"roles":[{"name":"java developer","department":"Software development"},
+                 {"name":"data scientist","department":"Wrong"},
+                 {"name":"Claims Analyst","department":"Insurance"},
+                 {"name":"claims analyst","department":"Insurance"},{"name":" ","department":""}]}""");
+
+        mvc.perform(post("/api/v1/admin/catalog/roles/suggestions").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"roles in insurance\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Data Scientist"))
+                .andExpect(jsonPath("$[0].department").value("Data and AI"))
+                .andExpect(jsonPath("$[1].department").value("Insurance"));
+
+        fakeLlm.answerWith(request -> "{\"topics\":[{\"name\":\"Claims\",\"subtopics\":[\"Intake\"]}]}");
+        mvc.perform(post("/api/v1/admin/catalog/roles").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Claims Analyst\",\"department\":\"Insurance\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/admin/catalog/visibility"))
+                .andExpect(jsonPath("$[1].department").value("Insurance"));
+    }
+
     private org.springframework.test.web.servlet.ResultActions add(String name) throws Exception {
         return mvc.perform(post("/api/v1/admin/catalog/roles").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"" + name + "\"}"));

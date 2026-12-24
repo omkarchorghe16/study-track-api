@@ -3,6 +3,7 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddRoleRequest;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddedRoleResponse;
 import com.studytrack.api.catalog.CatalogRoleDtos.AvailableRoleResponse;
+import com.studytrack.api.catalog.CatalogRoleDtos.SuggestRolesRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,6 +32,14 @@ public class CatalogRoleController {
     @Operation(summary = "Listed roles the catalog does not have yet, by department")
     public List<AvailableRoleResponse> listAvailableRoles() {
         return catalogRoleService.listAvailableRoles();
+    }
+
+    @PostMapping("/suggestions")
+    @Operation(summary = "Ask the AI for roles to add; nothing is saved")
+    @ApiResponse(responseCode = "409", description = "AI is switched off")
+    @ApiResponse(responseCode = "424", description = "The AI failed or gave no usable answer")
+    public List<AvailableRoleResponse> suggestRoles(@Valid @RequestBody SuggestRolesRequest request) {
+        return catalogRoleService.suggestRoles(request);
     }
 
     @PostMapping

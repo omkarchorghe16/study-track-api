@@ -3,6 +3,11 @@
     "schemas" : {
       "AddRoleRequest" : {
         "properties" : {
+          "department" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "description" : {
             "maxLength" : 1000,
             "minLength" : 0,
@@ -2308,6 +2313,17 @@
         },
         "type" : "object"
       },
+      "SuggestRolesRequest" : {
+        "properties" : {
+          "question" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "question" ],
+        "type" : "object"
+      },
       "SyncResponse" : {
         "properties" : {
           "added" : {
@@ -3029,6 +3045,51 @@
           }
         },
         "summary" : "Add a role with AI-written topics and subtopics, hidden until approved",
+        "tags" : [ "Catalog roles" ]
+      }
+    },
+    "/api/v1/admin/catalog/roles/suggestions" : {
+      "post" : {
+        "operationId" : "suggestRoles",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuggestRolesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AvailableRoleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "AI is switched off"
+          },
+          "424" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AvailableRoleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "The AI failed or gave no usable answer"
+          }
+        },
+        "summary" : "Ask the AI for roles to add; nothing is saved",
         "tags" : [ "Catalog roles" ]
       }
     },

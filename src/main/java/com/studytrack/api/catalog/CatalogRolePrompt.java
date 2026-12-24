@@ -11,7 +11,20 @@ final class CatalogRolePrompt {
             You plan the syllabus for someone preparing to work and interview in one job role. Give 6 to 10 topics, in
             the order they are best studied, each with 4 to 8 subtopics. Names are short and plain; no numbering.""";
 
+    private static final String ROLES = """
+            You suggest job roles for a study app, in answer to the admin's request. Give up to 30 real, distinct job
+            titles that fit the request, each with its department. Use one of the listed departments when it fits,
+            otherwise a short department name. Leave out the roles the catalog already has. If the request is not
+            about job roles or departments, give no roles.""";
+
     private CatalogRolePrompt() {
+    }
+
+    static LlmExtractionRequest buildSuggestRequest(String question, List<String> departments, List<String> existing) {
+        String user = "Request: " + question + "\nDepartments: " + String.join("; ", departments)
+                + "\nAlready in the catalog: " + String.join("; ", existing);
+        Map<String, Object> role = object(Map.of("name", text(), "department", text()));
+        return new LlmExtractionRequest(ROLES, user, object(Map.of("roles", array(role))), null, null);
     }
 
     static LlmExtractionRequest buildTopicsRequest(String roleName, String description) {
