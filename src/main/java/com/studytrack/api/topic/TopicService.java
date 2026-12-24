@@ -26,7 +26,7 @@ public class TopicService {
 
     @Transactional(readOnly = true)
     public List<TopicResponse> listTopics() {
-        List<TopicEntity> topics = topicRepository.findByUserIdOrderBySortOrderAscNameAsc(currentUser.getUserId());
+        List<TopicEntity> topics = topicRepository.findByUserIdPreferredFirst(currentUser.getUserId());
         if (topics.isEmpty()) {
             return List.of();
         }

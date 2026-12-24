@@ -9,12 +9,16 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -35,9 +39,32 @@ public class CatalogController {
             """;
 
     private final CatalogService catalogService;
+    private final PreferredRoleService preferredRoleService;
 
-    public CatalogController(CatalogService catalogService) {
+    public CatalogController(CatalogService catalogService, PreferredRoleService preferredRoleService) {
         this.catalogService = catalogService;
+        this.preferredRoleService = preferredRoleService;
+    }
+
+    @GetMapping("/preferred-roles")
+    @Operation(summary = "List my roles", description = "Ids of the tracks the current user is preparing for.")
+    public List<Long> listPreferredRoles() {
+        return preferredRoleService.listPreferredRoles();
+    }
+
+    @PutMapping("/preferred-roles/{trackId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Add a role to my roles", description = "Its topics are then listed first among my topics.")
+    @ApiResponse(responseCode = "404", description = "No such track")
+    public void addPreferredRole(@PathVariable Long trackId) {
+        preferredRoleService.addPreferredRole(trackId);
+    }
+
+    @DeleteMapping("/preferred-roles/{trackId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Remove a role from my roles")
+    public void removePreferredRole(@PathVariable Long trackId) {
+        preferredRoleService.removePreferredRole(trackId);
     }
 
     @GetMapping("/tracks")

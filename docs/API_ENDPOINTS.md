@@ -65,6 +65,8 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET | `/api/v1/imports/{id}/candidates`, PUT `…/candidates/{cid}` | Review and edit what the LLM found |
 | POST | `/api/v1/imports/{id}/approve`, `/reject` | Turn candidates into items (creating subtopics) or drop them |
 | GET, PUT | `/api/v1/settings/llm` | Provider, model, base URL for imports (keys stay in the environment) |
+| GET | `/api/v1/catalog/preferred-roles` | Ids of the roles I am preparing for |
+| PUT, DELETE | `/api/v1/catalog/preferred-roles/{trackId}` | Pick or drop a role; topics of picked roles are listed first |
 | PUT | `/api/v1/settings/llm/providers` | Admin only: switch AI providers on or off for the whole app |
 | POST | `/api/v1/settings/llm/test` | Check the connection without generating text |
 | GET | `/actuator/health` (`/liveness`, `/readiness`) | Health probes |

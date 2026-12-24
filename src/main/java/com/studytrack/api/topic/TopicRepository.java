@@ -9,7 +9,15 @@ import java.util.Optional;
 
 public interface TopicRepository extends JpaRepository<TopicEntity, Long> {
 
-    List<TopicEntity> findByUserIdOrderBySortOrderAscNameAsc(Long userId);
+    /** The user's topics, those from a role they picked first, then by their own order. */
+    @Query(value = """
+            SELECT t.* FROM study_track.topics t
+            LEFT JOIN study_track.catalog_topics c ON c.id = t.catalog_topic_id
+            LEFT JOIN study_track.user_preferred_roles p ON p.track_id = c.track_id AND p.user_id = t.user_id
+            WHERE t.user_id = :userId
+            ORDER BY CASE WHEN p.track_id IS NULL THEN 1 ELSE 0 END, t.sort_order, t.name
+            """, nativeQuery = true)
+    List<TopicEntity> findByUserIdPreferredFirst(Long userId);
 
     Optional<TopicEntity> findByIdAndUserId(Long id, Long userId);
 

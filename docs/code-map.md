@@ -69,3 +69,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V26__publish_waiting_question_drafts.sql` | Publishes waiting question drafts: only new roles and topics need approval |
 | `V27__add_role_department.sql` | Department of each catalog role |
 | `V28__add_llm_provider_switches.sql` | Which AI providers may be called; Anthropic starts off |
+| `V29__create_user_preferred_roles.sql` | Roles each user picked; their topics come first |

@@ -3361,6 +3361,74 @@
         "tags" : [ "Reports" ]
       }
     },
+    "/api/v1/catalog/preferred-roles" : {
+      "get" : {
+        "description" : "Ids of the tracks the current user is preparing for.",
+        "operationId" : "listPreferredRoles",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "format" : "int64",
+                    "type" : "integer"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List my roles",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/v1/catalog/preferred-roles/{trackId}" : {
+      "delete" : {
+        "operationId" : "removePreferredRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a role from my roles",
+        "tags" : [ "Catalog" ]
+      },
+      "put" : {
+        "description" : "Its topics are then listed first among my topics.",
+        "operationId" : "addPreferredRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "404" : {
+            "description" : "No such track"
+          }
+        },
+        "summary" : "Add a role to my roles",
+        "tags" : [ "Catalog" ]
+      }
+    },
     "/api/v1/catalog/sync" : {
       "post" : {
         "operationId" : "syncAll",

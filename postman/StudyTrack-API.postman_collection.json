@@ -1217,6 +1217,30 @@
               }
             }
           ]
+        },
+        {
+          "name": "List my roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/catalog/preferred-roles"
+          }
+        },
+        {
+          "name": "Add a role to my roles",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/catalog/preferred-roles/1"
+          }
+        },
+        {
+          "name": "Remove a role from my roles",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/catalog/preferred-roles/1"
+          }
         }
       ]
     },
