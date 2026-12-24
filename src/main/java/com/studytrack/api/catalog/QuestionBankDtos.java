@@ -16,7 +16,17 @@ public final class QuestionBankDtos {
                                String explanation, String code) {
     }
 
-    /** @param duplicates questions the subtopic already has; {@code rejected} says why the others were left out */
+    public enum Status { NEW, DUPLICATE, INVALID }
+
+    /** @param reason why the entry would be left out; null when it is new */
+    public record PreviewRow(Status status, String reason) {
+    }
+
+    /** @param questions read from one part of a document; {@code parts} says how many there are */
+    public record ExtractResponse(List<BankQuestion> questions, int parts) {
+    }
+
+    /** @param duplicates questions the topic already has; {@code rejected} says why the others were left out */
     public record BankImportResponse(int received, int added, int duplicates, List<String> rejected) {
     }
 

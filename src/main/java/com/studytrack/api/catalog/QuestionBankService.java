@@ -3,6 +3,8 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.catalog.QuestionBankDtos.BankImportResponse;
 import com.studytrack.api.catalog.QuestionBankDtos.BankQuestion;
 import com.studytrack.api.catalog.QuestionBankDtos.ImportPromptResponse;
+import com.studytrack.api.catalog.QuestionBankDtos.PreviewRow;
+import com.studytrack.api.catalog.QuestionBankDtos.Status;
 import com.studytrack.api.item.Difficulty;
 import com.studytrack.api.user.CurrentUser;
 import org.springframework.stereotype.Service;
@@ -19,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * Takes questions written outside the app. Admin only. They are published at once, only under subtopics that exist (a
- * misspelt name must not create a track that cannot be deleted), and a question a subtopic already has is skipped.
+ * misspelt name must not create a track that cannot be deleted), and a question the topic already has is skipped.
  */
 @Service
 public class QuestionBankService {
@@ -50,43 +52,80 @@ public class QuestionBankService {
 
     @Transactional
     public BankImportResponse importQuestions(List<BankQuestion> questions) {
+        requireAllowed(questions);
+        Checker checker = new Checker();
+        List<String> rejected = new ArrayList<>();
+        List<CatalogQuestionEntity> added = new ArrayList<>();
+        Map<Long, Integer> counts = new HashMap<>();
+        int duplicates = 0;
+        for (int i = 0; i < questions.size(); i++) {
+            BankQuestion each = questions.get(i);
+            Checked checked = checker.check(each);
+            if (checked.status() == Status.INVALID) {
+                rejected.add("Question " + (i + 1) + ": " + checked.reason());
+            } else if (checked.status() == Status.DUPLICATE) {
+                duplicates++;
+            } else {
+                int sortOrder = counts.computeIfAbsent(checked.subtopicId(), id -> catalogQuestionRepository
+                        .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(id).size());
+                CatalogQuestionEntity question = toDraft(checked.subtopicId(), each, questionText(each), sortOrder);
+                question.publish();
+                added.add(catalogQuestionRepository.save(question));
+                counts.put(checked.subtopicId(), sortOrder + 1);
+            }
+        }
+        catalogPublisher.addToOwnTopics(added);
+        return new BankImportResponse(questions.size(), added.size(), duplicates, rejected);
+    }
+
+    /** What importing these entries would do, one answer per entry and in the same order. Saves nothing. */
+    @Transactional(readOnly = true)
+    public List<PreviewRow> preview(List<BankQuestion> questions) {
+        requireAllowed(questions);
+        Checker checker = new Checker();
+        return questions.stream().map(checker::check)
+                .map(checked -> new PreviewRow(checked.status(), checked.reason()))
+                .toList();
+    }
+
+    private void requireAllowed(List<BankQuestion> questions) {
         currentUser.requireAdmin();
         if (questions.size() > MAX_QUESTIONS) {
             throw new IllegalArgumentException("Import at most " + MAX_QUESTIONS + " questions at a time");
         }
-        Map<String, Long> subtopics = new HashMap<>();
-        Map<Long, List<String>> asked = new HashMap<>();
-        List<String> rejected = new ArrayList<>();
-        List<CatalogQuestionEntity> added = new ArrayList<>();
-        int duplicates = 0;
-        for (int i = 0; i < questions.size(); i++) {
-            BankQuestion each = questions.get(i);
+    }
+
+    private record Checked(Status status, String reason, Long subtopicId) {
+    }
+
+    /** Checks entries one after another, so that a repeat within the same batch is a duplicate too. */
+    private final class Checker {
+        private final Map<String, Long> subtopics = new HashMap<>();
+        private final Map<Long, QuestionDuplicates> topics = new HashMap<>();
+
+        Checked check(BankQuestion each) {
             String problem = each == null ? "is empty" : findProblem(each);
-            Long subtopicId = problem == null ? findSubtopic(each, subtopics) : null;
-            if (problem == null && subtopicId == null) {
-                problem = "no such track, topic and subtopic: " + each.track() + " / " + each.topic() + " / "
-                        + each.subtopic();
-            }
             if (problem != null) {
-                rejected.add("Question " + (i + 1) + ": " + problem);
-                continue;
+                return new Checked(Status.INVALID, problem, null);
             }
-            List<String> existing = asked.computeIfAbsent(subtopicId, id -> catalogQuestionRepository
-                    .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(id).stream()
-                    .map(question -> normalise(question.getQuestion()))
-                    .collect(Collectors.toCollection(ArrayList::new)));
-            String text = questionText(each);
-            if (existing.contains(normalise(text))) {
-                duplicates++;
-                continue;
+            Long subtopicId = findSubtopic(each, subtopics);
+            if (subtopicId == null) {
+                return new Checked(Status.INVALID, "no such track, topic and subtopic: " + each.track() + " / "
+                        + each.topic() + " / " + each.subtopic(), null);
             }
-            CatalogQuestionEntity question = toDraft(subtopicId, each, text, existing.size());
-            question.publish();
-            added.add(catalogQuestionRepository.save(question));
-            existing.add(normalise(text));
+            Long topicId = catalogSubtopicRepository.findById(subtopicId).orElseThrow().getCatalogTopicId();
+            boolean added = topics.computeIfAbsent(topicId, this::questionsOf).addIfNew(questionText(each));
+            return added ? new Checked(Status.NEW, null, subtopicId)
+                    : new Checked(Status.DUPLICATE, "already asked in this topic", null);
         }
-        catalogPublisher.addToOwnTopics(added);
-        return new BankImportResponse(questions.size(), added.size(), duplicates, rejected);
+
+        private QuestionDuplicates questionsOf(Long topicId) {
+            List<Long> ids = catalogSubtopicRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(topicId).stream()
+                    .map(CatalogSubtopicEntity::getId).toList();
+            return new QuestionDuplicates(catalogQuestionRepository
+                    .findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(ids).stream()
+                    .map(CatalogQuestionEntity::getQuestion).toList());
+        }
     }
 
     /** A prompt for the topic's lowest-level subtopics that have fewest questions. */
@@ -215,10 +254,6 @@ public class QuestionBankService {
         } catch (IllegalArgumentException exception) {
             return null;
         }
-    }
-
-    private static String normalise(String text) {
-        return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").strip();
     }
 
     private static boolean tooLong(String text) {

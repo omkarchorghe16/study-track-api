@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 109 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 111 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -172,7 +172,9 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | POST | `/api/v1/admin/catalog/questions/import` | Import and publish questions |  | BankQuestion[] | 200 |
+| POST | `/api/v1/admin/catalog/questions/preview` | Say which questions an import would add |  | BankQuestion[] | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/import-prompt` | Prompt asking an AI chat for a topic's missing questions | catalogTopicId* (path) |  | 200 |
+| POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/questions/extract` | Read questions from a document with AI | catalogTopicId* (path), part (query) | object | 200 |
 
 ## Reports
 

@@ -1,5 +1,6 @@
 package com.studytrack.api.catalog;
 
+import com.studytrack.api.llm.FakeLlmClientFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,12 +8,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,11 +28,15 @@ class QuestionBankIntegrationTest {
     private MockMvc mvc;
     @Autowired
     private JdbcTemplate jdbc;
+    @Autowired
+    private FakeLlmClientFactory fakeLlm;
     private Long topicId;
 
     @BeforeEach
     void setUp() {
         jdbc.update("DELETE FROM study_track.catalog_tracks");
+        jdbc.update("DELETE FROM study_track.llm_settings");
+        fakeLlm.reset();
         jdbc.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
         jdbc.update("INSERT INTO study_track.catalog_tracks (name, sort_order) VALUES ('Java', 1)");
         Long trackId = jdbc.queryForObject("SELECT id FROM study_track.catalog_tracks", Long.class);
@@ -82,6 +89,34 @@ class QuestionBankIntegrationTest {
                         org.hamcrest.Matchers.containsString("track: Java\ntopic: Core"),
                         org.hamcrest.Matchers.containsString("- Collections > Maps"),
                         org.hamcrest.Matchers.containsString("already asked: What is a map?"))));
+    }
+
+    @Test
+    void previewMarksNewRepeatedAndBrokenEntriesAndSavesNothing() throws Exception {
+        String first = entry("Collections > Maps", "THEORY", "What is the difference between HashMap and TreeMap?", "");
+        String reworded = entry("Collections > Maps", "THEORY", "Explain the difference between TreeMap and HashMap.", "");
+
+        mvc.perform(post("/api/v1/admin/catalog/questions/preview").contentType(MediaType.APPLICATION_JSON)
+                        .content("[" + first + "," + reworded + "," + entry("Lists", "THEORY", "Where?", "") + "]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("NEW"))
+                .andExpect(jsonPath("$[1].status").value("DUPLICATE"))
+                .andExpect(jsonPath("$[2].status").value("INVALID"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM study_track.catalog_questions", Long.class)).isZero();
+    }
+
+    @Test
+    void questionsAreReadFromADocument() throws Exception {
+        fakeLlm.answerWith(request -> "{\"questions\":[{\"subtopic\":\"Collections > Maps\",\"type\":\"THEORY\","
+                + "\"difficulty\":\"EASY\",\"question\":\"What is a map?\",\"options\":[],\"correctOption\":0,"
+                + "\"answer\":\"Pairs.\",\"explanation\":\"\",\"code\":\"\"}]}");
+
+        mvc.perform(multipart("/api/v1/admin/catalog/topics/" + topicId + "/questions/extract")
+                        .file(new MockMultipartFile("file", "notes.txt", "text/plain", "A map holds pairs.".getBytes())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts").value(1))
+                .andExpect(jsonPath("$.questions[0].track").value("Java"))
+                .andExpect(jsonPath("$.questions[0].topic").value("Core"));
     }
 
     @Test

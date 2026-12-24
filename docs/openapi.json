@@ -1029,6 +1029,21 @@
         },
         "type" : "object"
       },
+      "ExtractResponse" : {
+        "properties" : {
+          "parts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BankQuestion"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "FeatureResponse" : {
         "properties" : {
           "enabled" : {
@@ -1663,6 +1678,18 @@
           "total" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PreviewRow" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "NEW", "DUPLICATE", "INVALID" ],
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -2915,6 +2942,42 @@
         "tags" : [ "Question bank" ]
       }
     },
+    "/api/v1/admin/catalog/questions/preview" : {
+      "post" : {
+        "description" : "Saves nothing.",
+        "operationId" : "preview",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "items" : {
+                  "$ref" : "#/components/schemas/BankQuestion"
+                },
+                "type" : "array"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PreviewRow"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say which questions an import would add",
+        "tags" : [ "Question bank" ]
+      }
+    },
     "/api/v1/admin/catalog/questions/{id}" : {
       "delete" : {
         "operationId" : "deleteQuestion",
@@ -3371,6 +3434,60 @@
           }
         },
         "summary" : "Prompt asking an AI chat for a topic's missing questions",
+        "tags" : [ "Question bank" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/questions/extract" : {
+      "post" : {
+        "description" : ".pdf, .docx, .md, .txt or .csv. One part per call; saves nothing.",
+        "operationId" : "extract",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "part",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExtractResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Read questions from a document with AI",
         "tags" : [ "Question bank" ]
       }
     },

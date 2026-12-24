@@ -1909,6 +1909,24 @@
           }
         },
         {
+          "name": "Preview a question import",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "[]"},
+            "url": "{{baseUrl}}/api/v1/admin/catalog/questions/preview"
+          }
+        },
+        {
+          "name": "Read questions from a document with AI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": []}]},
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1/questions/extract?part=0"
+          }
+        },
+        {
           "name": "Add missing subtopics with AI",
           "request": {
             "method": "POST",
