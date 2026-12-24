@@ -20,6 +20,7 @@ To decide:
 
 Done on 2026-12-24:
 
+- [x] AI providers can be switched on or off in Settings; Anthropic (paid) is off.
 - [x] Roles have a department; "Add roles" offers the listed roles by department. How to use departments: to decide.
 - [x] Every AI call falls back: Gemini, Groq, Anthropic, OpenAI.
 - [x] Admin: menu across the top, roles collapse when fully approved, Role and Topic pickers, question counts only.

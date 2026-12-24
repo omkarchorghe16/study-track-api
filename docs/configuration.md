@@ -28,6 +28,7 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 | `IMPORT_WORKER_THREADS` | `2` | Imports processed at the same time |
 | `LLM_PROVIDER` | `ANTHROPIC` | Default provider until a user saves settings (`ANTHROPIC`, `OPENAI`, `GROQ`, `OLLAMA`, `GEMINI`) |
 | `LLM_FALLBACK_ORDER` | `GEMINI,GROQ,ANTHROPIC,OPENAI` | Providers every AI call tries in turn; one without a key is skipped; empty turns fallback off |
+
 | `ANTHROPIC_API_KEY` | (none) | Claude API key. **Environment or `.env` only; never commit it.** |
 | `ANTHROPIC_MODEL` / `ANTHROPIC_EFFORT` | `claude-opus-5-5` / `medium` | Default Claude model and `output_config.effort` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | (none) / `gpt-4o-mini` | OpenAI key and default model |
@@ -51,3 +52,6 @@ Errors are RFC 9457 `application/problem+json` with `message`, `details` and `ti
 Quality gates in `mvn verify`: tests (the PostgreSQL migration test needs Docker and is skipped without it), 88% line coverage, SpotBugs with FindSecBugs (`spotbugs-exclude.xml`), architecture rules and the API contract snapshot.
 
 Question bank import (Admin → Add questions): a JSON array of up to 500 objects with `track`, `topic`, `subtopic` (path with `>`), `type`, `difficulty`, `question`, `options`, `correctOption` (from 0), `answer`, `explanation`, `code`. The subtopic must exist; questions are published at once; a question already there is skipped.
+
+Providers are also switched on or off in the app (Settings, AI providers; table `llm_provider_switches`). A switched-off
+provider is never called, even when it is in `LLM_FALLBACK_ORDER`. Anthropic is off to begin with.

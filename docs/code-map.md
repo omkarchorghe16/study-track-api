@@ -24,7 +24,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
 | `ImportController` | `importer` | `/imports/*` | import_jobs, import_drafts, media_files |
 | `ItemController` | `item` | `/items`, `/subtopics/{id}/items`, `/topics/{id}/items` | questions, tags, question_tags |
-| `LlmSettingsController` | `llm` | `/settings/llm` | llm_settings |
+| `LlmSettingsController` | `llm` | `/settings/llm`, `/settings/llm/providers` | llm_settings, llm_provider_switches |
 | `MediaController` | `media` | `/media` | media_files |
 | `ProgressController` | `progress` | `/items/{id}/progress`, `/subtopics/{id}/complete`, `/reviews`, `/sessions` | question_progress, subtopic_progress, flashcard_reviews, resume_points |
 | `SearchController` | `search` | `/items/search` | questions |
@@ -68,3 +68,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V25__add_content_switches_reports_and_usage.sql` | Hidden catalog content, AI switches and daily usage, reports, spaced-repetition state |
 | `V26__publish_waiting_question_drafts.sql` | Publishes waiting question drafts: only new roles and topics need approval |
 | `V27__add_role_department.sql` | Department of each catalog role |
+| `V28__add_llm_provider_switches.sql` | Which AI providers may be called; Anthropic starts off |

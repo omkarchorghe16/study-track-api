@@ -16,10 +16,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The LLM each user imports with: their saved row in {@code llm_settings}, or the {@code app.llm}
- * defaults. Switching provider or model needs no code change, only new settings.
+ * defaults. Switching provider or model needs no code change, only new settings. A provider an admin has
+ * switched off is never called, whatever the settings say.
  */
 @Service
 public class LlmSettingsService {
@@ -28,8 +30,12 @@ public class LlmSettingsService {
     private final LlmClientFactory llmClientFactory;
     private final CurrentUser currentUser;
 
+    private final LlmProviderSwitchRepository switchRepository;
+
     public LlmSettingsService(LlmSettingsRepository llmSettingsRepository, LlmProperties llmProperties,
-                              LlmClientFactory llmClientFactory, CurrentUser currentUser) {
+                              LlmClientFactory llmClientFactory, CurrentUser currentUser,
+                              LlmProviderSwitchRepository switchRepository) {
+        this.switchRepository = switchRepository;
         this.llmSettingsRepository = llmSettingsRepository;
         this.llmProperties = llmProperties;
         this.llmClientFactory = llmClientFactory;
@@ -44,14 +50,27 @@ public class LlmSettingsService {
     public LlmSettingsResponse getSettings() {
         Optional<LlmSettingsEntity> saved = llmSettingsRepository.findByUserId(currentUser.getUserId());
         ImportLlmSettings settings = toImportSettings(saved);
-        return new LlmSettingsResponse(settings.connection().provider(), settings.connection().model(),
-                settings.connection().baseUrl(), settings.enabled(), saved.isPresent(), listProviders(),
+        LlmConnectionSettings shown = findUsable(settings.connection());
+        return new LlmSettingsResponse(shown.provider(), shown.model(), shown.baseUrl(), settings.enabled(),
+                saved.isPresent(), listProviders(),
                 listChain(settings.connection()).stream().map(LlmConnectionSettings::provider).toList());
+    }
+
+    /** Admin only: switches on exactly these providers and every other one off. */
+    @Transactional
+    public LlmSettingsResponse replaceProviderSwitches(Set<LlmProvider> enabled) {
+        currentUser.requireAdmin("choose the AI providers");
+        Arrays.stream(LlmProvider.values())
+                .forEach(provider -> switchRepository.save(provider, enabled.contains(provider)));
+        return getSettings();
     }
 
     @Transactional
     public LlmSettingsResponse replaceSettings(LlmSettingsRequest request) {
         long userId = currentUser.getUserId();
+        if (switchRepository.findSwitchedOff().contains(request.provider())) {
+            throw new IllegalArgumentException(describeSwitchedOff(request.provider()));
+        }
         LlmSettingsEntity settings = llmSettingsRepository.findByUserId(userId)
                 .orElseGet(() -> new LlmSettingsEntity(userId));
         settings.setProvider(request.provider());
@@ -69,9 +88,13 @@ public class LlmSettingsService {
     @Transactional(readOnly = true)
     public LlmConnectionTestResponse testConnection(LlmSettingsRequest request) {
         LlmConnectionSettings connection = request == null
-                ? toImportSettings(llmSettingsRepository.findByUserId(currentUser.getUserId())).connection()
+                ? findUsable(toImportSettings(llmSettingsRepository.findByUserId(currentUser.getUserId())).connection())
                 : new LlmConnectionSettings(request.provider(), request.model().strip(),
                         baseUrlOrDefault(request.provider(), normalizeBaseUrl(request.baseUrl())));
+        if (switchRepository.findSwitchedOff().contains(connection.provider())) {
+            return new LlmConnectionTestResponse(false, describeSwitchedOff(connection.provider()),
+                    connection.provider(), connection.model());
+        }
         LlmConnectionCheck check;
         try {
             check = llmClientFactory.createClient(connection).testConnection();
@@ -85,7 +108,10 @@ public class LlmSettingsService {
     @Transactional(readOnly = true)
     public ImportLlmSettings findImportSettings(long userId) {
         ImportLlmSettings saved = toImportSettings(llmSettingsRepository.findByUserId(userId));
-        return new ImportLlmSettings(listChain(saved.connection()).getFirst(), saved.enabled());
+        List<LlmConnectionSettings> chain = listChain(saved.connection());
+        return chain.isEmpty()
+                ? new ImportLlmSettings(saved.connection(), false)
+                : new ImportLlmSettings(chain.getFirst(), saved.enabled());
     }
 
     /**
@@ -102,8 +128,13 @@ public class LlmSettingsService {
     /** A client that falls back along the chain; {@code connection} supplies the model of its own provider. */
     public LlmClient createClient(LlmConnectionSettings connection) {
         List<LlmConnectionSettings> chain = listChain(connection);
-        return chain.size() == 1
-                ? llmClientFactory.createClient(chain.getFirst())
+        if (chain.isEmpty()) {
+            throw new LlmException(LlmException.Reason.CONFIGURATION,
+                    "No AI provider is switched on. Switch one on in Settings.");
+        }
+        // Built at once when nothing can be fallen back to, so a missing key is reported before any work starts.
+        return chain.size() == 1 && chain.getFirst().equals(connection)
+                ? llmClientFactory.createClient(connection)
                 : new FallbackLlmClient(chain, llmClientFactory);
     }
 
@@ -112,25 +143,45 @@ public class LlmSettingsService {
         LlmConnectionSettings connection = new LlmConnectionSettings(provider, llmProperties.defaultModel(provider),
                 llmProperties.defaultBaseUrl(provider));
         return listChain(connection).stream()
-                .mapToInt(each -> llmProperties.maxChunkTokens(each.provider())).min().orElseThrow();
+                .mapToInt(each -> llmProperties.maxChunkTokens(each.provider())).min()
+                .orElseGet(() -> llmProperties.maxChunkTokens(provider));
     }
 
     /**
-     * The configured order, without providers that have no key, using {@code saved} for its own provider. A saved
-     * provider outside the order comes last. With no usable provider it is {@code saved} alone, which then reports why.
+     * The configured order, without providers that are switched off or have no key, using {@code saved} for its own
+     * provider. A saved provider outside the order comes last. With no usable provider it is {@code saved} alone, which
+     * then reports why. Empty when that one is switched off too.
      */
     private List<LlmConnectionSettings> listChain(LlmConnectionSettings saved) {
+        Set<LlmProvider> off = switchRepository.findSwitchedOff();
         List<LlmProvider> order = llmProperties.fallbackOrder();
         List<LlmConnectionSettings> chain = new ArrayList<>(order.stream()
                 .distinct()
+                .filter(provider -> !off.contains(provider))
                 .filter(provider -> !provider.isApiKeyRequired() || llmProperties.apiKey(provider) != null)
-                .map(provider -> provider == saved.provider() ? saved : new LlmConnectionSettings(provider,
-                        llmProperties.defaultModel(provider), llmProperties.defaultBaseUrl(provider)))
+                .map(provider -> provider == saved.provider() ? saved : defaultConnection(provider))
                 .toList());
-        if (chain.isEmpty() || !order.contains(saved.provider())) {
+        if (!off.contains(saved.provider()) && (chain.isEmpty() || !order.contains(saved.provider()))) {
             chain.add(saved);
         }
         return chain;
+    }
+
+    /** {@code saved}, or the first provider of the chain when its provider is switched off. */
+    private LlmConnectionSettings findUsable(LlmConnectionSettings saved) {
+        if (!switchRepository.findSwitchedOff().contains(saved.provider())) {
+            return saved;
+        }
+        return listChain(saved).stream().findFirst().orElse(saved);
+    }
+
+    private LlmConnectionSettings defaultConnection(LlmProvider provider) {
+        return new LlmConnectionSettings(provider, llmProperties.defaultModel(provider),
+                llmProperties.defaultBaseUrl(provider));
+    }
+
+    private static String describeSwitchedOff(LlmProvider provider) {
+        return provider + " is switched off. Switch it on under AI providers first.";
     }
 
     private ImportLlmSettings toImportSettings(Optional<LlmSettingsEntity> saved) {
@@ -149,10 +200,11 @@ public class LlmSettingsService {
     }
 
     private List<LlmProviderResponse> listProviders() {
+        Set<LlmProvider> off = switchRepository.findSwitchedOff();
         return Arrays.stream(LlmProvider.values())
                 .map(provider -> new LlmProviderResponse(provider, llmProperties.defaultModel(provider),
                         llmProperties.defaultBaseUrl(provider), provider.isApiKeyRequired(),
-                        llmProperties.apiKey(provider) != null))
+                        llmProperties.apiKey(provider) != null, !off.contains(provider)))
                 .toList();
     }
 

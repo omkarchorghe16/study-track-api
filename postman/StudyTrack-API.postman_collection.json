@@ -148,7 +148,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Core Java and Spring questions\",\n  \"icon\": \"\u2615\"\n}"
+              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Core Java and Spring questions\",\n  \"icon\": \"☕\"\n}"
             }
           },
           "event": [
@@ -207,7 +207,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Updated description\",\n  \"icon\": \"\u2615\",\n  \"archived\": false\n}"
+              "raw": "{\n  \"name\": \"Java Interview\",\n  \"description\": \"Updated description\",\n  \"icon\": \"☕\",\n  \"archived\": false\n}"
             }
           }
         },
@@ -1762,6 +1762,23 @@
               }
             }
           ]
+        },
+        {
+          "name": "Switch AI providers on or off",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/settings/llm/providers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"enabled\":[\"GEMINI\",\"GROQ\",\"OPENAI\",\"OLLAMA\"]}"
+            }
+          }
         },
         {
           "name": "Test saved settings",

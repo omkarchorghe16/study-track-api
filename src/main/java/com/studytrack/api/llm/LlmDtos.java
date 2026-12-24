@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class LlmDtos {
     private LlmDtos() {
@@ -55,6 +56,10 @@ public final class LlmDtos {
             Boolean enabled) {
     }
 
+    /** Body of PUT /settings/llm/providers: the providers to switch on; all others are switched off. */
+    public record LlmProviderSwitchesRequest(@NotNull Set<LlmProvider> enabled) {
+    }
+
     /**
      * The current user's LLM settings. {@code saved} is false while the defaults from
      * {@code application.yml} apply. {@code providers} lists every provider's defaults and whether its
@@ -75,7 +80,8 @@ public final class LlmDtos {
             String defaultModel,
             String defaultBaseUrl,
             boolean apiKeyRequired,
-            boolean apiKeyConfigured) {
+            boolean apiKeyConfigured,
+            boolean enabled) {
     }
 
     public record LlmConnectionTestResponse(boolean ok, String message, LlmProvider provider, String model) {

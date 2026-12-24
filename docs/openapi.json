@@ -1456,11 +1456,28 @@
           "defaultModel" : {
             "type" : "string"
           },
+          "enabled" : {
+            "type" : "boolean"
+          },
           "provider" : {
             "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "LlmProviderSwitchesRequest" : {
+        "properties" : {
+          "enabled" : {
+            "items" : {
+              "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "enabled" ],
         "type" : "object"
       },
       "LlmSettingsRequest" : {
@@ -4933,6 +4950,36 @@
           }
         },
         "summary" : "Replace LLM settings",
+        "tags" : [ "LLM settings" ]
+      }
+    },
+    "/api/v1/settings/llm/providers" : {
+      "put" : {
+        "description" : "Applies to the whole app. A switched-off provider is never called, not even as a fallback.",
+        "operationId" : "replaceProviderSwitches",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LlmProviderSwitchesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LlmSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch AI providers on or off (admin)",
         "tags" : [ "LLM settings" ]
       }
     },

@@ -1,6 +1,7 @@
 package com.studytrack.api.llm;
 
 import com.studytrack.api.llm.LlmDtos.LlmConnectionTestResponse;
+import com.studytrack.api.llm.LlmDtos.LlmProviderSwitchesRequest;
 import com.studytrack.api.llm.LlmDtos.LlmSettingsRequest;
 import com.studytrack.api.llm.LlmDtos.LlmSettingsResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,6 +35,13 @@ public class LlmSettingsController {
     @Operation(summary = "Replace LLM settings", description = "API keys are not accepted; set ANTHROPIC_API_KEY / OPENAI_API_KEY on the server.")
     public LlmSettingsResponse replaceSettings(@Valid @RequestBody LlmSettingsRequest request) {
         return llmSettingsService.replaceSettings(request);
+    }
+
+    @PutMapping("/providers")
+    @Operation(summary = "Switch AI providers on or off (admin)",
+            description = "Applies to the whole app. A switched-off provider is never called, not even as a fallback.")
+    public LlmSettingsResponse replaceProviderSwitches(@Valid @RequestBody LlmProviderSwitchesRequest request) {
+        return llmSettingsService.replaceProviderSwitches(request.enabled());
     }
 
     @PostMapping("/test")
