@@ -20,6 +20,7 @@ To decide:
 
 Done on 2026-12-24:
 
+- [x] Every AI call falls back: Gemini, Groq, Anthropic, OpenAI.
 - [x] Admin: menu across the top, roles collapse when fully approved, Role and Topic pickers, question counts only.
 - [x] Catalog: "+" adds a topic; the subtopic preview is gone.
 - [x] Dashboard: the role picker is always shown.
@@ -29,8 +30,9 @@ Done on 2026-12-24:
 
 Upkeep:
 
-- [ ] Dependabot pull requests. Failing checks: API #8, #9 (Spring Boot 4), #10 (springdoc 3); UI #10 (@eslint/js 10).
-      Passing: API #7 (Java 25); UI #7 (nginx 1.31), #8 (Node 26), #9 (16 minor updates), #11 (eslint 10).
+- [x] Dependency updates from Dependabot, Spring Boot 4 and Jackson 3 included (2026-12-24).
+- [ ] Quill 2.0.3 has a low-severity XSS advisory in its HTML export with no fixed release; saved HTML is sanitised.
+- [ ] Turn on Dependabot alerts in both repositories (GitHub settings).
 - [ ] Local PostgreSQL accepts connections without checking the password (`trust` in pg_hba.conf). Changing it also
       affects the other apps on that server.
 - [ ] Local PostgreSQL has run out of connections once (limit 100, shared with other apps).
@@ -106,7 +108,7 @@ Done: show or hide catalog tracks and topics.
 - [x] Coverage gate (S).
 - [x] Dependency and image scanning (S).
 - [ ] Delete-merged-branches workflow (S).
-- [ ] Spring Boot 4: the only free fix for three Spring findings listed in `.trivyignore` (M).
+- [x] Spring Boot 4 (M).
 - [x] Tests on real PostgreSQL with Testcontainers for migrations (M).
 - [x] Metrics and a dashboard, with its own Prometheus and Grafana (`observability/`) (M).
 - [ ] Logs, alerts and the existing Folio Grafana (M).

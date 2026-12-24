@@ -1,6 +1,1 @@
 # Known findings accepted for now. Each needs a reason and is removed when the reason no longer holds.
-# Spring Framework 6.2 has no free release with these fixes (only 7.x, which means moving to Spring Boot 4).
-# This API has no XsltView, sends no Server-Sent Events and does not use WebFlux or Jetty.
-CVE-2026-47884
-CVE-2026-47889
-CVE-2026-47890

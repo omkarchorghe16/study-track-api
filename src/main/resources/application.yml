@@ -28,6 +28,8 @@ spring:
     # current schema, which becomes "study_track" once that schema exists ("$user" in search_path).
     default-schema: public
   jackson:
+    # Jackson 3 is stricter by default (for one, a missing boolean in a request is refused); keep the API as it was.
+    use-jackson2-defaults: true
     default-property-inclusion: non_null
   servlet:
     multipart:
@@ -76,6 +78,8 @@ app:
   llm:
     # Defaults until a user saves settings in the app (Settings page, table llm_settings).
     provider: ${LLM_PROVIDER:ANTHROPIC}
+    # Every AI call tries these in turn, skipping any without a key; empty turns fallback off.
+    fallback-order: ${LLM_FALLBACK_ORDER:GEMINI,GROQ,ANTHROPIC,OPENAI}
     # Read timeout of one LLM call; a 6,000-token chunk can take a few minutes on a large model.
     timeout: ${LLM_TIMEOUT:PT5M}
     max-chunk-tokens: ${LLM_MAX_CHUNK_TOKENS:6000}

@@ -66,7 +66,8 @@ public final class LlmDtos {
             String baseUrl,
             boolean enabled,
             boolean saved,
-            List<LlmProviderResponse> providers) {
+            List<LlmProviderResponse> providers,
+            List<LlmProvider> fallbackOrder) {
     }
 
     public record LlmProviderResponse(

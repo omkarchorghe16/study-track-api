@@ -80,11 +80,13 @@ public class DiscussionService {
                 request.itemId(), request.subtopicId(), Role.USER, message, null));
         String reply;
         List<String> suggestions;
+        String answeredModel;
         try {
             LlmClient client = llmSettingsService.createClient(settings.connection());
             LlmExtractionResult result = client.extract(DiscussionPrompt.buildRequest(material, history, message));
             reply = DiscussionPrompt.readReply(result.text());
             suggestions = DiscussionPrompt.readSuggestions(result.text());
+            answeredModel = client.answeredBy(settings.connection()).model();
         } catch (LlmException exception) {
             messageRepository.delete(question);
             throw toStatus(exception);
@@ -93,7 +95,7 @@ public class DiscussionService {
             throw exception;
         }
         messageRepository.save(new DiscussionMessageEntity(currentUser.getUserId(), request.itemId(),
-                request.subtopicId(), Role.ASSISTANT, reply, settings.connection().model()));
+                request.subtopicId(), Role.ASSISTANT, reply, answeredModel));
         return toResponse(findHistory(request.itemId(), request.subtopicId()), suggestions);
     }
 

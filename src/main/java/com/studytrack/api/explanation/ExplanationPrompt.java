@@ -1,7 +1,7 @@
 package com.studytrack.api.explanation;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 
 import java.util.Map;

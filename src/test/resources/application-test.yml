@@ -34,6 +34,8 @@ app:
     max-file-bytes: 1048576
     worker-threads: 1
   llm:
+    # Off, so tests ask exactly the provider they set up; FallbackLlmClientTest covers the chain.
+    fallback-order: ""
     retry-delay: PT0S
     max-chunk-tokens: 200
     max-chunks-per-job: 20

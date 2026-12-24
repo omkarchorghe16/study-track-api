@@ -42,4 +42,10 @@
         <Bug pattern="CT_CONSTRUCTOR_THROW"/>
         <Class name="com.studytrack.api.search.ItemSearchRepository"/>
     </Match>
+
+    <!-- The incoming X-Request-ID is echoed only when it matches SAFE_ID (letters, digits, . _ -), so no header can be split. -->
+    <Match>
+        <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+        <Class name="com.studytrack.api.config.RequestLoggingFilter"/>
+    </Match>
 </FindBugsFilter>

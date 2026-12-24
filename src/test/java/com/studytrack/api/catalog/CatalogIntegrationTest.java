@@ -1,12 +1,12 @@
 package com.studytrack.api.catalog;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.catalog.CatalogDtos.CatalogImportResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -283,7 +283,7 @@ class CatalogIntegrationTest {
         assertTrue(questionsAdded >= 100);
     }
 
-    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder importRequest(String csv) {
+    private org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder importRequest(String csv) {
         return multipart("/api/v1/admin/catalog/import")
                 .file(new MockMultipartFile("file", "catalog.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)));
     }

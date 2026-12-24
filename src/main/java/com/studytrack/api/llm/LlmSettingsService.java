@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +45,8 @@ public class LlmSettingsService {
         Optional<LlmSettingsEntity> saved = llmSettingsRepository.findByUserId(currentUser.getUserId());
         ImportLlmSettings settings = toImportSettings(saved);
         return new LlmSettingsResponse(settings.connection().provider(), settings.connection().model(),
-                settings.connection().baseUrl(), settings.enabled(), saved.isPresent(), listProviders());
+                settings.connection().baseUrl(), settings.enabled(), saved.isPresent(), listProviders(),
+                listChain(settings.connection()).stream().map(LlmConnectionSettings::provider).toList());
     }
 
     @Transactional
@@ -67,7 +69,7 @@ public class LlmSettingsService {
     @Transactional(readOnly = true)
     public LlmConnectionTestResponse testConnection(LlmSettingsRequest request) {
         LlmConnectionSettings connection = request == null
-                ? findImportSettings(currentUser.getUserId()).connection()
+                ? toImportSettings(llmSettingsRepository.findByUserId(currentUser.getUserId())).connection()
                 : new LlmConnectionSettings(request.provider(), request.model().strip(),
                         baseUrlOrDefault(request.provider(), normalizeBaseUrl(request.baseUrl())));
         LlmConnectionCheck check;
@@ -79,10 +81,11 @@ public class LlmSettingsService {
         return new LlmConnectionTestResponse(check.ok(), check.message(), connection.provider(), connection.model());
     }
 
-    /** The settings a new import of {@code userId} uses. */
+    /** What a new AI call of {@code userId} asks first: the head of the fallback chain. */
     @Transactional(readOnly = true)
     public ImportLlmSettings findImportSettings(long userId) {
-        return toImportSettings(llmSettingsRepository.findByUserId(userId));
+        ImportLlmSettings saved = toImportSettings(llmSettingsRepository.findByUserId(userId));
+        return new ImportLlmSettings(listChain(saved.connection()).getFirst(), saved.enabled());
     }
 
     /**
@@ -91,13 +94,43 @@ public class LlmSettingsService {
      */
     @Transactional(readOnly = true)
     public LlmConnectionSettings findJobConnection(long userId, LlmProvider provider, String model) {
-        LlmConnectionSettings current = findImportSettings(userId).connection();
+        LlmConnectionSettings current = toImportSettings(llmSettingsRepository.findByUserId(userId)).connection();
         String baseUrl = current.provider() == provider ? current.baseUrl() : llmProperties.defaultBaseUrl(provider);
         return new LlmConnectionSettings(provider, model, baseUrl);
     }
 
+    /** A client that falls back along the chain; {@code connection} supplies the model of its own provider. */
     public LlmClient createClient(LlmConnectionSettings connection) {
-        return llmClientFactory.createClient(connection);
+        List<LlmConnectionSettings> chain = listChain(connection);
+        return chain.size() == 1
+                ? llmClientFactory.createClient(chain.getFirst())
+                : new FallbackLlmClient(chain, llmClientFactory);
+    }
+
+    /** Largest document chunk that every provider in the chain accepts. */
+    public int maxChunkTokens(LlmProvider provider) {
+        LlmConnectionSettings connection = new LlmConnectionSettings(provider, llmProperties.defaultModel(provider),
+                llmProperties.defaultBaseUrl(provider));
+        return listChain(connection).stream()
+                .mapToInt(each -> llmProperties.maxChunkTokens(each.provider())).min().orElseThrow();
+    }
+
+    /**
+     * The configured order, without providers that have no key, using {@code saved} for its own provider. A saved
+     * provider outside the order comes last. With no usable provider it is {@code saved} alone, which then reports why.
+     */
+    private List<LlmConnectionSettings> listChain(LlmConnectionSettings saved) {
+        List<LlmProvider> order = llmProperties.fallbackOrder();
+        List<LlmConnectionSettings> chain = new ArrayList<>(order.stream()
+                .distinct()
+                .filter(provider -> !provider.isApiKeyRequired() || llmProperties.apiKey(provider) != null)
+                .map(provider -> provider == saved.provider() ? saved : new LlmConnectionSettings(provider,
+                        llmProperties.defaultModel(provider), llmProperties.defaultBaseUrl(provider)))
+                .toList());
+        if (chain.isEmpty() || !order.contains(saved.provider())) {
+            chain.add(saved);
+        }
+        return chain;
     }
 
     private ImportLlmSettings toImportSettings(Optional<LlmSettingsEntity> saved) {

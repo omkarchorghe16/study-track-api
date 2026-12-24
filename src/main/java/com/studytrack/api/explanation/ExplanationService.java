@@ -104,9 +104,9 @@ public class ExplanationService {
                 return new FoundExplanation(savedMeanwhile, false);
             }
             aiGuard.use(AiFeature.EXPLANATIONS, topicId);
-            GeneratedExplanation generated = callLlm(settings.connection(), context);
+            Answered answer = callLlm(settings.connection(), context);
             return new FoundExplanation(sharedExplanationRepository.save(new SharedExplanationEntity(key,
-                    generated.json(), settings.connection().provider(), settings.connection().model())), true);
+                    answer.explanation().json(), answer.by().provider(), answer.by().model())), true);
         } finally {
             generationLock.unlock();
         }
@@ -120,10 +120,14 @@ public class ExplanationService {
         sharedExplanationRepository.deleteByExplanationKey(computeExplanationKey(question));
     }
 
-    private GeneratedExplanation callLlm(LlmConnectionSettings connection, QuestionContext context) {
+    private record Answered(GeneratedExplanation explanation, LlmConnectionSettings by) {
+    }
+
+    private Answered callLlm(LlmConnectionSettings connection, QuestionContext context) {
         try {
             LlmClient client = llmSettingsService.createClient(connection);
-            return explanationGenerator.generateExplanation(client, context);
+            GeneratedExplanation explanation = explanationGenerator.generateExplanation(client, context);
+            return new Answered(explanation, client.answeredBy(connection));
         } catch (LlmException exception) {
             HttpStatus status = exception.getReason() == LlmException.Reason.CONFIGURATION
                     ? HttpStatus.CONFLICT

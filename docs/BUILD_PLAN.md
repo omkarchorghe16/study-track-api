@@ -26,7 +26,7 @@ This plan follows the same conventions as Omkar's Folio Pro repositories (folio-
 
 **Backend – study-track-api**
 
-- Java 21, Maven, Spring Boot 3.5.x
+- Java 21, Maven, Spring Boot 4.2.x
 
 - spring-boot-starter-web, validation, data-jpa, actuator, aop (LoggingAspect like Folio)
 

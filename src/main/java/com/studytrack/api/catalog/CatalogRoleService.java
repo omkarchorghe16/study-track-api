@@ -1,7 +1,7 @@
 package com.studytrack.api.catalog;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.ai.AiFeature;
 import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.catalog.CatalogRoleDtos.AddRoleRequest;
@@ -149,7 +149,7 @@ public class CatalogRoleService {
         } catch (LlmException exception) {
             throw new ResponseStatusException(exception.getReason() == LlmException.Reason.CONFIGURATION
                     ? HttpStatus.CONFLICT : HttpStatus.FAILED_DEPENDENCY, exception.getMessage(), exception);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI answer could not be read", exception);
         }
     }

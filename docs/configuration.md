@@ -26,7 +26,8 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 | `EXPLANATION_PREFILL_FAILURE_PAUSE` | `PT30S` | Wait after a failed question |
 | `EXPLANATION_MAX_CONSECUTIVE_FAILURES` | `5` | The pre-fill stops after this many failures in a row |
 | `IMPORT_WORKER_THREADS` | `2` | Imports processed at the same time |
-| `LLM_PROVIDER` | `ANTHROPIC` | Default provider until a user saves settings (`ANTHROPIC`, `OPENAI`, `GROQ`, `OLLAMA`) |
+| `LLM_PROVIDER` | `ANTHROPIC` | Default provider until a user saves settings (`ANTHROPIC`, `OPENAI`, `GROQ`, `OLLAMA`, `GEMINI`) |
+| `LLM_FALLBACK_ORDER` | `GEMINI,GROQ,ANTHROPIC,OPENAI` | Providers every AI call tries in turn; one without a key is skipped; empty turns fallback off |
 | `ANTHROPIC_API_KEY` | (none) | Claude API key. **Environment or `.env` only; never commit it.** |
 | `ANTHROPIC_MODEL` / `ANTHROPIC_EFFORT` | `claude-opus-5-5` / `medium` | Default Claude model and `output_config.effort` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | (none) / `gpt-4o-mini` | OpenAI key and default model |

@@ -3,14 +3,15 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.ai.AiFeature;
 import com.studytrack.api.ai.AiGuard;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.catalog.CatalogDraftDtos.SubtopicCoverage;
 import com.studytrack.api.item.Difficulty;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionResult;
+import com.studytrack.api.llm.LlmClient;
 import com.studytrack.api.llm.LlmException;
 import com.studytrack.api.llm.LlmSettingsService;
 import com.studytrack.api.llm.LlmSettingsService.ImportLlmSettings;
@@ -97,15 +98,18 @@ public class CatalogDraftService {
         }
         aiGuard.use(AiFeature.DRAFTS, null);
         Generated generated;
+        String answeredModel;
         try {
-            LlmExtractionResult result = llmSettingsService.createClient(settings.connection()).extract(
+            LlmClient client = llmSettingsService.createClient(settings.connection());
+            LlmExtractionResult result = client.extract(
                     CatalogQuestionPrompt.buildRequest(topic.getName(), path,
                             existing.stream().map(CatalogQuestionEntity::getQuestion).toList(), catalogSubtopicId));
             generated = objectMapper.readValue(result.text(), Generated.class);
+            answeredModel = client.answeredBy(settings.connection()).model();
         } catch (LlmException exception) {
             throw new ResponseStatusException(exception.getReason() == LlmException.Reason.CONFIGURATION
                     ? HttpStatus.CONFLICT : HttpStatus.FAILED_DEPENDENCY, exception.getMessage(), exception);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI answer could not be read", exception);
         }
         return transaction.execute(status -> {
@@ -116,7 +120,7 @@ public class CatalogDraftService {
                 if (isUsable(each) && !asked.contains(normalise(each.question()))) {
                     asked.add(normalise(each.question()));
                     CatalogQuestionEntity question =
-                            toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), settings.connection().model());
+                            toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), answeredModel);
                     question.publish();
                     published.add(catalogQuestionRepository.save(question));
                     drafts.add(toResponse(published.getLast(), path));

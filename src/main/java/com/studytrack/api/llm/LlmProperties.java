@@ -9,12 +9,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Settings under {@code app.llm.*}; defaults and environment variables are in {@code application.yml}.
  * A user's saved settings (table {@code llm_settings}) choose provider, model and base URL; these are
  * the defaults. API keys exist only here, read from the environment, and are never stored or returned.
  *
+ * @param fallbackOrder    providers tried one after another for every AI call; those without a key are skipped
  * @param provider         provider used when the user has saved no settings
  * @param timeout          read timeout of one LLM call (connect timeout is 10 seconds)
  * @param maxChunkTokens   largest document chunk sent in one call, estimated at 4 characters per token
@@ -35,7 +37,13 @@ public record LlmProperties(
         @Valid @NotNull OpenAi openai,
         @Valid @NotNull Groq groq,
         @Valid @NotNull Ollama ollama,
-        @Valid @NotNull Gemini gemini) {
+        @Valid @NotNull Gemini gemini,
+        List<LlmProvider> fallbackOrder) {
+
+    /** Empty means no fallback: only the provider in the user's settings is asked. */
+    public LlmProperties {
+        fallbackOrder = fallbackOrder == null ? List.of() : List.copyOf(fallbackOrder);
+    }
 
     /**
      * @param effort {@code output_config.effort} sent with each call (low, medium, high, ...); blank omits it

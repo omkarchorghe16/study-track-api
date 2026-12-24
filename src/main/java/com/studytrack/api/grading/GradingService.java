@@ -1,7 +1,7 @@
 package com.studytrack.api.grading;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.ai.AiFeature;
 import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.grading.GradingDtos.GradeResponse;
@@ -69,7 +69,7 @@ public class GradingService {
         } catch (LlmException exception) {
             throw new ResponseStatusException(exception.getReason() == LlmException.Reason.CONFIGURATION
                     ? HttpStatus.CONFLICT : HttpStatus.FAILED_DEPENDENCY, exception.getMessage(), exception);
-        } catch (java.io.IOException | IllegalArgumentException exception) {
+        } catch (tools.jackson.core.JacksonException | IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI answer could not be read",
                     exception);
         }

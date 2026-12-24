@@ -1,7 +1,7 @@
 package com.studytrack.api.importer;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.importer.DocumentChunker.DocumentChunk;
 import com.studytrack.api.importer.DocumentParser.DocumentFormat;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;

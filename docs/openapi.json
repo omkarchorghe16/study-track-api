@@ -470,7 +470,9 @@
       "CatalogSubtopicNodeResponse" : {
         "properties" : {
           "children" : {
-            "items" : { },
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogSubtopicNodeResponse"
+            },
             "type" : "array"
           },
           "id" : {
@@ -1478,6 +1480,13 @@
           "enabled" : {
             "type" : "boolean"
           },
+          "fallbackOrder" : {
+            "items" : {
+              "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "model" : {
             "type" : "string"
           },
@@ -2192,7 +2201,9 @@
             "type" : "boolean"
           },
           "children" : {
-            "items" : { },
+            "items" : {
+              "$ref" : "#/components/schemas/SubtopicNodeResponse"
+            },
             "type" : "array"
           },
           "completed" : {

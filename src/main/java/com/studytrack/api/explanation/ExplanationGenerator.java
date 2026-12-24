@@ -1,8 +1,8 @@
 package com.studytrack.api.explanation;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.studytrack.api.explanation.ExplanationDtos.CodeExample;
 import com.studytrack.api.explanation.ExplanationDtos.ExplanationContent;
 import com.studytrack.api.explanation.ExplanationDtos.ExplanationStep;

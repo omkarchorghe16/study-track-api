@@ -1,8 +1,8 @@
 package com.studytrack.api.discussion;
 
 import java.util.ArrayList;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import com.studytrack.api.llm.LlmException;
 
@@ -67,7 +67,7 @@ final class DiscussionPrompt {
                 }
             }
             return suggestions;
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             return List.of();
         }
     }
