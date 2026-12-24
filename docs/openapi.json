@@ -1,45 +1,18 @@
 {
   "components" : {
     "schemas" : {
-      "AddRoleRequest" : {
+      "AddRolesRequest" : {
         "properties" : {
-          "department" : {
-            "maxLength" : 80,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "description" : {
-            "maxLength" : 1000,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "name" : {
-            "maxLength" : 120,
-            "minLength" : 0,
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NewRole"
+            },
+            "maxItems" : 150,
+            "minItems" : 0,
+            "type" : "array"
           }
         },
-        "required" : [ "name" ],
-        "type" : "object"
-      },
-      "AddedRoleResponse" : {
-        "properties" : {
-          "id" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "subtopics" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "topics" : {
-            "format" : "int32",
-            "type" : "integer"
-          }
-        },
+        "required" : [ "roles" ],
         "type" : "object"
       },
       "AdminCatalogTopicResponse" : {
@@ -78,6 +51,10 @@
               "$ref" : "#/components/schemas/AdminCatalogTopicResponse"
             },
             "type" : "array"
+          },
+          "topicsStatus" : {
+            "enum" : [ "PENDING", "FAILED" ],
+            "type" : "string"
           },
           "visible" : {
             "type" : "boolean"
@@ -1620,6 +1597,22 @@
         "required" : [ "sortOrder" ],
         "type" : "object"
       },
+      "NewRole" : {
+        "properties" : {
+          "department" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "PracticeQuestionResponse" : {
         "properties" : {
           "difficulty" : {
@@ -1821,6 +1814,28 @@
           },
           "reviewedAt" : {
             "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RoleProgressResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "FAILED" ],
             "type" : "string"
           }
         },
@@ -3001,12 +3016,12 @@
         "tags" : [ "Catalog roles" ]
       },
       "post" : {
-        "operationId" : "addRole",
+        "operationId" : "addRoles",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/AddRoleRequest"
+                "$ref" : "#/components/schemas/AddRolesRequest"
               }
             }
           },
@@ -3017,34 +3032,39 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AddedRoleResponse"
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoleProgressResponse"
+                  },
+                  "type" : "array"
                 }
               }
             },
             "description" : "Created"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AddedRoleResponse"
-                }
-              }
-            },
-            "description" : "The role exists already, or AI is switched off"
-          },
-          "424" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AddedRoleResponse"
-                }
-              }
-            },
-            "description" : "The AI failed or gave no usable answer"
           }
         },
-        "summary" : "Add a role with AI-written topics and subtopics, hidden until approved",
+        "summary" : "Save roles, hidden until approved, and write their topics in the background",
+        "tags" : [ "Catalog roles" ]
+      }
+    },
+    "/api/v1/admin/catalog/roles/progress" : {
+      "get" : {
+        "operationId" : "listProgress",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoleProgressResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Roles whose topics are being written or could not be",
         "tags" : [ "Catalog roles" ]
       }
     },
@@ -3093,6 +3113,34 @@
         "tags" : [ "Catalog roles" ]
       }
     },
+    "/api/v1/admin/catalog/roles/{trackId}/topics" : {
+      "post" : {
+        "operationId" : "retryTopics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoleProgressResponse"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Write a role's topics again",
+        "tags" : [ "Catalog roles" ]
+      }
+    },
     "/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts" : {
       "post" : {
         "operationId" : "generate",
@@ -3120,7 +3168,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Draft three questions with AI",
+        "summary" : "Add 10 to 20 questions with AI, without repeating the topic's",
         "tags" : [ "Catalog drafts" ]
       }
     },
@@ -3324,6 +3372,37 @@
         },
         "summary" : "Prompt asking an AI chat for a topic's missing questions",
         "tags" : [ "Question bank" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing" : {
+      "post" : {
+        "operationId" : "addMissingSubtopics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "type" : "string"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add the subtopics the AI finds missing in a topic",
+        "tags" : [ "Catalog drafts" ]
       }
     },
     "/api/v1/admin/catalog/tracks/{trackId}" : {

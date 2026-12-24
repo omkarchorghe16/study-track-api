@@ -55,6 +55,22 @@ class CatalogDraftIntegrationTest {
     }
 
     @Test
+    void missingSubtopicsAreAddedOnce() throws Exception {
+        String csv = "track,topic,subtopic_path\nJava,Core Java,Collections\n";
+        mvc.perform(multipart("/api/v1/admin/catalog/import")
+                .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isOk());
+        long topic = id("SELECT id FROM study_track.catalog_topics");
+        fakeLlm.answerWith(request -> "{\"subtopics\":[\"Records\",\"records\",\" \"]}");
+
+        mvc.perform(post("/api/v1/admin/catalog/topics/" + topic + "/subtopics/missing"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(post("/api/v1/admin/catalog/topics/" + topic + "/subtopics/missing"))
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
     void generatedQuestionsArePublishedAndReachTheAddedTopic() throws Exception {
         String csv = "track,topic,subtopic_path\nJava,Core Java,Collections > HashMap\n";
         mvc.perform(multipart("/api/v1/admin/catalog/import")

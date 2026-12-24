@@ -11,8 +11,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,28 +56,55 @@ class CatalogRoleIntegrationTest {
     }
 
     @Test
-    void anAddedRoleWaitsForApprovalWithItsTopicsAndSubtopics() throws Exception {
-        fakeLlm.answerWith(request -> """
-                {"topics":[{"name":"Statistics","subtopics":["Probability","probability"," "]},
-                 {"name":"Empty","subtopics":[]}]}""");
+    void rolesAreSavedFirstAndTheirTopicsWrittenInTheBackground() throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+        fakeLlm.answerWith(request -> {
+            await(release);
+            return """
+                    {"topics":[{"name":"Statistics","subtopics":["Probability","probability"," "]},
+                     {"name":"Empty","subtopics":[]}]}""";
+        });
 
         add("Data Scientist").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.topics").value(1))
-                .andExpect(jsonPath("$.subtopics").value(1));
+                .andExpect(jsonPath("$[0].status").value("PENDING"));
 
         mvc.perform(get("/api/v1/admin/catalog/visibility"))
                 .andExpect(jsonPath("$[1].name").value("Data Scientist"))
                 .andExpect(jsonPath("$[1].department").value("Data and AI"))
+                .andExpect(jsonPath("$[1].topicsStatus").value("PENDING"))
                 .andExpect(jsonPath("$[1].visible").value(false))
-                .andExpect(jsonPath("$[1].topics[0].visible").value(true));
-        add("data scientist").andExpect(status().isConflict());
+                .andExpect(jsonPath("$[1].topics").isEmpty());
+        mvc.perform(patch("/api/v1/admin/catalog/tracks/" + trackId("Data Scientist"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"visible\":true}"))
+                .andExpect(status().isConflict());
+
+        release.countDown();
+        waitUntilNothingPending();
+        mvc.perform(get("/api/v1/admin/catalog/roles/progress")).andExpect(jsonPath("$").isEmpty());
+        mvc.perform(get("/api/v1/admin/catalog/visibility"))
+                .andExpect(jsonPath("$[1].topics[0].name").value("Statistics"))
+                .andExpect(jsonPath("$[1].topics.length()").value(1));
+        add("data scientist").andExpect(status().isCreated()).andExpect(jsonPath("$").isEmpty());
     }
 
     @Test
-    void nothingIsSavedWhenTheAnswerHasNoTopicsOrTheUserIsNotAnAdmin() throws Exception {
+    void aRoleWhoseTopicsFailStaysSavedAndCanBeRetried() throws Exception {
         fakeLlm.answerWith(request -> "{\"topics\":[]}");
-        add("Data Scientist").andExpect(status().isFailedDependency());
+        add("Data Scientist").andExpect(status().isCreated());
+        waitUntilNothingPending();
+        mvc.perform(get("/api/v1/admin/catalog/roles/progress"))
+                .andExpect(jsonPath("$[0].status").value("FAILED"))
+                .andExpect(jsonPath("$[0].message").value("The AI gave no topics"));
 
+        fakeLlm.answerWith(request -> "{\"topics\":[{\"name\":\"Statistics\",\"subtopics\":[\"Bayes\"]}]}");
+        mvc.perform(post("/api/v1/admin/catalog/roles/" + trackId("Data Scientist") + "/topics"))
+                .andExpect(status().isAccepted());
+        waitUntilNothingPending();
+        mvc.perform(get("/api/v1/admin/catalog/roles/progress")).andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void onlyAnAdminAddsRoles() throws Exception {
         jdbcTemplate.update("UPDATE study_track.users SET is_admin = FALSE WHERE id = 1");
         add("Data Scientist").andExpect(status().isForbidden());
 
@@ -97,14 +129,39 @@ class CatalogRoleIntegrationTest {
 
         fakeLlm.answerWith(request -> "{\"topics\":[{\"name\":\"Claims\",\"subtopics\":[\"Intake\"]}]}");
         mvc.perform(post("/api/v1/admin/catalog/roles").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Claims Analyst\",\"department\":\"Insurance\"}"))
+                        .content("{\"roles\":[{\"name\":\"Claims Analyst\",\"department\":\"Insurance\"}]}"))
                 .andExpect(status().isCreated());
+        waitUntilNothingPending();
         mvc.perform(get("/api/v1/admin/catalog/visibility"))
                 .andExpect(jsonPath("$[1].department").value("Insurance"));
     }
 
     private org.springframework.test.web.servlet.ResultActions add(String name) throws Exception {
         return mvc.perform(post("/api/v1/admin/catalog/roles").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"" + name + "\"}"));
+                .content("{\"roles\":[{\"name\":\"" + name + "\"}]}"));
+    }
+
+    private Long trackId(String name) {
+        return jdbcTemplate.queryForObject("SELECT id FROM study_track.catalog_tracks WHERE name = ?", Long.class, name);
+    }
+
+    private void waitUntilNothingPending() throws InterruptedException {
+        for (int tries = 0; tries < 200; tries++) {
+            Integer pending = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM study_track.catalog_tracks WHERE topics_status = 'PENDING'", Integer.class);
+            if (pending == 0) {
+                return;
+            }
+            Thread.sleep(25);
+        }
+        fail("The topics were not written in time");
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            latch.await(5, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

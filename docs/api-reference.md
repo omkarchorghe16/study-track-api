@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 106 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 109 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -57,9 +57,10 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/drafts/approve` | Publish drafts |  | ApproveRequest | 200 |
 | PUT | `/api/v1/admin/catalog/drafts/{id}` | Edit a draft | id* (path) | DraftUpdateRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/drafts/{id}` | Throw a draft away | id* (path) |  | 204 |
-| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Draft three questions with AI | catalogSubtopicId* (path) |  | 200 |
+| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Add 10 to 20 questions with AI, without repeating the topic's | catalogSubtopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/coverage` | Questions per lowest-level subtopic | catalogTopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/drafts` | Drafts of a catalog topic | catalogTopicId* (path) |  | 200 |
+| POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing` | Add the subtopics the AI finds missing in a topic | catalogTopicId* (path) |  | 200 |
 
 ## Catalog explanations (admin)
 
@@ -73,8 +74,10 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/catalog/roles` | Listed roles the catalog does not have yet, by department |  |  | 200 |
-| POST | `/api/v1/admin/catalog/roles` | Add a role with AI-written topics and subtopics, hidden until approved |  | AddRoleRequest | 201, 409, 424 |
+| POST | `/api/v1/admin/catalog/roles` | Save roles, hidden until approved, and write their topics in the background |  | AddRolesRequest | 201 |
+| GET | `/api/v1/admin/catalog/roles/progress` | Roles whose topics are being written or could not be |  |  | 200 |
 | POST | `/api/v1/admin/catalog/roles/suggestions` | Ask the AI for roles to add; nothing is saved |  | SuggestRolesRequest | 409, 424 |
+| POST | `/api/v1/admin/catalog/roles/{trackId}/topics` | Write a role's topics again | trackId* (path) |  | 202 |
 
 ## Discussions
 

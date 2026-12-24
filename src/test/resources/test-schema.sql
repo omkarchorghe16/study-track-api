@@ -108,3 +108,7 @@ ALTER TABLE study_track.catalog_tracks ADD COLUMN department VARCHAR(80);
 CREATE TABLE study_track.llm_provider_switches (provider VARCHAR(20) PRIMARY KEY, enabled BOOLEAN NOT NULL);
 -- V29__create_user_preferred_roles.sql
 CREATE TABLE study_track.user_preferred_roles (user_id BIGINT NOT NULL REFERENCES study_track.users (id), track_id BIGINT NOT NULL REFERENCES study_track.catalog_tracks (id) ON DELETE CASCADE, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, track_id));
+-- V30__add_role_topics_status.sql
+ALTER TABLE study_track.catalog_tracks ADD COLUMN topics_status VARCHAR(10);
+ALTER TABLE study_track.catalog_tracks ADD COLUMN topics_message VARCHAR(500);
+ALTER TABLE study_track.catalog_tracks ADD CONSTRAINT ck_catalog_tracks_topics_status CHECK (topics_status IN ('PENDING', 'FAILED'));

@@ -2,6 +2,8 @@ package com.studytrack.api.catalog;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -29,6 +31,13 @@ public class CatalogTrackEntity {
 
     @Column(nullable = false)
     private boolean visible = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "topics_status", length = 10)
+    private TopicsStatus topicsStatus;
+
+    @Column(name = "topics_message", length = 500)
+    private String topicsMessage;
 
     protected CatalogTrackEntity() {
     }
@@ -69,6 +78,19 @@ public class CatalogTrackEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public TopicsStatus getTopicsStatus() {
+        return topicsStatus;
+    }
+
+    public String getTopicsMessage() {
+        return topicsMessage;
+    }
+
+    public void setTopicsState(TopicsStatus status, String message) {
+        this.topicsStatus = status;
+        this.topicsMessage = message;
     }
 
     public void setVisible(boolean visible) {

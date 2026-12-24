@@ -37,8 +37,14 @@ public class CatalogDraftController {
         return catalogDraftService.listCoverage(catalogTopicId);
     }
 
+    @PostMapping("/topics/{catalogTopicId}/subtopics/missing")
+    @Operation(summary = "Add the subtopics the AI finds missing in a topic")
+    public List<String> addMissingSubtopics(@PathVariable Long catalogTopicId) {
+        return catalogDraftService.addMissingSubtopics(catalogTopicId);
+    }
+
     @PostMapping("/subtopics/{catalogSubtopicId}/drafts")
-    @Operation(summary = "Draft three questions with AI")
+    @Operation(summary = "Add 10 to 20 questions with AI, without repeating the topic's")
     public List<DraftResponse> generate(@PathVariable Long catalogSubtopicId) {
         return catalogDraftService.generate(catalogSubtopicId);
     }

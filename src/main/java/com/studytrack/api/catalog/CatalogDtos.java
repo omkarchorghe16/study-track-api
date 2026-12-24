@@ -17,7 +17,8 @@ public final class CatalogDtos {
     }
 
     /** Every track and topic, hidden ones included, for the admin page. */
-    public record AdminCatalogTrackResponse(Long id, String name, String department, boolean visible,
+    public record AdminCatalogTrackResponse(Long id, String name, String department,
+                                            TopicsStatus topicsStatus, boolean visible,
                                             List<AdminCatalogTopicResponse> topics) {
     }
 

@@ -25,7 +25,9 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
 | GET | `/api/v1/admin/catalog/roles` | Admin only: listed roles the catalog does not have yet, with their department |
 | POST | `/api/v1/admin/catalog/roles/suggestions` | `{question}`: roles the AI proposes, with departments, without those in the catalog; nothing is saved (`409` AI off, `424` AI failed) |
-| POST | `/api/v1/admin/catalog/roles` | `{name, description?, department?}`: adds the role with AI-written topics and subtopics, hidden until approved (`409` exists or AI off, `424` AI failed) |
+| POST | `/api/v1/admin/catalog/roles` | `{roles:[{name, department?}]}`: saves the roles, hidden, and writes their topics in the background; roles that exist are skipped |
+| GET | `/api/v1/admin/catalog/roles/progress` | Roles whose topics are `PENDING` or `FAILED`; `active` says this instance has it queued |
+| POST | `/api/v1/admin/catalog/roles/{id}/topics` | Write a role's topics again |
 | GET | `/api/v1/items/saved?page=0&size=20` | Bookmarked questions and those with notes: `{items: [{id, title, difficulty, bookmarked, notesHtml, topicId, topicName, subtopicId, subtopicName}], page, size, totalItems, totalPages}` |
 | GET, POST | `/api/v1/discussions` | Chat with the AI. `?itemId=` or `?subtopicId=`; POST `{itemId or subtopicId, message}` returns `{messages, remainingToday}`; `429` past the daily limit |
 | POST | `/api/v1/discussions/messages/{messageId}/notes` | Add an AI reply to the question's notes (`204`) |
@@ -38,7 +40,8 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | GET | `/api/v1/items/notes?page&size` | Items with notes, by topic and subtopic (same shape as `/items/saved`) |
 | GET | `/api/v1/stats/activity?days=84` | Flashcard reviews per day: `[{date, reviewCount}]`, `400` outside 1 to 366 |
 | GET | `/api/v1/admin/catalog/topics/{id}/coverage` | Published and draft questions per lowest-level subtopic (admin) |
-| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write and publish an easy, medium and hard question with AI (`409` AI off or no key, `424` AI failed) |
+| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write and publish 10 to 20 questions with AI, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
+| POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing; returns their names |
 | GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Drafts waiting (none are created any more) |
 | PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft |
 | POST | `/api/v1/admin/catalog/drafts/approve` | `{ids}`; publishes and adds them to your own copy of the topic |

@@ -9,6 +9,7 @@ import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.catalog.CatalogDraftDtos.SubtopicCoverage;
+import com.studytrack.api.config.CacheConfig;
 import com.studytrack.api.item.Difficulty;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionResult;
 import com.studytrack.api.llm.LlmClient;
@@ -16,12 +17,14 @@ import com.studytrack.api.llm.LlmException;
 import com.studytrack.api.llm.LlmSettingsService;
 import com.studytrack.api.llm.LlmSettingsService.ImportLlmSettings;
 import com.studytrack.api.user.CurrentUser;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +38,7 @@ public class CatalogDraftService {
     private static final Pattern MENTIONS_CODE = Pattern.compile(
             "(?i)(code snippet|following (\\w+ )?(code|snippet|class|program|method)|code below|given the code)");
 
+    private final CatalogTrackRepository catalogTrackRepository;
     private final CatalogTopicRepository catalogTopicRepository;
     private final CatalogSubtopicRepository catalogSubtopicRepository;
     private final CatalogQuestionRepository catalogQuestionRepository;
@@ -45,12 +49,14 @@ public class CatalogDraftService {
     private final TransactionTemplate transaction;
     private final AiGuard aiGuard;
 
-    public CatalogDraftService(CatalogTopicRepository catalogTopicRepository,
+    public CatalogDraftService(CatalogTrackRepository catalogTrackRepository,
+                               CatalogTopicRepository catalogTopicRepository,
                                CatalogSubtopicRepository catalogSubtopicRepository,
                                CatalogQuestionRepository catalogQuestionRepository, CatalogPublisher catalogPublisher,
                                LlmSettingsService llmSettingsService, CurrentUser currentUser,
                                ObjectMapper objectMapper, TransactionTemplate transaction, AiGuard aiGuard) {
         this.aiGuard = aiGuard;
+        this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
         this.catalogQuestionRepository = catalogQuestionRepository;
@@ -83,7 +89,7 @@ public class CatalogDraftService {
         }).toList();
     }
 
-    /** Asks the admin's LLM for three questions and publishes them. The call runs outside any database transaction. */
+    /** Asks the admin's LLM for more questions and publishes those the topic does not have yet. The call runs outside any database transaction. */
     public List<DraftResponse> generate(Long catalogSubtopicId) {
         currentUser.requireAdmin();
         CatalogSubtopicEntity subtopic = catalogSubtopicRepository.findById(catalogSubtopicId)
@@ -103,7 +109,7 @@ public class CatalogDraftService {
             LlmClient client = llmSettingsService.createClient(settings.connection());
             LlmExtractionResult result = client.extract(
                     CatalogQuestionPrompt.buildRequest(topic.getName(), path,
-                            existing.stream().map(CatalogQuestionEntity::getQuestion).toList(), catalogSubtopicId));
+                            topicQuestions(topic.getId(), catalogSubtopicId)));
             generated = objectMapper.readValue(result.text(), Generated.class);
             answeredModel = client.answeredBy(settings.connection()).model();
         } catch (LlmException exception) {
@@ -113,12 +119,12 @@ public class CatalogDraftService {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI answer could not be read", exception);
         }
         return transaction.execute(status -> {
-            List<String> asked = new ArrayList<>(existing.stream().map(each -> normalise(each.getQuestion())).toList());
+            // Read again: more may have been added while the AI was answering.
+            QuestionDuplicates duplicates = new QuestionDuplicates(topicQuestions(topic.getId(), catalogSubtopicId));
             List<DraftResponse> drafts = new ArrayList<>();
             List<CatalogQuestionEntity> published = new ArrayList<>();
             for (GeneratedQuestion each : generated.questions() == null ? List.<GeneratedQuestion>of() : generated.questions()) {
-                if (isUsable(each) && !asked.contains(normalise(each.question()))) {
-                    asked.add(normalise(each.question()));
+                if (isUsable(each) && duplicates.addIfNew(withoutLabel(each.question()))) {
                     CatalogQuestionEntity question =
                             toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), answeredModel);
                     question.publish();
@@ -129,6 +135,52 @@ public class CatalogDraftService {
             catalogPublisher.addToOwnTopics(published);
             return drafts;
         });
+    }
+
+    record Missing(List<String> subtopics) {
+    }
+
+    /** Asks the AI which subtopics the topic lacks and adds them. Returns the names added. */
+    @CacheEvict(cacheNames = CacheConfig.CATALOG_SUBTOPICS, allEntries = true)
+    public List<String> addMissingSubtopics(Long catalogTopicId) {
+        currentUser.requireAdmin();
+        CatalogTopicEntity topic = catalogTopicRepository.findById(catalogTopicId)
+                .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"));
+        String role = catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName();
+        ImportLlmSettings settings = llmSettingsService.findImportSettings(currentUser.getUserId());
+        if (!settings.enabled()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
+        }
+        aiGuard.use(AiFeature.DRAFTS, null);
+        Missing missing;
+        try {
+            LlmClient client = llmSettingsService.createClient(settings.connection());
+            missing = objectMapper.readValue(client.extract(CatalogQuestionPrompt.buildSubtopicsRequest(role,
+                    topic.getName(), List.copyOf(paths(catalogTopicId).values()))).text(), Missing.class);
+        } catch (LlmException exception) {
+            throw new ResponseStatusException(exception.getReason() == LlmException.Reason.CONFIGURATION
+                    ? HttpStatus.CONFLICT : HttpStatus.FAILED_DEPENDENCY, exception.getMessage(), exception);
+        } catch (JacksonException exception) {
+            throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI answer could not be read", exception);
+        }
+        return transaction.execute(status -> saveSubtopics(catalogTopicId, missing.subtopics()));
+    }
+
+    private List<String> saveSubtopics(Long catalogTopicId, List<String> names) {
+        List<CatalogSubtopicEntity> existing = catalogSubtopicRepository
+                .findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId);
+        QuestionDuplicates duplicates = new QuestionDuplicates(
+                existing.stream().map(CatalogSubtopicEntity::getName).toList());
+        int order = existing.stream().mapToInt(CatalogSubtopicEntity::getSortOrder).max().orElse(-1) + 1;
+        List<String> added = new ArrayList<>();
+        for (String each : names == null ? List.<String>of() : names) {
+            String name = CatalogRoleAi.clean(each, 200);
+            if (added.size() < 5 && !name.isEmpty() && duplicates.addIfNew(name)) {
+                catalogSubtopicRepository.save(new CatalogSubtopicEntity(catalogTopicId, null, name, order++));
+                added.add(name);
+            }
+        }
+        return added;
     }
 
     public List<DraftResponse> listDrafts(Long catalogTopicId) {
@@ -184,6 +236,15 @@ public class CatalogDraftService {
         return paths;
     }
 
+    /** Every question of the topic, the subtopic's own last, so that a request cut short still has those. */
+    private List<String> topicQuestions(Long catalogTopicId, Long catalogSubtopicId) {
+        return catalogQuestionRepository
+                .findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(paths(catalogTopicId).keySet()).stream()
+                .sorted(Comparator.comparing(each -> each.getCatalogSubtopicId().equals(catalogSubtopicId)))
+                .map(CatalogQuestionEntity::getQuestion)
+                .toList();
+    }
+
     private Map<Long, String> leafPaths(Long catalogTopicId) {
         Map<Long, String> paths = paths(catalogTopicId);
         catalogSubtopicRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId)
@@ -229,10 +290,6 @@ public class CatalogDraftService {
         return new DraftResponse(question.getId(), question.getCatalogSubtopicId(), path, question.getType(),
                 question.getDifficulty(), question.getQuestion(), question.getAnswer(), question.getExplanation(),
                 question.getCodeExample(), question.optionList(), question.getCorrectOption(), question.getAiModel());
-    }
-
-    private static String normalise(String text) {
-        return text.toLowerCase().replaceAll("\\s+", " ").strip();
     }
 
     private static boolean isBlank(String text) {

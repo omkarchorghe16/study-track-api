@@ -37,7 +37,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
     private static final Pattern EXPENSIVE = Pattern.compile("/api/v1/(imports(/.*)?|discussions(/.*)?"
             + "|items/[^/]+/(explanation(/.*)?|grade)|settings/llm/test|admin/catalog/(import|questions/import|explanations(/.*)?"
-            + "|subtopics/[^/]+/drafts|roles(/suggestions)?))/?");
+            + "|subtopics/[^/]+/drafts|topics/[^/]+/subtopics/missing|roles(/suggestions|/[^/]+/topics)?))/?");
 
     private final int perMinute;
     private final ObjectMapper objectMapper;

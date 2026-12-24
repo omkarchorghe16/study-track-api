@@ -1893,6 +1893,30 @@
           }
         },
         {
+          "name": "Role topic progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/progress"
+          }
+        },
+        {
+          "name": "Write a role's topics again",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/1/topics"
+          }
+        },
+        {
+          "name": "Add missing subtopics with AI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1/subtopics/missing"
+          }
+        },
+        {
           "name": "Ask AI for roles",
           "request": {
             "method": "POST",
@@ -1910,7 +1934,7 @@
           }
         },
         {
-          "name": "Add a role with AI",
+          "name": "Add roles; topics are written in the background",
           "request": {
             "method": "POST",
             "header": [
@@ -1922,7 +1946,7 @@
             "url": "{{baseUrl}}/api/v1/admin/catalog/roles",
             "body": {
               "mode": "raw",
-              "raw": "{\"name\": \"Data Scientist\"}"
+              "raw": "{\"roles\": [{\"name\": \"Data Scientist\"}]}"
             }
           }
         },

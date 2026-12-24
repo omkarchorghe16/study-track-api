@@ -8,8 +8,8 @@ import java.util.Map;
 /** What the model is asked for when laying out a new role. */
 final class CatalogRolePrompt {
     private static final String TOPICS = """
-            You plan the syllabus for someone preparing to work and interview in one job role. Give 6 to 10 topics, in
-            the order they are best studied, each with 4 to 8 subtopics. Names are short and plain; no numbering.""";
+            You plan the syllabus for someone preparing to work and interview in one job role. Cover everything the
+            role needs: give 10 to 15 topics, in the order they are best studied, each with 5 to 10 subtopics. Names are short and plain; no numbering.""";
 
     private static final String ROLES = """
             You suggest job roles for a study app, in answer to the admin's request. Give up to 30 real, distinct job

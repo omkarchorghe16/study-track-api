@@ -2,6 +2,9 @@ package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -42,7 +45,7 @@ public class CatalogAdminService {
         currentUser.requireAdmin();
         return catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
                 .map(track -> new AdminCatalogTrackResponse(track.getId(), track.getName(), track.getDepartment(),
-                        track.isVisible(),
+                        track.getTopicsStatus(), track.isVisible(),
                         listTopics(track.getId())))
                 .toList();
     }
@@ -51,9 +54,12 @@ public class CatalogAdminService {
     @Transactional
     public void setTrackVisible(Long trackId, boolean visible) {
         currentUser.requireAdmin();
-        catalogTrackRepository.findById(trackId)
-                .orElseThrow(() -> new NoSuchElementException("Track " + trackId + " not found"))
-                .setVisible(visible);
+        CatalogTrackEntity track = catalogTrackRepository.findById(trackId)
+                .orElseThrow(() -> new NoSuchElementException("Track " + trackId + " not found"));
+        if (visible && track.getTopicsStatus() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The topics of this role are not written yet");
+        }
+        track.setVisible(visible);
     }
 
     @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
