@@ -38,7 +38,7 @@ public class CatalogDraftController {
     }
 
     @PostMapping("/topics/{catalogTopicId}/subtopics/missing")
-    @Operation(summary = "Add the subtopics the AI finds missing in a topic")
+    @Operation(summary = "Add the subtopics the AI finds missing in a topic, to await approval")
     public List<String> addMissingSubtopics(@PathVariable Long catalogTopicId) {
         return catalogDraftService.addMissingSubtopics(catalogTopicId);
     }

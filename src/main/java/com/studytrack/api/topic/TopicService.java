@@ -91,6 +91,7 @@ public class TopicService {
 
     @Transactional
     public TopicResponse replaceTopic(Long topicId, TopicRequest request) {
+        currentUser.requireAdmin("edit a topic");
         TopicEntity topic = findOwnedTopic(topicId);
         String name = request.name().strip();
         if (topicRepository.existsByUserIdAndNameIgnoreCaseAndIdNot(topic.getUserId(), name, topicId)) {
@@ -106,6 +107,7 @@ public class TopicService {
     /** Deletes the topic with all its subtopics and items (database cascade). */
     @Transactional
     public void deleteTopic(Long topicId) {
+        currentUser.requireAdmin("delete a topic");
         topicRepository.delete(findOwnedTopic(topicId));
     }
 

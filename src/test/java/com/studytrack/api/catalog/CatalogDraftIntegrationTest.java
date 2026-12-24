@@ -1,5 +1,7 @@
 package com.studytrack.api.catalog;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.assertj.core.api.Assertions.assertThat;
 import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.llm.FakeLlmClientFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,6 +70,18 @@ class CatalogDraftIntegrationTest {
                 .andExpect(jsonPath("$.length()").value(1));
         mvc.perform(post("/api/v1/admin/catalog/topics/" + topic + "/subtopics/missing"))
                 .andExpect(jsonPath("$").isEmpty());
+
+        // It waits, hidden from learners, until it is approved.
+        mvc.perform(get("/api/v1/admin/catalog/topics/" + topic + "/content"))
+                .andExpect(jsonPath("$[1].pending").value(true))
+                .andExpect(jsonPath("$[1].visible").value(false));
+        long added = id("SELECT id FROM study_track.catalog_subtopics WHERE name = 'Records'");
+        mvc.perform(post("/api/v1/catalog/topics/" + topic + "/enroll")).andExpect(status().is2xxSuccessful());
+        assertThat(id("SELECT COUNT(*) FROM study_track.subtopics WHERE name = 'Records'")).isZero();
+
+        mvc.perform(patch("/api/v1/admin/catalog/subtopics/" + added).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"visible\":true}")).andExpect(status().is2xxSuccessful());
+        assertThat(id("SELECT COUNT(*) FROM study_track.subtopics WHERE name = 'Records'")).isOne();
     }
 
     @Test

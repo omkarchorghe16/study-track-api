@@ -176,7 +176,9 @@ public class CatalogDraftService {
         for (String each : names == null ? List.<String>of() : names) {
             String name = CatalogRoleAi.clean(each, 200);
             if (added.size() < 5 && !name.isEmpty() && duplicates.addIfNew(name)) {
-                catalogSubtopicRepository.save(new CatalogSubtopicEntity(catalogTopicId, null, name, order++));
+                CatalogSubtopicEntity subtopic = new CatalogSubtopicEntity(catalogTopicId, null, name, order++);
+                subtopic.awaitApproval();
+                catalogSubtopicRepository.save(subtopic);
                 added.add(name);
             }
         }

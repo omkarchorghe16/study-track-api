@@ -59,7 +59,7 @@ public class CatalogContentService {
             for (Long parent = subtopic.getParentId(); parent != null; parent = byId.get(parent).getParentId()) {
                 path = byId.get(parent).getName() + " › " + path;
             }
-            return new ContentSubtopic(subtopic.getId(), path, subtopic.isVisible(),
+            return new ContentSubtopic(subtopic.getId(), path, subtopic.isVisible(), subtopic.isPending(),
                     questions.getOrDefault(subtopic.getId(), List.of()).stream()
                             .map(CatalogContentService::toResponse).toList());
         }).toList();
@@ -69,7 +69,15 @@ public class CatalogContentService {
     @Transactional
     public void setSubtopicVisible(Long id, boolean visible) {
         currentUser.requireAdmin();
-        findSubtopic(id).setVisible(visible);
+        CatalogSubtopicEntity subtopic = findSubtopic(id);
+        boolean approved = subtopic.isPending() && visible;
+        subtopic.setVisible(visible);
+        if (approved) {
+            // Its questions could not reach the admin's own copy of the topic while it was waiting.
+            catalogPublisher.addApprovedSubtopic(subtopic,
+                    catalogQuestionRepository.findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(id).stream()
+                            .filter(CatalogQuestionEntity::isOffered).toList());
+        }
     }
 
     /** Also deletes its child subtopics and every question under them. Copies people already have are kept. */

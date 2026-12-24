@@ -10,6 +10,8 @@ section 4 and move here as they are built.
 Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 [`API_ENDPOINTS_IMPORTS_AND_AI.md`](API_ENDPOINTS_IMPORTS_AND_AI.md).
 
+Only an admin may edit, move or delete topics, subtopics and questions (`403` otherwise); a note stays its owner's to change.
+
 ## All endpoints
 
 | Method | Path | Purpose |
@@ -43,7 +45,7 @@ Imports, LLM settings, the catalog and explanations (sections 11–14) are in
 | POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write and publish 10 to 20 questions with AI, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
 | POST | `/api/v1/admin/catalog/questions/preview` | Same body as the import; says per entry `NEW`, `DUPLICATE` or `INVALID`, saves nothing |
 | POST | `/api/v1/admin/catalog/topics/{id}/questions/extract?part=0` | Multipart `file` (.pdf, .docx, .md, .txt, .csv): questions the AI reads in that part, and the number of parts |
-| POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing; returns their names |
+| POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing, hidden until approved (`PATCH .../subtopics/{id}` `{visible: true}`); returns their names |
 | GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Drafts waiting (none are created any more) |
 | PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft |
 | POST | `/api/v1/admin/catalog/drafts/approve` | `{ids}`; publishes and adds them to your own copy of the topic |

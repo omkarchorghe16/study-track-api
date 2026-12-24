@@ -96,6 +96,7 @@ public class SubtopicService {
 
     @Transactional
     public SubtopicResponse replaceSubtopic(Long subtopicId, ReplaceSubtopicRequest request) {
+        currentUser.requireAdmin("edit a subtopic");
         SubtopicEntity subtopic = findOwnedSubtopic(subtopicId);
         subtopic.setName(request.name().strip());
         subtopic.setDescriptionHtml(htmlSanitizer.sanitizeHtml(request.descriptionHtml()));
@@ -108,6 +109,7 @@ public class SubtopicService {
     /** Moves a subtopic under another subtopic of the same topic (or to the top level); never under itself or a descendant. */
     @Transactional
     public SubtopicResponse moveSubtopic(Long subtopicId, MoveSubtopicRequest request) {
+        currentUser.requireAdmin("move a subtopic");
         SubtopicEntity subtopic = findOwnedSubtopic(subtopicId);
         Long newParentId = request.parentId();
         if (newParentId != null) {
@@ -124,6 +126,7 @@ public class SubtopicService {
     /** Deletes the subtopic with its subtopics and all their items (database cascade). */
     @Transactional
     public void deleteSubtopic(Long subtopicId) {
+        currentUser.requireAdmin("delete a subtopic");
         subtopicRepository.delete(findOwnedSubtopic(subtopicId));
     }
 

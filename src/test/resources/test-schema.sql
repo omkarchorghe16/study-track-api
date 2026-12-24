@@ -112,3 +112,5 @@ CREATE TABLE study_track.user_preferred_roles (user_id BIGINT NOT NULL REFERENCE
 ALTER TABLE study_track.catalog_tracks ADD COLUMN topics_status VARCHAR(10);
 ALTER TABLE study_track.catalog_tracks ADD COLUMN topics_message VARCHAR(500);
 ALTER TABLE study_track.catalog_tracks ADD CONSTRAINT ck_catalog_tracks_topics_status CHECK (topics_status IN ('PENDING', 'FAILED'));
+-- V31__add_subtopic_approval.sql
+ALTER TABLE study_track.catalog_subtopics ADD COLUMN pending BOOLEAN NOT NULL DEFAULT FALSE;

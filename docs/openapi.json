@@ -595,6 +595,9 @@
           "path" : {
             "type" : "string"
           },
+          "pending" : {
+            "type" : "boolean"
+          },
           "questions" : {
             "items" : {
               "$ref" : "#/components/schemas/ContentQuestion"
@@ -3518,7 +3521,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Add the subtopics the AI finds missing in a topic",
+        "summary" : "Add the subtopics the AI finds missing in a topic, to await approval",
         "tags" : [ "Catalog drafts" ]
       }
     },

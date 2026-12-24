@@ -12,7 +12,7 @@ public final class CatalogContentDtos {
                                   Difficulty difficulty, QuestionType type, boolean draft, boolean visible) {
     }
 
-    public record ContentSubtopic(Long catalogSubtopicId, String path, boolean visible,
+    public record ContentSubtopic(Long catalogSubtopicId, String path, boolean visible, boolean pending,
                                   List<ContentQuestion> questions) {
     }
 

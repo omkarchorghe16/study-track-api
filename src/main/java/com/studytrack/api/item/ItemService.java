@@ -220,6 +220,7 @@ public class ItemService {
     @Transactional
     public ItemResponse replaceItem(Long itemId, ItemRequest request) {
         StudyItemEntity item = findOwnedItem(itemId);
+        requireAllowedToChange(item, "edit a question");
         SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(request.subtopicId());
         boolean subtopicChanged = !subtopic.getId().equals(item.getSubtopicId());
         applyRequest(item, request, subtopic);
@@ -237,8 +238,16 @@ public class ItemService {
     @Transactional
     public void deleteItem(Long itemId) {
         StudyItemEntity item = findOwnedItem(itemId);
+        requireAllowedToChange(item, "delete a question");
         mediaService.deleteItemMedia(item.getId());
         studyItemRepository.delete(item);
+    }
+
+    /** A note stays its owner's to change; everything else is study content. */
+    private void requireAllowedToChange(StudyItemEntity item, String action) {
+        if (item.getItemType() != ItemType.NOTE) {
+            currentUser.requireAdmin(action);
+        }
     }
 
     private void linkMedia(StudyItemEntity item) {

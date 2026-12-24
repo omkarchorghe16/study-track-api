@@ -60,7 +60,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Add 10 to 20 questions with AI, without repeating the topic's | catalogSubtopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/coverage` | Questions per lowest-level subtopic | catalogTopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/drafts` | Drafts of a catalog topic | catalogTopicId* (path) |  | 200 |
-| POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing` | Add the subtopics the AI finds missing in a topic | catalogTopicId* (path) |  | 200 |
+| POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing` | Add the subtopics the AI finds missing in a topic, to await approval | catalogTopicId* (path) |  | 200 |
 
 ## Catalog explanations (admin)
 

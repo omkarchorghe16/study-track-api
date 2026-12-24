@@ -30,6 +30,10 @@ public class CatalogSubtopicEntity {
     @jakarta.persistence.Column(nullable = false)
     private boolean visible = true;
 
+    /** Added by the AI and not approved yet. */
+    @Column(nullable = false)
+    private boolean pending;
+
     protected CatalogSubtopicEntity() {
     }
 
@@ -44,8 +48,21 @@ public class CatalogSubtopicEntity {
         return visible;
     }
 
+    /** Showing a waiting subtopic approves it. */
     public void setVisible(boolean visible) {
         this.visible = visible;
+        if (visible) {
+            pending = false;
+        }
+    }
+
+    public void awaitApproval() {
+        pending = true;
+        visible = false;
+    }
+
+    public boolean isPending() {
+        return pending;
     }
 
     public Long getId() {

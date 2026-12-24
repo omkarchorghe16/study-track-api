@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.item.ItemService;
+import com.studytrack.api.subtopic.SubtopicDtos.CreateSubtopicRequest;
 import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.topic.TopicService;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,16 @@ class CatalogPublisher {
         this.topicService = topicService;
         this.subtopicService = subtopicService;
         this.itemService = itemService;
+    }
+
+    /** Creates the subtopic in the current user's copy of the topic, if they have one, with its questions. */
+    void addApprovedSubtopic(CatalogSubtopicEntity subtopic, List<CatalogQuestionEntity> questions) {
+        Long topicId = topicService.mapCopiedTopics(List.of(subtopic.getCatalogTopicId())).get(subtopic.getCatalogTopicId());
+        if (topicId != null && subtopic.getParentId() == null
+                && subtopicService.findIdByPath(topicId, List.of(subtopic.getName())) == null) {
+            subtopicService.createSubtopic(new CreateSubtopicRequest(topicId, null, subtopic.getName(), null, null));
+        }
+        addToOwnTopics(questions);
     }
 
     int addToOwnTopics(List<CatalogQuestionEntity> questions) {

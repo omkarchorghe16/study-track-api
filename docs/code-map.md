@@ -71,3 +71,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V28__add_llm_provider_switches.sql` | Which AI providers may be called; Anthropic starts off |
 | `V29__create_user_preferred_roles.sql` | Roles each user picked; their topics come first |
 | `V30__add_role_topics_status.sql` | Whether a new role's topics are still being written, or failed |
+| `V31__add_subtopic_approval.sql` | AI-added subtopics wait for approval |
