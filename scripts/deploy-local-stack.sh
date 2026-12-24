@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the API and the UI images and deploys both, with PostgreSQL, to the local Docker Desktop Kubernetes (namespace dev).
+# Builds the API and the UI images and deploys both to the local Docker Desktop Kubernetes (namespace dev).
 # Usage: bash scripts/deploy-local-stack.sh <local-image-tag>
 # Needs the UI repository next to this one (../study-track-ui, or set UI_REPO), docker, kubectl and curl.
 # (Maven is not needed on the machine: scripts/build-api-jar.sh falls back to a Maven container.)
@@ -39,7 +39,7 @@ docker build -t "study-track-api:${tag}" "$repo_root"
 printf '== Building the UI image (study-track-ui:%s)\n' "$tag"
 docker build -t "study-track-ui:${tag}" "$ui_root"
 
-printf '== Deploying PostgreSQL and the API\n'
+printf '== Deploying the API\n'
 bash "${repo_root}/scripts/deploy-local-k8s.sh" "$tag"
 
 printf '== Deploying the UI\n'

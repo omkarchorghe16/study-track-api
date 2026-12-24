@@ -1,38 +1,16 @@
 # The UI and the API in Docker, using the PostgreSQL on your Mac. Open http://localhost:8088.
 #   mvn -DskipTests package
 #   docker compose -f compose.stack.yaml up --build -d
-# For a separate database inside Docker instead, add --profile bundled-db and set
-# STACK_POSTGRES_URL=jdbc:postgresql://postgres:5432/study_track
 # The UI image is built from the sibling folder ../study-track-ui (change it with UI_CONTEXT in .env).
 # compose.yaml, next to this file, runs only the API.
 name: study-track
 services:
-  postgres:
-    image: postgres:16-alpine
-    profiles: ["bundled-db"]
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-study_track}
-      POSTGRES_USER: ${POSTGRES_USER:-study_track}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   study-track-api:
     build:
       context: .
       dockerfile: Dockerfile
     image: study-track-api:local
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-        required: false
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -40,7 +18,7 @@ services:
     environment:
       SERVER_PORT: 8084
       DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
-      POSTGRES_URL: ${STACK_POSTGRES_URL:-jdbc:postgresql://host.docker.internal:5432/study_track}
+      POSTGRES_URL: jdbc:postgresql://host.docker.internal:5432/study_track
       POSTGRES_USER: ${POSTGRES_USER:-study_track}
       # STACK_DB_PASSWORD is set by scripts/start-local.sh when the API uses the database on this machine.
       POSTGRES_PASSWORD: ${STACK_DB_PASSWORD:-${POSTGRES_PASSWORD:-admin}}
@@ -81,6 +59,3 @@ services:
       - "127.0.0.1:${UI_PORT:-8088}:80"
     environment:
       API_UPSTREAM: http://study-track-api:8084
-
-volumes:
-  pgdata:

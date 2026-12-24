@@ -16,7 +16,6 @@ Content:
 
 - [ ] Questions for empty subtopics of the older roles. About 300 of 387 were still empty when last checked; a Groq
       run fills them in parts, as the free limit allows.
-- [ ] Copy today's AI-written questions to the Docker and Kubernetes databases.
 
 To decide:
 
@@ -27,6 +26,7 @@ To decide:
 
 Done on 2026-12-24:
 
+- [x] One database: Docker and Kubernetes use the Mac's PostgreSQL; their own copies are deleted.
 - [x] Pick several roles on the dashboard; saved per user, shown first, their topics listed first.
 - [x] AI providers can be switched on or off in Settings; Anthropic (paid) is off.
 - [x] Roles have a department; "Add roles" offers the listed roles by department. How to use departments: to decide.
@@ -46,7 +46,7 @@ Upkeep:
 - [ ] Local PostgreSQL accepts connections without checking the password (`trust` in pg_hba.conf). Changing it also
       affects the other apps on that server.
 - [ ] Local PostgreSQL has run out of connections once (limit 100, shared with other apps).
-- [ ] Schedule backups, and back up the Docker and Kubernetes databases too.
+- [ ] Schedule backups.
 - [ ] Mock interview across several topics of a role.
 
 ## Users and progress (asked for on 2026-12-23)

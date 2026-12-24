@@ -20,8 +20,7 @@ Stop all three with `bash scripts/start-local.sh stop`; see what runs with `bash
 
 Pages (add to any app address): `/dashboard`, `/catalog`, `/topics`, `/import`, `/search`, `/settings`, `/admin`, `/practice`, `/saved`.
 
-All three use the `study_track` database on your Mac. Add `--own-db` to `docker` or `k8s` for a separate, empty
-database inside Docker or the cluster (it gets the shared catalog, not your topics).
+All three use the `study_track` database on your Mac, the only database there is.
 
 | Also | Command |
 |---|---|

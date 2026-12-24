@@ -49,7 +49,7 @@ mvn spring-boot:run                              # http://localhost:8084/swagger
 docker compose up --build -d                     # API only (PostgreSQL on the host), reads .env
 bash scripts/start-local.sh k8s|docker|stop|status   # one command for the whole app (also Start-StudyTrack-*.command and .run/)
 docker compose -f compose.stack.yaml up --build -d   # API + UI in Docker on the Mac database (UI at :8088)
-bash scripts/deploy-local-stack.sh dev-1         # both apps + PostgreSQL to Docker Desktop Kubernetes (namespace dev)
+bash scripts/deploy-local-stack.sh dev-1         # both apps to Docker Desktop Kubernetes (namespace dev)
 ```
 
 ## Things to know

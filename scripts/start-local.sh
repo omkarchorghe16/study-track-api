@@ -5,7 +5,6 @@
 #   bash scripts/start-local.sh docker           build and run with Docker Compose: http://localhost:8088
 #   bash scripts/start-local.sh k8s              build and deploy to Docker Desktop Kubernetes (dev): http://localhost:8091
 #   bash scripts/start-local.sh k8s --no-build   start what is already deployed again (fast; no build)
-#   add --own-db to docker or k8s for a separate database inside Docker or the cluster, not the one on your Mac
 #   bash scripts/start-local.sh stop             stop StudyTrack in all three (data is kept, other apps are not touched)
 #   bash scripts/start-local.sh status           what is running
 #
@@ -33,7 +32,7 @@ fail() {
 }
 
 usage() {
-  sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
 }
 
 ensure_docker() {
@@ -109,24 +108,19 @@ copy_media() {
 }
 
 start_k8s() {
-  local build=1 own_db=0 url="http://localhost:8091" option
+  local build=1 url="http://localhost:8091" option
   for option in "$@"; do
     case "$option" in
       --no-build) build=0 ;;
-      --own-db) own_db=1 ;;
       *) fail "Unknown option: ${option}" ;;
     esac
   done
   ensure_docker
   ensure_kubernetes
   ensure_k8s_env_file
-  ((own_db)) || ensure_local_postgres
-  if ((own_db)); then
-    # A copy of the secrets file that points at the in-cluster PostgreSQL; the deploy script reads it.
-    export APP_SECRETS_FILE="${repo_root}/application-k8s-owndb.env"
-    (umask 077 && sed 's|^POSTGRES_URL=.*|POSTGRES_URL=jdbc:postgresql://study-track-postgres:5432/study_track|' "$k8s_env_file" >"$APP_SECRETS_FILE")
-  elif [[ -n "$(env_value LOCAL_DB_PASSWORD)" ]]; then
-    # The database on this machine has its own password; the in-cluster one keeps the one in the secrets file.
+  ensure_local_postgres
+  if [[ -n "$(env_value LOCAL_DB_PASSWORD)" ]]; then
+    # The database on this machine has its own password, which replaces the one in the secrets file.
     export APP_SECRETS_FILE="${repo_root}/application-k8s-hostdb.env"
     (umask 077 && { grep -v '^POSTGRES_PASSWORD=' "$k8s_env_file"; printf 'POSTGRES_PASSWORD=%s\n' "$(env_value LOCAL_DB_PASSWORD)"; } >"$APP_SECRETS_FILE")
   fi
@@ -137,31 +131,21 @@ start_k8s() {
   else
     say "Starting the deployed app again"
     exists deployment/study-track-api || fail "Nothing is deployed yet. Run it once without --no-build."
-    if exists statefulset/study-track-postgres; then
-      kubectl scale --namespace "$namespace" statefulset/study-track-postgres --replicas=1
-    fi
     kubectl scale --namespace "$namespace" deployment/study-track-api deployment/study-track-ui --replicas=1
     kubectl rollout status --namespace "$namespace" --timeout=300s deployment/study-track-api
     kubectl rollout status --namespace "$namespace" --timeout=300s deployment/study-track-ui
   fi
   wait_for_url "${url}/api/v1/status" 120 || fail "The app did not answer on ${url}. See: kubectl logs -n ${namespace} deployment/study-track-api"
-  ((own_db)) || copy_media
+  copy_media
   say "StudyTrack is running: ${url}"
   open_in_browser "$url"
 }
 
 start_docker() {
-  local profile=()
-  if [[ "${1:-}" == "--own-db" ]]; then
-    export STACK_POSTGRES_URL="jdbc:postgresql://postgres:5432/study_track"
-    profile=(--profile bundled-db)
-  elif [[ -n "${1:-}" ]]; then
-    fail "Unknown option: $1"
-  else
-    ensure_local_postgres
-    STACK_DB_PASSWORD="$(env_value LOCAL_DB_PASSWORD)"
-    export STACK_DB_PASSWORD
-  fi
+  [[ -z "${1:-}" ]] || fail "Unknown option: $1"
+  ensure_local_postgres
+  STACK_DB_PASSWORD="$(env_value LOCAL_DB_PASSWORD)"
+  export STACK_DB_PASSWORD
   ensure_docker
   ensure_ui_repo
   say "Building the API"
@@ -172,7 +156,7 @@ start_docker() {
     docker tag "${app}:local" "${app}:previous" 2>/dev/null || true
   done
   say "Building and starting the API and the UI (the first build takes a few minutes)"
-  (cd "$repo_root" && UI_PORT="$ui_port" docker compose -f "$compose_file" ${profile[@]+"${profile[@]}"} up --build -d)
+  (cd "$repo_root" && UI_PORT="$ui_port" docker compose -f "$compose_file" up --build -d)
   docker image prune --force --filter label=com.docker.compose.project=study-track >/dev/null || true
   docker builder prune --all --force --max-used-space 10GB >/dev/null 2>&1 || true
   local url="http://localhost:${ui_port}"
@@ -185,7 +169,7 @@ port_in_use() {
   lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
 }
 
-# Every mode but --own-db needs the PostgreSQL on this Mac. After a crash or restart, Homebrew's PostgreSQL can refuse
+# Every mode needs the PostgreSQL on this Mac. After a crash or restart, Homebrew's PostgreSQL can refuse
 # to start because postmaster.pid names a process id that another program has since taken.
 ensure_local_postgres() {
   command -v pg_isready >/dev/null 2>&1 || return 0
@@ -257,13 +241,13 @@ stop_all() {
   stop_local ui "ng serve"
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     say "Stopping the Docker Compose app (data is kept)"
-    (cd "$repo_root" && docker compose -f "$compose_file" --profile bundled-db stop) || true
+    (cd "$repo_root" && docker compose -f "$compose_file" stop) || true
   fi
   if command -v kubectl >/dev/null 2>&1; then
     say "Stopping StudyTrack in Kubernetes (data is kept)"
     # Only StudyTrack's own workloads: the namespace is shared with other applications.
     local workload
-    for workload in deployment/study-track-ui deployment/study-track-api statefulset/study-track-postgres; do
+    for workload in deployment/study-track-ui deployment/study-track-api; do
       if exists "$workload"; then
         kubectl --context docker-desktop scale --namespace "$namespace" "$workload" --replicas=0
       fi
@@ -280,7 +264,7 @@ show_status() {
   done
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     say "Docker Compose"
-    (cd "$repo_root" && docker compose -f "$compose_file" --profile bundled-db ps) || true
+    (cd "$repo_root" && docker compose -f "$compose_file" ps) || true
   fi
   if command -v kubectl >/dev/null 2>&1; then
     say "Kubernetes (namespace ${namespace})"

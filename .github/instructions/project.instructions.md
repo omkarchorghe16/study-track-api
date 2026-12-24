@@ -151,10 +151,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `postman/StudyTrack-API.postman_collection.json` (environment
   `postman/StudyTrack-Local.postman_environment.json`).
 - Docker Compose (`docker compose up --build -d`, reads `.env`) runs only the API, which connects to PostgreSQL on the host
-  through `host.docker.internal:5432`. `compose.stack.yaml` runs PostgreSQL, the API and the UI (built from the sibling
-  `../study-track-ui`). `k8s/` (namespace `dev`: PostgreSQL StatefulSet, media volume, API deployment and service),
+  through `host.docker.internal:5432`. `compose.stack.yaml` runs the API and the UI (built from the sibling
+  `../study-track-ui`). `k8s/` (namespace `dev`: media volume, API deployment and service),
   `scripts/deploy-local-k8s.sh` and `scripts/deploy-local-stack.sh` are for Docker Desktop only and refuse any other
-  `kubectl` context. The UI image's nginx serves the app and forwards `/api`, so the API is not exposed by its own
+  `kubectl` context. Every mode uses the one `study_track` database on the host's PostgreSQL;
+  do not add a database to Compose or `k8s/`. The UI image's nginx serves the app and forwards `/api`, so the API is not exposed by its own
   ingress; keep `FRONTEND_ORIGIN` equal to the address people open (Compose and `k8s/deployment.yaml` set it). Keep the API at
   one replica (media volume, in-memory explanation queue). `scripts/start-local.sh` (k8s, docker, stop, status) is the one-click entry
   point behind the `Start-StudyTrack-*.command` files and the IntelliJ run configurations in `.run/`; keep them in step with it. It must

@@ -6,14 +6,13 @@ bash scripts/test-restore.sh                 # restores the newest dump into a t
 ```
 
 `backups/` is not in git and is on the same disk as the database: copy it elsewhere to survive a lost disk.
-Nothing runs on a schedule. The Docker and Kubernetes copies have their own databases, which these scripts do not
-back up.
+Nothing runs on a schedule. Docker and Kubernetes use the same database, so this backup covers it; images uploaded
+in Kubernetes stay in the pod's volume and are not included.
 
 ## The database password
 
 The database on this machine uses `LOCAL_DB_PASSWORD` from `.env` (git-ignored). The API, these scripts and
-`scripts/start-local.sh` read it; a saved connection in IntelliJ or pgAdmin needs it typed in. The Docker and
-Kubernetes copies keep their own.
+`scripts/start-local.sh` read it; a saved connection in IntelliJ or pgAdmin needs it typed in.
 
 ## Restore for real
 
