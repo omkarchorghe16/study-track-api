@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 /**
  * Fills an empty catalog from the CSV files in {@code src/main/resources/catalog} (imported in file name order).
  * A catalog that already has tracks only gets the role files ({@code *-role-*.csv}) whose track it lacks, so new
- * roles reach existing databases. Tracks cannot be deleted, only hidden, so an admin's changes are never undone.
+ * roles reach existing databases, hidden until an admin approves them. Tracks cannot be deleted, only hidden, so an admin's changes are never undone.
  */
 @Component
 public class CatalogSeeder implements ApplicationRunner {
@@ -58,7 +58,8 @@ public class CatalogSeeder implements ApplicationRunner {
             if (!empty && !isNewRole(seedFile, content, tracks)) {
                 continue;
             }
-            CatalogImportResponse result = catalogImportService.importCatalogCsv(content);
+            CatalogImportResponse result = empty ? catalogImportService.importShippedCsv(content)
+                    : catalogImportService.importCatalogCsv(content);
             log.info("Seeded catalog from {}: {} tracks, {} topics, {} subtopics, {} rows rejected",
                     seedFile.getFilename(), result.tracksAdded(), result.topicsAdded(), result.subtopicsAdded(),
                     result.rejectedRowCount());

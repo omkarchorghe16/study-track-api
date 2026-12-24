@@ -8,7 +8,7 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 |---|---|---|
 | `POSTGRES_URL` | `jdbc:postgresql://localhost:5432/study_track` | JDBC URL |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | `study_track` / `admin` | Database login (local only) |
-| `SERVER_PORT` | `8083` | HTTP port |
+| `SERVER_PORT` | `8084` | HTTP port |
 | `DB_POOL_SIZE` | `5` | Most database connections one API instance opens (the Mac's PostgreSQL is shared) |
 | `DISCUSSION_DAILY_LIMIT` | `30` | AI chat messages a user may send in 24 hours |
 | `AI_DAILY_LIMIT` | `300` | AI calls a day, all features together; Admin → AI switches overrides it |
@@ -39,7 +39,7 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 Imports log the provider, model and token counts per job. Document text, prompts, LLM answers and API
 keys are never logged.
 
-Google Gemini: `GEMINI_API_KEY` in `.env`, then choose it on the Settings page. `GEMINI_MODEL` (default `gemini-3.6-flash`) and `GEMINI_BASE_URL` override the defaults. It is used for imports, chat and question drafts.
+Google Gemini: `GEMINI_API_KEY` in `.env`, then choose it on the Settings page. `GEMINI_MODEL` (default `gemini-3.6-flash`) and `GEMINI_BASE_URL` override the defaults. It is used for imports, chat and writing catalog questions.
 
 Caching: catalog tracks and subtopic trees are kept in memory (Caffeine) for 10 minutes and cleared by admin changes; catalog answers carry an ETag. `APP_CACHE_ENABLED=false` switches the memory cache off.
 
@@ -49,4 +49,4 @@ Errors are RFC 9457 `application/problem+json` with `message`, `details` and `ti
 
 Quality gates in `mvn verify`: tests (the PostgreSQL migration test needs Docker and is skipped without it), 88% line coverage, SpotBugs with FindSecBugs (`spotbugs-exclude.xml`), architecture rules and the API contract snapshot.
 
-Question bank import (Admin → Question drafts): a JSON array of up to 500 objects with `track`, `topic`, `subtopic` (path with `>`), `type`, `difficulty`, `question`, `options`, `correctOption` (from 0), `answer`, `explanation`, `code`. The subtopic must exist; everything arrives as a draft; a question already there is skipped.
+Question bank import (Admin → Add questions): a JSON array of up to 500 objects with `track`, `topic`, `subtopic` (path with `>`), `type`, `difficulty`, `question`, `options`, `correctOption` (from 0), `answer`, `explanation`, `code`. The subtopic must exist; questions are published at once; a question already there is skipped.

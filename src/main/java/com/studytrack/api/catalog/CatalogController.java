@@ -29,7 +29,7 @@ public class CatalogController {
             track,topic,subtopic_path,question,answer,difficulty,status
             Full-Stack Java Developer,Core Java,Collections,,,
             Full-Stack Java Developer,Core Java,Collections > HashMap,,,
-            Full-Stack Java Developer,Core Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY,DRAFT
+            Full-Stack Java Developer,Core Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY
             Full-Stack Java Developer,Core Java,Multithreading,,,
             Full-Stack Java Developer,Spring Boot,,,,
             """;
@@ -75,7 +75,8 @@ public class CatalogController {
     @GetMapping("/template.csv")
     @Operation(summary = "Download a sample catalog CSV",
             description = "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, "
-                    + "difficulty and status (DRAFT waits for approval) for a question. An admin uploads such a file.")
+                    + "difficulty for a question (published at once). Once the catalog has a role, a new role or topic stays hidden until an "
+                    + "admin shows it. An admin uploads such a file.")
     public ResponseEntity<byte[]> getCsvTemplate() {
         return ResponseEntity.ok()
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))

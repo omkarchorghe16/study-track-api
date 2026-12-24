@@ -70,13 +70,20 @@ sed "s|study-track-api:REPLACE_WITH_LOCAL_TAG|${image}|" "$deployment_file" \
 kubectl rollout restart --namespace dev deployment/study-track-api
 kubectl rollout status --namespace dev deployment/study-track-api
 
+# Keep the Mac's disk in check: the image just deployed and the one before it stay (images in use are kept too).
+{ docker images "${image%:*}" --format '{{.CreatedAt}}|{{.Tag}}' | sort -r | cut -d'|' -f2 \
+    | grep -vxE "<none>|local|previous|${image##*:}" | tail -n +2 || true; } \
+  | while read -r old_tag; do docker rmi "${image%:*}:${old_tag}" >/dev/null 2>&1 || true; done
+# Build cache: drop the least recently used beyond 10 GB, so recent builds are still reused.
+docker builder prune --all --force --max-used-space 10GB >/dev/null 2>&1 || true
+
 port_forward_log="$(mktemp)"
 kubectl port-forward --address 127.0.0.1 --namespace dev \
-  service/study-track-api 18083:80 >"$port_forward_log" 2>&1 &
+  service/study-track-api 18084:80 >"$port_forward_log" 2>&1 &
 port_forward_pid=$!
 
 for attempt in {1..30}; do
-  if grep -Fq 'Forwarding from 127.0.0.1:18083' "$port_forward_log"; then
+  if grep -Fq 'Forwarding from 127.0.0.1:18084' "$port_forward_log"; then
     break
   fi
   if ! kill -0 "$port_forward_pid" 2>/dev/null; then
@@ -87,7 +94,7 @@ for attempt in {1..30}; do
   sleep 1
 done
 
-if ! grep -Fq 'Forwarding from 127.0.0.1:18083' "$port_forward_log"; then
+if ! grep -Fq 'Forwarding from 127.0.0.1:18084' "$port_forward_log"; then
   cat "$port_forward_log" >&2
   printf 'Timed out waiting for Kubernetes port-forward.\n' >&2
   exit 1
@@ -95,7 +102,7 @@ fi
 
 for attempt in {1..30}; do
   if curl --connect-timeout 2 --max-time 5 --fail --silent --output /dev/null \
-    http://127.0.0.1:18083/actuator/health/readiness; then
+    http://127.0.0.1:18084/actuator/health/readiness; then
     printf 'Kubernetes readiness smoke test passed.\n'
     exit 0
   fi

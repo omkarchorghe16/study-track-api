@@ -52,7 +52,7 @@ class QuestionBankIntegrationTest {
     }
 
     @Test
-    void goodEntriesBecomeDraftsAndTheOthersAreReported() throws Exception {
+    void goodEntriesArePublishedAndTheOthersAreReported() throws Exception {
         String good = entry("Collections>Maps", "MULTIPLE_CHOICE", "Which one?",
                 ",\"options\":[\"A\",\"B\"],\"correctOption\":1");
         String printed = entry("Collections › Maps", "CODE_OUTPUT", "What prints?", ",\"code\":\"print(1)\"");
@@ -66,7 +66,7 @@ class QuestionBankIntegrationTest {
                 .andExpect(jsonPath("$.duplicates").value(1))
                 .andExpect(jsonPath("$.rejected.length()").value(3));
 
-        assertThat(jdbc.queryForList("SELECT question FROM study_track.catalog_questions WHERE status = 'DRAFT'",
+        assertThat(jdbc.queryForList("SELECT question FROM study_track.catalog_questions WHERE status = 'PUBLISHED'",
                 String.class)).containsExactlyInAnyOrder("Which one?", "What prints?\n\n```\nprint(1)\n```");
         send("[" + good + "]").andExpect(jsonPath("$.added").value(0)).andExpect(jsonPath("$.duplicates").value(1));
     }

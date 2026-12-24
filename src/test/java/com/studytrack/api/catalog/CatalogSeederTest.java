@@ -24,12 +24,13 @@ class CatalogSeederTest {
     }
 
     @Test
-    void anExistingCatalogGetsOnlyTheRolesItLacksAndTheirQuestionsAsDrafts() throws Exception {
+    void aNewRoleWaitsForApprovalAndItsQuestionsArePublished() throws Exception {
         String tracks = "SELECT COUNT(*) FROM study_track.catalog_tracks";
         String drafts = "SELECT COUNT(*) FROM study_track.catalog_questions WHERE status = 'DRAFT'";
+        String hidden = "SELECT COUNT(*) FROM study_track.catalog_tracks WHERE NOT visible";
         int allTracks = count(tracks);
-        int allDrafts = count(drafts);
-        assertThat(allDrafts).isPositive();
+        assertThat(count(drafts)).isZero();
+        assertThat(count(hidden)).isZero();
 
         Long scrum = jdbc.queryForObject(
                 "SELECT id FROM study_track.catalog_tracks WHERE name = 'Scrum Master'", Long.class);
@@ -38,7 +39,8 @@ class CatalogSeederTest {
         catalogSeeder.run(new DefaultApplicationArguments());
 
         assertThat(count(tracks)).isEqualTo(allTracks);
-        assertThat(count(drafts)).isEqualTo(allDrafts);
-        assertThat(count("SELECT COUNT(*) FROM study_track.catalog_tracks WHERE NOT visible")).isEqualTo(1);
+        assertThat(count(drafts)).isZero();
+        // Product Owner, hidden by hand, and Scrum Master, which is new again.
+        assertThat(count(hidden)).isEqualTo(2);
     }
 }

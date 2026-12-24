@@ -6,7 +6,7 @@ Start PostgreSQL first, and create the database once with `bash scripts/create-l
 
 | Where | Start | App | API docs | API health |
 |---|---|---|---|---|
-| On your Mac | `bash scripts/start-local.sh local` | http://localhost:4201 | http://localhost:8083/swagger-ui.html | http://localhost:8083/actuator/health |
+| On your Mac | `bash scripts/start-local.sh local` | http://localhost:4201 | http://localhost:8084/swagger-ui.html | http://localhost:8084/actuator/health |
 | Docker | `bash scripts/start-local.sh docker` | http://localhost:8088 | http://localhost:8088/swagger-ui.html | http://localhost:8093/actuator/health |
 | Kubernetes (`dev`) | `bash scripts/start-local.sh k8s` | http://localhost:8091 | http://localhost:8091/swagger-ui.html | `kubectl get pods -n dev` |
 
@@ -21,7 +21,7 @@ database inside Docker or the cluster (it gets the shared catalog, not your topi
 
 ## What each mode does
 
-- **local**: builds the API jar, runs it on 8083 and runs `ng serve` on 4201, both in the background (logs and process
+- **local**: builds the API jar, runs it on 8084 and runs `ng serve` on 4201, both in the background (logs and process
   ids in `.run-local/`). Needs Java 21, Maven and Node.js. To run in the foreground instead: `mvn spring-boot:run`
   here and `npm start` in `study-track-ui`.
 - **docker**: `compose.stack.yaml` runs the API and the UI. Uploaded images are shared with the local run (`data/media`).
@@ -54,7 +54,7 @@ Tests run on H2 in PostgreSQL mode with `test-schema.sql`; they need no local da
 
 ## Dashboard, scans and images
 
-- `docker compose -f observability/compose.yaml up -d`, then open http://localhost:3001. It reads the API on 8083
+- `docker compose -f observability/compose.yaml up -d`, then open http://localhost:3001. It reads the API on 8084
   and the Docker copy on 8093.
 - CI scans dependencies, secrets and the image; `.trivyignore` lists the accepted findings and why.
 - Actions → "Publish image" → Run workflow pushes the image to `ghcr.io`. Nothing is deployed from CI.

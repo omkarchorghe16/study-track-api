@@ -10,7 +10,7 @@ Start PostgreSQL first. From the `study-track-api` folder:
 
 | Where | Start | App | API docs | API health |
 |---|---|---|---|---|
-| On your Mac | `bash scripts/start-local.sh local` | http://localhost:4201 | http://localhost:8083/swagger-ui.html | http://localhost:8083/actuator/health |
+| On your Mac | `bash scripts/start-local.sh local` | http://localhost:4201 | http://localhost:8084/swagger-ui.html | http://localhost:8084/actuator/health |
 | Docker | `bash scripts/start-local.sh docker` | http://localhost:8088 | http://localhost:8088/swagger-ui.html | http://localhost:8093/actuator/health |
 | Kubernetes (`dev`) | `bash scripts/start-local.sh k8s` | http://localhost:8091 | http://localhost:8091/swagger-ui.html | `kubectl get pods -n dev` |
 
@@ -48,5 +48,5 @@ Build plan phases 1 to 6 are done. Phase 7 (accounts and deployment) is deferred
 
 - There is no login. Every request acts as user `1`, an admin. Do not expose this API publicly.
 - CI (`.github/workflows/ci.yml`) runs the tests and the docs check; there is no coverage gate.
-- The catalog's starter answers were drafted by AI and should be reviewed.
+- The catalog's answers are written by AI and published without review. Report or correct wrong ones.
 - PDF imports read text only, not images.

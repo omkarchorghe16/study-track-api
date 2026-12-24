@@ -82,7 +82,7 @@ public class CatalogDraftService {
         }).toList();
     }
 
-    /** Asks the admin's LLM for three questions. The call runs outside any database transaction. */
+    /** Asks the admin's LLM for three questions and publishes them. The call runs outside any database transaction. */
     public List<DraftResponse> generate(Long catalogSubtopicId) {
         currentUser.requireAdmin();
         CatalogSubtopicEntity subtopic = catalogSubtopicRepository.findById(catalogSubtopicId)
@@ -111,14 +111,18 @@ public class CatalogDraftService {
         return transaction.execute(status -> {
             List<String> asked = new ArrayList<>(existing.stream().map(each -> normalise(each.getQuestion())).toList());
             List<DraftResponse> drafts = new ArrayList<>();
+            List<CatalogQuestionEntity> published = new ArrayList<>();
             for (GeneratedQuestion each : generated.questions() == null ? List.<GeneratedQuestion>of() : generated.questions()) {
                 if (isUsable(each) && !asked.contains(normalise(each.question()))) {
                     asked.add(normalise(each.question()));
-                    CatalogQuestionEntity saved = catalogQuestionRepository.save(
-                            toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), settings.connection().model()));
-                    drafts.add(toResponse(saved, path));
+                    CatalogQuestionEntity question =
+                            toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), settings.connection().model());
+                    question.publish();
+                    published.add(catalogQuestionRepository.save(question));
+                    drafts.add(toResponse(published.getLast(), path));
                 }
             }
+            catalogPublisher.addToOwnTopics(published);
             return drafts;
         });
     }
