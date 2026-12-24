@@ -50,9 +50,10 @@ public class ItemController {
             @Parameter(description = "Only items with this difficulty") @RequestParam(required = false) Difficulty difficulty,
             @Parameter(description = "Only items with this tag (case-insensitive)") @RequestParam(required = false) String tag,
             @Parameter(description = "Only items with this study status") @RequestParam(required = false) ItemStatus status,
+            @Parameter(description = "true for only multiple choice questions, false for only the others") @RequestParam(required = false) Boolean multipleChoice,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listSubtopicItems(subtopicId, includeSubtopics, difficulty, tag, status, page, size);
+        return itemService.listSubtopicItems(subtopicId, includeSubtopics, difficulty, tag, status, multipleChoice, page, size);
     }
 
     @GetMapping("/topics/{topicId}/items")
@@ -63,15 +64,17 @@ public class ItemController {
             @Parameter(description = "Only items with this difficulty") @RequestParam(required = false) Difficulty difficulty,
             @Parameter(description = "Only items with this tag (case-insensitive)") @RequestParam(required = false) String tag,
             @Parameter(description = "Only items with this study status") @RequestParam(required = false) ItemStatus status,
+            @Parameter(description = "true for only multiple choice questions, false for only the others") @RequestParam(required = false) Boolean multipleChoice,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listTopicItems(topicId, difficulty, tag, status, page, size);
+        return itemService.listTopicItems(topicId, difficulty, tag, status, multipleChoice, page, size);
     }
 
     @GetMapping("/topics/{topicId}/items/next")
     @Operation(summary = "The next question to study", description = "The first one in list order that was not answered and is not done.")
-    public NextItemResponse findNextItem(@PathVariable Long topicId, @RequestParam(required = false) Long subtopicId) {
-        return itemService.findNextItem(topicId, subtopicId);
+    public NextItemResponse findNextItem(@PathVariable Long topicId, @RequestParam(required = false) Long subtopicId,
+                                         @RequestParam(required = false) Boolean multipleChoice) {
+        return itemService.findNextItem(topicId, subtopicId, multipleChoice);
     }
 
     @GetMapping("/items/notes")

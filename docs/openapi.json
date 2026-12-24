@@ -5989,6 +5989,14 @@
             "type" : "string"
           }
         }, {
+          "description" : "true for only multiple choice questions, false for only the others",
+          "in" : "query",
+          "name" : "multipleChoice",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -6248,6 +6256,14 @@
             "type" : "string"
           }
         }, {
+          "description" : "true for only multiple choice questions, false for only the others",
+          "in" : "query",
+          "name" : "multipleChoice",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -6304,6 +6320,13 @@
           "schema" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "multipleChoice",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         } ],
         "responses" : {

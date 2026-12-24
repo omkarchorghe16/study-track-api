@@ -38,6 +38,11 @@ class QuestionAnswerIntegrationTest {
         long first = create("/api/v1/items", question + "\"One?\"}", "questions");
         long second = create("/api/v1/items", question + "\"Two?\"}", "questions");
         String next = "/api/v1/topics/" + topic + "/items/next";
+        String list = "/api/v1/topics/" + topic + "/items";
+        mvc.perform(get(list + "?multipleChoice=true")).andExpect(jsonPath("$.totalItems").value(0));
+        jdbc.update("UPDATE study_track.questions SET difficulty = 'HARD' WHERE id = ?", first);
+        mvc.perform(get(list + "?multipleChoice=false")).andExpect(jsonPath("$.items[0].id").value(second));
+        jdbc.update("UPDATE study_track.questions SET difficulty = 'EASY' WHERE id = ?", first);
         mvc.perform(get(next)).andExpect(jsonPath("$.itemId").value(first));
 
         String answers = "/api/v1/items/" + first + "/answers";

@@ -14,23 +14,30 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
     /**
      * Items of the given subtopics (one subtopic, or a subtopic with all its subtopics); a null difficulty, tag or status means "any". The status is the user's
      * (no progress row counts as NOT_STARTED, which the caller signals with {@code notStarted}).
-     * Ordered by the subtopic's sort order, then the item's.
+     * Easy first, then medium and hard; within each by the
+     * subtopic's sort order, then the item's.
      */
     @Query(value = """
             select i from StudyItemEntity i, SubtopicEntity t
             where t.id = i.subtopicId and i.subtopicId in :subtopicIds
               and (:difficulty is null or i.difficulty = :difficulty)
+              and (:multipleChoice is null or (:multipleChoice = true and i.correctOption is not null)
+                   or (:multipleChoice = false and i.correctOption is null))
               and (:tag is null or exists (select 1 from i.tags t where t.name = :tag))
               and (:status is null
                    or exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId and p.status = :status)
                    or (:notStarted = true and not exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId)))
-            order by t.sortOrder, t.id, i.sortOrder, i.id
+            order by case when i.difficulty = com.studytrack.api.item.Difficulty.EASY then 0
+                          when i.difficulty = com.studytrack.api.item.Difficulty.MEDIUM then 1 else 2 end,
+                     t.sortOrder, t.id, i.sortOrder, i.id
             """, countQuery = """
             select count(i) from StudyItemEntity i
             where i.subtopicId in :subtopicIds
               and (:difficulty is null or i.difficulty = :difficulty)
+              and (:multipleChoice is null or (:multipleChoice = true and i.correctOption is not null)
+                   or (:multipleChoice = false and i.correctOption is null))
               and (:tag is null or exists (select 1 from i.tags t where t.name = :tag))
               and (:status is null
                    or exists (select 1 from ItemProgressEntity p
@@ -39,27 +46,34 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
                               where p.itemId = i.id and p.userId = :userId)))
             """)
     Page<StudyItemEntity> findSubtopicItems(Collection<Long> subtopicIds, Difficulty difficulty, String tag, ItemStatus status,
-                                         boolean notStarted, Long userId, Pageable pageable);
+                                         boolean notStarted, Boolean multipleChoice, Long userId, Pageable pageable);
 
     /**
      * A user's items of one topic (all its subtopics, through {@code questions.topic_id}), with the same
-     * filters as {@link #findSubtopicItems}. Ordered by the subtopic's sort order, then the item's.
+     * filters as {@link #findSubtopicItems}. Easy first, then medium and hard; within each by the
+     * subtopic's sort order, then the item's.
      */
     @Query(value = """
             select i from StudyItemEntity i, SubtopicEntity t
             where t.id = i.subtopicId and i.topicId = :topicId and i.userId = :userId
               and (:difficulty is null or i.difficulty = :difficulty)
+              and (:multipleChoice is null or (:multipleChoice = true and i.correctOption is not null)
+                   or (:multipleChoice = false and i.correctOption is null))
               and (:tag is null or exists (select 1 from i.tags tag where tag.name = :tag))
               and (:status is null
                    or exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId and p.status = :status)
                    or (:notStarted = true and not exists (select 1 from ItemProgressEntity p
                               where p.itemId = i.id and p.userId = :userId)))
-            order by t.sortOrder, t.id, i.sortOrder, i.id
+            order by case when i.difficulty = com.studytrack.api.item.Difficulty.EASY then 0
+                          when i.difficulty = com.studytrack.api.item.Difficulty.MEDIUM then 1 else 2 end,
+                     t.sortOrder, t.id, i.sortOrder, i.id
             """, countQuery = """
             select count(i) from StudyItemEntity i
             where i.topicId = :topicId and i.userId = :userId
               and (:difficulty is null or i.difficulty = :difficulty)
+              and (:multipleChoice is null or (:multipleChoice = true and i.correctOption is not null)
+                   or (:multipleChoice = false and i.correctOption is null))
               and (:tag is null or exists (select 1 from i.tags tag where tag.name = :tag))
               and (:status is null
                    or exists (select 1 from ItemProgressEntity p
@@ -68,7 +82,7 @@ public interface StudyItemRepository extends JpaRepository<StudyItemEntity, Long
                               where p.itemId = i.id and p.userId = :userId)))
             """)
     Page<StudyItemEntity> findTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
-                                           boolean notStarted, Long userId, Pageable pageable);
+                                           boolean notStarted, Boolean multipleChoice, Long userId, Pageable pageable);
 
     /** The user's answers to these items, oldest first. */
     @Query("""

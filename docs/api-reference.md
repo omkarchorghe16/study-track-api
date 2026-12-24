@@ -127,9 +127,9 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/items/{itemId}` | Get an item | itemId* (path) |  | 200 |
 | PUT | `/api/v1/items/{itemId}` | Replace an item | itemId* (path) | ItemRequest | 200 |
 | DELETE | `/api/v1/items/{itemId}` | Delete an item | itemId* (path) |  | 204 |
-| GET | `/api/v1/subtopics/{subtopicId}/items` | List a subtopic's items | subtopicId* (path), includeSubtopics (query), difficulty (query), tag (query), status (query), page (query), size (query) |  | 404 |
-| GET | `/api/v1/topics/{topicId}/items` | List a topic's items | topicId* (path), difficulty (query), tag (query), status (query), page (query), size (query) |  | 404 |
-| GET | `/api/v1/topics/{topicId}/items/next` | The next question to study | topicId* (path), subtopicId (query) |  | 200 |
+| GET | `/api/v1/subtopics/{subtopicId}/items` | List a subtopic's items | subtopicId* (path), includeSubtopics (query), difficulty (query), tag (query), status (query), multipleChoice (query), page (query), size (query) |  | 404 |
+| GET | `/api/v1/topics/{topicId}/items` | List a topic's items | topicId* (path), difficulty (query), tag (query), status (query), multipleChoice (query), page (query), size (query) |  | 404 |
+| GET | `/api/v1/topics/{topicId}/items/next` | The next question to study | topicId* (path), subtopicId (query), multipleChoice (query) |  | 200 |
 
 ## LLM settings
 

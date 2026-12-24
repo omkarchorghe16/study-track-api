@@ -46,7 +46,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/admin/catalog/tracks/{id}/topics` | `{name, description?}`: a topic of the role, visible at once (`409` when it exists) |
 | POST | `/api/v1/topics/{id}/remove`, `/restore` | Anyone: take their own topic out of their list and back; progress is kept |
 | POST | `/api/v1/items/{itemId}/answers` | `{correct}` or `{chosenOption}`; keeps the answer and marks the question done or learning |
-| GET | `/api/v1/topics/{topicId}/items/next?subtopicId=` | The next question not answered or done, with its position |
+| GET | `/api/v1/topics/{topicId}/items/next?subtopicId=&multipleChoice=` | The next question not answered or done, with its position. Item lists come easy first, then medium and hard, and take `multipleChoice` too |
 | GET | `/api/v1/admin/catalog/subtopics/pending` | Every subtopic waiting for approval, with its role, topic and question count |
 | POST | `/api/v1/admin/catalog/subtopics/approve` | `{ids}`; approves them and releases their questions |
 | POST | `/api/v1/admin/catalog/questions/preview` | Same body as the import; says per entry `NEW`, `DUPLICATE` or `INVALID`, saves nothing |

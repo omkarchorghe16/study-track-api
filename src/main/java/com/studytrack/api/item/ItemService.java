@@ -67,38 +67,38 @@ public class ItemService {
      */
     @Transactional(readOnly = true)
     public ItemPageResponse listSubtopicItems(Long subtopicId, boolean includeSubtopics, Difficulty difficulty, String tag,
-                                          ItemStatus status, int page, int size) {
+                                          ItemStatus status, Boolean multipleChoice, int page, int size) {
         SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
         List<Long> subtopicIds = includeSubtopics ? subtopicService.findSubtreeSubtopicIds(subtopic.getId()) : List.of(subtopic.getId());
         String tagName = tag == null || tag.isBlank() ? null : normalizeTag(tag);
         long userId = currentUser.getUserId();
         Page<StudyItemEntity> items = studyItemRepository.findSubtopicItems(subtopicIds, difficulty, tagName, status,
-                status == ItemStatus.NOT_STARTED, userId, PageRequest.of(page, size));
+                status == ItemStatus.NOT_STARTED, multipleChoice, userId, PageRequest.of(page, size));
         return toPage(items, page, size);
     }
 
     /** One page of the items of all the topic's subtopics, ordered by subtopic, then item. */
     @Transactional(readOnly = true)
     public ItemPageResponse listTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
-                                            int page, int size) {
+                                            Boolean multipleChoice, int page, int size) {
         TopicEntity topic = topicService.findOwnedTopic(topicId);
         String tagName = tag == null || tag.isBlank() ? null : normalizeTag(tag);
         Page<StudyItemEntity> items = studyItemRepository.findTopicItems(topic.getId(), difficulty, tagName, status,
-                status == ItemStatus.NOT_STARTED, currentUser.getUserId(), PageRequest.of(page, size));
+                status == ItemStatus.NOT_STARTED, multipleChoice, currentUser.getUserId(), PageRequest.of(page, size));
         return toPage(items, page, size);
     }
 
     /** Where to carry on: in the topic, or in one of its subtopics with everything below it. */
     @Transactional(readOnly = true)
-    public NextItemResponse findNextItem(Long topicId, Long subtopicId) {
+    public NextItemResponse findNextItem(Long topicId, Long subtopicId, Boolean multipleChoice) {
         TopicEntity topic = topicService.findOwnedTopic(topicId);
         long userId = currentUser.getUserId();
         List<StudyItemEntity> items = subtopicId == null
-                ? studyItemRepository.findTopicItems(topic.getId(), null, null, null, false, userId, Pageable.unpaged())
+                ? studyItemRepository.findTopicItems(topic.getId(), null, null, null, false, multipleChoice, userId, Pageable.unpaged())
                         .getContent()
                 : studyItemRepository.findSubtopicItems(
                         subtopicService.findSubtreeSubtopicIds(subtopicService.findOwnedSubtopic(subtopicId).getId()),
-                        null, null, null, false, userId, Pageable.unpaged()).getContent();
+                        null, null, null, false, multipleChoice, userId, Pageable.unpaged()).getContent();
         List<Long> ids = items.stream().map(StudyItemEntity::getId).toList();
         Map<Long, ItemProgressResponse> progress = findProgress(ids);
         Set<Long> answered = findLastAnswers(ids).keySet();
