@@ -31,12 +31,17 @@ import java.util.List;
 @Tag(name = "Catalog", description = "Shared tracks, topics and subtopics that users can copy into their own topics")
 public class CatalogController {
     private static final String CSV_TEMPLATE = """
-            track,topic,subtopic_path,question,answer,difficulty,status
-            Full-Stack Java Developer,Core Java,Collections,,,
-            Full-Stack Java Developer,Core Java,Collections > HashMap,,,
-            Full-Stack Java Developer,Core Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY
-            Full-Stack Java Developer,Core Java,Multithreading,,,
-            Full-Stack Java Developer,Spring Boot,,,,
+            track,topic,subtopic_path,question,answer,difficulty
+            Sample Role (delete these rows),Java,Collections,,,
+            Sample Role (delete these rows),Java,Collections > HashMap,What is the default load factor of a HashMap?,"0.75: the table doubles in size when it is 75% full.",EASY
+            Sample Role (delete these rows),Java,Collections > HashMap,How do you read a value with a fallback?,"Use getOrDefault:
+
+            ```
+            int count = counts.getOrDefault(word, 0);
+            ```",MEDIUM
+            Sample Role (delete these rows),Java,Collections > ArrayList,When is ArrayList slow?,"- Inserting in the middle
+            - Removing from the front",MEDIUM
+            Sample Role (delete these rows),Spring Boot,,,,
             """;
 
     private final CatalogService catalogService;
@@ -109,8 +114,7 @@ public class CatalogController {
     @GetMapping("/template.csv")
     @Operation(summary = "Download a sample catalog CSV",
             description = "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, "
-                    + "difficulty for a question (published at once). Once the catalog has a role, a new role or topic stays hidden until an "
-                    + "admin shows it. An admin uploads such a file.")
+                    + "difficulty for a question. An admin uploads such a file; everything in it is approved and visible at once.")
     public ResponseEntity<byte[]> getCsvTemplate() {
         return ResponseEntity.ok()
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))

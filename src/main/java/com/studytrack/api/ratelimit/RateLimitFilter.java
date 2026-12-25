@@ -40,7 +40,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     /** What follows /api/v1/. Kept as separate simple patterns: one long one invites catastrophic backtracking. */
     private static final List<Pattern> EXPENSIVE = Stream.of(
                     "imports(/.*)?", "discussions(/.*)?", "items/[^/]+/explanation(/.*)?", "items/[^/]+/grade",
-                    "settings/llm/test", "admin/catalog/import", "admin/catalog/questions/import",
+                    "settings/llm/test", "admin/catalog/import", "admin/catalog/documents/preview",
+                    "admin/catalog/questions/import",
                     "admin/catalog/explanations(/.*)?", "admin/catalog/subtopics/[^/]+/drafts",
                     "admin/catalog/topics/[^/]+/subtopics/missing", "admin/catalog/topics/[^/]+/questions/extract",
                     "admin/catalog/roles", "admin/catalog/roles/suggestions", "admin/catalog/roles/[^/]+/topics")

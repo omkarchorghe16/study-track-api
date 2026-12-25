@@ -47,18 +47,24 @@ public class CatalogImportService {
     }
 
     /**
-     * Imports every usable row in one transaction; unusable rows are reported, not fatal. Once the catalog has a
-     * role, a new role or topic arrives hidden until an admin approves it by showing it.
+     * Imports every usable row in one transaction; unusable rows are reported, not fatal. The admin's upload is the
+     * approval: what it adds, and a hidden role or topic it names, is visible at once.
      */
     @Transactional
     public CatalogImportResponse importCatalogCsv(byte[] content) {
-        return importRows(content, catalogTrackRepository.count() > 0);
+        return importRows(content, false);
     }
 
     /** Fills an empty catalog from the shipped files, which need no approval. */
     @Transactional
     public CatalogImportResponse importShippedCsv(byte[] content) {
         return importRows(content, false);
+    }
+
+    /** A role shipped after the catalog was filled: hidden until an admin approves it by showing it. */
+    @Transactional
+    public CatalogImportResponse importNewShippedRole(byte[] content) {
+        return importRows(content, true);
     }
 
     private CatalogImportResponse importRows(byte[] content, boolean needsApproval) {
@@ -97,10 +103,6 @@ public class CatalogImportService {
         }
         if (row.difficulty() != null && parseDifficulty(row.difficulty()) == null) {
             return "difficulty must be EASY, MEDIUM or HARD";
-        }
-        if (row.status() != null && !row.status().strip().equalsIgnoreCase("DRAFT")
-                && !row.status().strip().equalsIgnoreCase("PUBLISHED")) {
-            return "status must be DRAFT, PUBLISHED or empty";
         }
         if (row.track().length() > MAX_TRACK_NAME_LENGTH || row.topic().length() > MAX_TOPIC_NAME_LENGTH) {
             return "track or topic name is longer than " + MAX_TOPIC_NAME_LENGTH + " characters";
@@ -168,6 +170,9 @@ public class CatalogImportService {
         CatalogTrackEntity findOrCreateTrack(String name) {
             CatalogTrackEntity existing = tracksByName.get(keyOf(name));
             if (existing != null) {
+                if (!needsApproval && !existing.isVisible()) {
+                    existing.setVisible(true);
+                }
                 return existing;
             }
             int sortOrder = tracksByName.values().stream().mapToInt(CatalogTrackEntity::getSortOrder).max().orElse(-1) + 1;
@@ -185,6 +190,9 @@ public class CatalogImportService {
                     trackId -> new ArrayList<>(catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId)));
             for (CatalogTopicEntity topic : topics) {
                 if (topic.getName().equalsIgnoreCase(name)) {
+                    if (!needsApproval && !topic.isVisible()) {
+                        topic.setVisible(true);
+                    }
                     return topic;
                 }
             }
@@ -238,6 +246,9 @@ public class CatalogImportService {
                     continue;
                 }
                 if (subtopic.getName().equalsIgnoreCase(name)) {
+                    if (subtopic.isPending()) {
+                        subtopic.setVisible(true);
+                    }
                     return subtopic;
                 }
                 nextSortOrder = Math.max(nextSortOrder, subtopic.getSortOrder() + 1);

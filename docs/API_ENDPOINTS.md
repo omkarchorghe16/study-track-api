@@ -23,7 +23,8 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/topics`, `/catalog/topics/{id}/subtopics` | Browse the shared catalog: tracks, their topics, a topic's subtopic tree |
 | POST | `/api/v1/catalog/topics/{id}/enroll` | Copy a catalog topic, its subtopic tree and its starter questions into the user's own topics |
 | GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |
-| POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV |
+| POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV, approved at once |
+| POST | `/api/v1/admin/catalog/documents/preview?part=0` | Admin only: show a Word file's questions by suggested topic (AI, saves nothing) |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |

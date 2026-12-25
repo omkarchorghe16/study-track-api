@@ -8,7 +8,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 
 | Controller | Package | Endpoints | Tables |
 |---|---|---|---|
-| `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/visibility`, `/tracks/{id}`, `/topics/{id}`, `/tracks/approve`, `/topics/approve` | catalog_* |
+| `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/documents/preview`, `/visibility`, `/tracks/{id}`, `/topics/{id}`, `/tracks/approve`, `/topics/approve` | catalog_* |
 | `StudyGoalController` | `goal` | `/study-goal` |
 | `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
 | `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` |

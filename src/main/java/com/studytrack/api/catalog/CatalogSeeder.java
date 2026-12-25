@@ -59,7 +59,7 @@ public class CatalogSeeder implements ApplicationRunner {
                 continue;
             }
             CatalogImportResponse result = empty ? catalogImportService.importShippedCsv(content)
-                    : catalogImportService.importCatalogCsv(content);
+                    : catalogImportService.importNewShippedRole(content);
             log.info("Seeded catalog from {}: {} tracks, {} topics, {} subtopics, {} rows rejected",
                     seedFile.getFilename(), result.tracksAdded(), result.topicsAdded(), result.subtopicsAdded(),
                     result.rejectedRowCount());

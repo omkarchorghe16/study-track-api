@@ -267,11 +267,25 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void anAdminUploadShowsWhatItAddsAndWhatItNames() throws Exception {
+        mvc.perform(importRequest("Upload role,Upload topic,Basics,What is it?,A test.")).andExpect(status().isOk());
+        String hidden = "SELECT COUNT(*) FROM study_track.catalog_tracks WHERE name = 'Upload role' AND NOT visible";
+        assertEquals(0, jdbcTemplate.queryForObject(hidden, Integer.class));
+
+        jdbcTemplate.update("UPDATE study_track.catalog_tracks SET visible = FALSE WHERE name = 'Upload role'");
+        mvc.perform(importRequest("upload role,Upload topic,Basics,,")).andExpect(status().isOk());
+        assertEquals(0, jdbcTemplate.queryForObject(hidden, Integer.class));
+    }
+
+    @Test
     void servesACsvTemplate() throws Exception {
         mvc.perform(get("/api/v1/catalog/template.csv"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("catalog-template.csv")))
-                .andExpect(content().string(org.hamcrest.Matchers.startsWith("track,topic,subtopic_path")));
+                .andExpect(content().string(org.hamcrest.Matchers.startsWith("track,topic,subtopic_path")))
+                .andDo(result -> mvc.perform(importRequest(result.getResponse().getContentAsString()))
+                        .andExpect(jsonPath("$.rejectedRowCount").value(0))
+                        .andExpect(jsonPath("$.questionsAdded").value(3)));
     }
 
     @Test

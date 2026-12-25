@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,20 +36,36 @@ import java.io.IOException;
 @Tag(name = "Catalog admin", description = "Changing the shared catalog (admin only)")
 public class CatalogAdminController {
     private final CatalogAdminService catalogAdminService;
+    private final DocumentPreviewService documentPreviewService;
 
-    public CatalogAdminController(CatalogAdminService catalogAdminService) {
+    public CatalogAdminController(CatalogAdminService catalogAdminService,
+                                  DocumentPreviewService documentPreviewService) {
         this.catalogAdminService = catalogAdminService;
+        this.documentPreviewService = documentPreviewService;
     }
 
     @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Import tracks, topics and subtopics from a CSV",
             description = "Columns: track, topic, optional subtopic_path, and optional question, answer, difficulty (a starter "
-                    + "question under that subtopic). Adds what is missing; existing rows and "
-                    + "user data are never changed or deleted. Rows without a track or topic are reported, not imported.")
+                    + "question under that subtopic). Everything is approved and visible at once; a hidden role or "
+                    + "topic the file names is shown. Adds what is missing; nothing is deleted and user data is not changed. Rows without a track or topic are reported, not imported.")
     @ApiResponse(responseCode = "400", description = "Not a readable CSV (for example an unclosed quote)")
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")
     public CatalogImportResponse importCatalogCsv(@RequestPart("file") MultipartFile file) throws IOException {
         return catalogAdminService.importCatalogCsv(file.getBytes());
+    }
+
+    @PostMapping(path = "/documents/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Read one part of a Word document with AI and show its questions by topic",
+            description = "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. "
+                    + "Pictures are inside the HTML as data URIs.")
+    @ApiResponse(responseCode = "403", description = "The current user is not an admin")
+    @ApiResponse(responseCode = "409", description = "AI is off or not set up")
+    @ApiResponse(responseCode = "415", description = "Not a .docx file")
+    @ApiResponse(responseCode = "424", description = "The AI provider failed or gave no usable answer")
+    public DocumentPreviewDtos.DocumentPreviewResponse previewDocument(@RequestPart("file") MultipartFile file,
+            @RequestParam(defaultValue = "0") int part) {
+        return documentPreviewService.preview(file, part);
     }
 
     @GetMapping("/visibility")

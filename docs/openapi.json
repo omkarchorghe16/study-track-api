@@ -862,6 +862,21 @@
         },
         "type" : "object"
       },
+      "DocumentPreviewResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PreviewItem"
+            },
+            "type" : "array"
+          },
+          "parts" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "DraftCountResponse" : {
         "properties" : {
           "drafts" : {
@@ -1882,6 +1897,35 @@
           "total" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PreviewItem" : {
+        "properties" : {
+          "answerHtml" : {
+            "type" : "string"
+          },
+          "newSubtopic" : {
+            "type" : "boolean"
+          },
+          "newTopic" : {
+            "type" : "boolean"
+          },
+          "questionHtml" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "subtopic" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -2955,6 +2999,82 @@
         "tags" : [ "AI controls" ]
       }
     },
+    "/api/v1/admin/catalog/documents/preview" : {
+      "post" : {
+        "description" : "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. Pictures are inside the HTML as data URIs.",
+        "operationId" : "previewDocument",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "part",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentPreviewResponse"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentPreviewResponse"
+                }
+              }
+            },
+            "description" : "AI is off or not set up"
+          },
+          "415" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentPreviewResponse"
+                }
+              }
+            },
+            "description" : "Not a .docx file"
+          },
+          "424" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentPreviewResponse"
+                }
+              }
+            },
+            "description" : "The AI provider failed or gave no usable answer"
+          }
+        },
+        "summary" : "Read one part of a Word document with AI and show its questions by topic",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
     "/api/v1/admin/catalog/drafts/approve" : {
       "post" : {
         "operationId" : "approve",
@@ -3146,7 +3266,7 @@
     },
     "/api/v1/admin/catalog/import" : {
       "post" : {
-        "description" : "Columns: track, topic, optional subtopic_path, and optional question, answer, difficulty (a starter question under that subtopic). Adds what is missing; existing rows and user data are never changed or deleted. Rows without a track or topic are reported, not imported.",
+        "description" : "Columns: track, topic, optional subtopic_path, and optional question, answer, difficulty (a starter question under that subtopic). Everything is approved and visible at once; a hidden role or topic the file names is shown. Adds what is missing; nothing is deleted and user data is not changed. Rows without a track or topic are reported, not imported.",
         "operationId" : "importCatalogCsv",
         "requestBody" : {
           "content" : {
@@ -4254,7 +4374,7 @@
     },
     "/api/v1/catalog/template.csv" : {
       "get" : {
-        "description" : "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, difficulty for a question (published at once). Once the catalog has a role, a new role or topic stays hidden until an admin shows it. An admin uploads such a file.",
+        "description" : "Columns: track, topic, subtopic_path (levels separated by \">\"), and optionally question, answer, difficulty for a question. An admin uploads such a file; everything in it is approved and visible at once.",
         "operationId" : "getCsvTemplate",
         "responses" : {
           "200" : {

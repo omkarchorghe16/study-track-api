@@ -1179,6 +1179,44 @@
           ]
         },
         {
+          "name": "Preview Word document (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/catalog/documents/preview?part=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "catalog",
+                "documents",
+                "preview"
+              ],
+              "query": [
+                {
+                  "key": "part",
+                  "value": "0"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Read one part of a .docx with AI. Saves nothing."
+          }
+        },
+        {
           "name": "List my roles",
           "request": {
             "method": "GET",
