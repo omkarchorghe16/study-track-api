@@ -28,6 +28,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET, POST | `/api/v1/documents` | My files with their topics; upload one (.docx, .pdf, .md, .txt) |
 | GET, DELETE | `/api/v1/documents/{id}` | Read or delete a file |
 | GET | `/api/v1/documents/{id}/file` | The original file |
+| GET | `/api/v1/admin/catalog/questions?search=&page=&size=` | Admin only: questions matching every word in any order, over role, topic, subtopic and question |
 | GET | `/api/v1/admin/catalog/subtopics` | Admin only: every subtopic with role, topic, path and question count |
 | POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV, approved at once |
 | POST | `/api/v1/admin/catalog/documents/preview?part=0` | Admin only: show a Word or PDF file's questions by suggested topic (AI, saves nothing) |

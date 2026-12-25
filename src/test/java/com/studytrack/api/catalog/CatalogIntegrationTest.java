@@ -267,6 +267,23 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void findsQuestionsByWordsInAnyOrderOnePageAtATime() throws Exception {
+        mvc.perform(importRequest("Searched role,Searched topic,Zebra part,How does a walrus sleep?,On ice."))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/admin/catalog/questions").param("search", "walrus zebra SEARCHED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].path").value("Zebra part"))
+                .andExpect(jsonPath("$.items[0].question").value("How does a walrus sleep?"));
+        mvc.perform(get("/api/v1/admin/catalog/questions").param("search", "walrus giraffe"))
+                .andExpect(jsonPath("$.totalItems").value(0));
+        mvc.perform(get("/api/v1/admin/catalog/questions").param("search", "walrus").param("page", "1"))
+                .andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get("/api/v1/admin/catalog/questions")).andExpect(jsonPath("$.totalItems").value(0));
+    }
+
+    @Test
     void listsEverySubtopicWithItsPathAndQuestions() throws Exception {
         mvc.perform(importRequest("Listed role,Listed topic,Outer > Inner,What is it?,A test.")).andExpect(status().isOk());
 

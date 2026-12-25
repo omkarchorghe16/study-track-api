@@ -22,6 +22,15 @@ public final class CatalogContentDtos {
                               boolean pending, boolean leaf, long questions) {
     }
 
+    /** One question found by a search, with where it sits. */
+    public record FoundQuestion(Long id, String role, String topic, String path, String question, String answer,
+                                boolean draft) {
+    }
+
+    /** @param totalItems how many questions match, over all pages */
+    public record FoundQuestions(List<FoundQuestion> items, long totalItems) {
+    }
+
     public record PendingSubtopic(Long catalogSubtopicId, String role, String topic, String name, long questions) {
     }
 

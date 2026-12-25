@@ -1278,6 +1278,48 @@
         },
         "type" : "object"
       },
+      "FoundQuestion" : {
+        "properties" : {
+          "answer" : {
+            "type" : "string"
+          },
+          "draft" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FoundQuestions" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FoundQuestion"
+            },
+            "type" : "array"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "GradeRequest" : {
         "properties" : {
           "answer" : {
@@ -3449,6 +3491,52 @@
         },
         "summary" : "Import tracks, topics and subtopics from a CSV",
         "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/questions" : {
+      "get" : {
+        "operationId" : "searchQuestions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoundQuestions"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Questions matching every word, in any order, one page at a time",
+        "tags" : [ "Catalog content" ]
       }
     },
     "/api/v1/admin/catalog/questions/import" : {

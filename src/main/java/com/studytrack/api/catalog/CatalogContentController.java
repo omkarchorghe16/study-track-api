@@ -6,6 +6,7 @@ import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.ApproveSubtopicsRequest;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
+import com.studytrack.api.catalog.CatalogContentDtos.FoundQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.SyncResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,9 +34,12 @@ import java.util.List;
 @Tag(name = "Catalog content", description = "Manage catalog subtopics and questions, and send new ones to topics")
 public class CatalogContentController {
     private final CatalogContentService contentService;
+    private final CatalogQuestionSearchService searchService;
     private final CatalogSyncService syncService;
 
-    public CatalogContentController(CatalogContentService contentService, CatalogSyncService syncService) {
+    public CatalogContentController(CatalogContentService contentService, CatalogSyncService syncService,
+                                    CatalogQuestionSearchService searchService) {
+        this.searchService = searchService;
         this.contentService = contentService;
         this.syncService = syncService;
     }
@@ -43,6 +48,14 @@ public class CatalogContentController {
     @Operation(summary = "Subtopics and questions of a catalog topic, hidden ones included")
     public List<ContentSubtopic> listContent(@PathVariable Long catalogTopicId) {
         return contentService.listContent(catalogTopicId);
+    }
+
+    @GetMapping("/admin/catalog/questions")
+    @Operation(summary = "Questions matching every word, in any order, one page at a time")
+    public FoundQuestions searchQuestions(@RequestParam(defaultValue = "") String search,
+                                          @RequestParam(defaultValue = "0") int page,
+                                          @RequestParam(defaultValue = "10") int size) {
+        return searchService.search(search, page, size);
     }
 
     @GetMapping("/admin/catalog/subtopics")
