@@ -150,13 +150,16 @@ start_docker() {
   ensure_ui_repo
   say "Building the API"
   bash "${repo_root}/scripts/build-api-jar.sh"
-  # Keep the images of the last run as ":previous"; anything older is removed after the build.
+  # Keep the images of the last run as ":previous"; the cleanup after the build keeps at most one older image.
   local app
   for app in study-track-api study-track-ui; do
     docker tag "${app}:local" "${app}:previous" 2>/dev/null || true
   done
   say "Building and starting the API and the UI (the first build takes a few minutes)"
   (cd "$repo_root" && UI_PORT="$ui_port" docker compose -f "$compose_file" up --build -d)
+  for app in study-track-api study-track-ui; do
+    bash "${repo_root}/scripts/prune-old-images.sh" "$app" || true
+  done
   docker image prune --force --filter label=com.docker.compose.project=study-track >/dev/null || true
   docker builder prune --all --force --max-used-space 10GB >/dev/null 2>&1 || true
   local url="http://localhost:${ui_port}"

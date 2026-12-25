@@ -36,8 +36,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Shows an admin what a Word document holds: its questions and answers with their formatting, and the topic and
- * subtopic the AI suggests for each. One AI call per part. Saves nothing, so pictures travel inside the answer.
+ * Shows an admin what a Word or PDF document holds: its questions and answers with their formatting, and the topic and
+ * subtopic the AI suggests for each. One AI call per part. Saves nothing, so Word pictures travel inside the answer;
+ * a PDF gives its text only.
  * Admin only.
  */
 @Service
@@ -91,7 +92,13 @@ public class DocumentPreviewService {
     public DocumentPreviewResponse preview(MultipartFile file, int part) {
         currentUser.requireAdmin();
         List<String> pictures = new ArrayList<>();
-        List<Block> blocks = readBlocks(file, pictures);
+        byte[] content = readBytes(file);
+        ImportFileType type = ImportFileType.detectFileType(file.getOriginalFilename(), content)
+                .filter(detected -> detected == ImportFileType.DOCX || detected == ImportFileType.PDF)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "Only Word (.docx) and PDF files can be read"));
+        boolean pdf = type == ImportFileType.PDF;
+        List<Block> blocks = readBlocks(type, content, pictures);
         List<int[]> parts = splitParts(blocks);
         if (part < 0 || part >= parts.size()) {
             throw new IllegalArgumentException("The document has " + parts.size() + " parts");
@@ -115,8 +122,8 @@ public class DocumentPreviewService {
         Set<Integer> used = new HashSet<>();
         for (FoundItem item : found.items() == null ? List.<FoundItem>of() : found.items()) {
             Set<Integer> code = new HashSet<>(orEmpty(item.code()));
-            String question = buildHtml(claim(item.question(), from, to, used), code, blocks, pictures);
-            String answer = buildHtml(claim(item.answer(), from, to, used), code, blocks, pictures);
+            String question = buildHtml(claim(item.question(), from, to, used), code, blocks, pictures, pdf);
+            String answer = buildHtml(claim(item.answer(), from, to, used), code, blocks, pictures, pdf);
             if (question != null) {
                 items.add(describeItem(item, question, answer, topics));
             }
@@ -127,7 +134,7 @@ public class DocumentPreviewService {
                 left.add(index);
             }
         }
-        String unplaced = buildHtml(left, Set.of(), blocks, pictures);
+        String unplaced = buildHtml(left, Set.of(), blocks, pictures, pdf);
         if (unplaced != null) {
             items.add(new PreviewItem(null, null, false, false, List.of(), null, unplaced));
         }
@@ -173,7 +180,8 @@ public class DocumentPreviewService {
     }
 
     /** Joins the blocks, turning a run of code blocks into one code box, then cleans and adds the pictures. */
-    private String buildHtml(List<Integer> numbers, Set<Integer> code, List<Block> blocks, List<String> pictures) {
+    private String buildHtml(List<Integer> numbers, Set<Integer> code, List<Block> blocks, List<String> pictures,
+                             boolean pdf) {
         StringBuilder html = new StringBuilder();
         List<String> codeLines = new ArrayList<>();
         for (int number : numbers) {
@@ -186,7 +194,9 @@ public class DocumentPreviewService {
             html.append(block);
         }
         appendCode(html, codeLines);
-        String clean = htmlSanitizer.sanitizeHtml(html.toString());
+        // A PDF has no paragraphs, only printed lines; lines that follow each other are one paragraph.
+        String joined = pdf ? html.toString().replace("</p><p>", "<br>") : html.toString();
+        String clean = htmlSanitizer.sanitizeHtml(joined);
         if (clean == null) {
             return null;
         }
@@ -249,21 +259,20 @@ public class DocumentPreviewService {
         return parts;
     }
 
-    private List<Block> readBlocks(MultipartFile file, List<String> pictures) {
-        byte[] content;
+    private static byte[] readBytes(MultipartFile file) {
         try {
-            content = file.getBytes();
+            return file.getBytes();
         } catch (IOException exception) {
             throw new UncheckedIOException("Could not read the uploaded file", exception);
         }
-        if (ImportFileType.detectFileType(file.getOriginalFilename(), content).orElse(null) != ImportFileType.DOCX) {
-            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Only Word (.docx) files can be read");
-        }
+    }
+
+    private List<Block> readBlocks(ImportFileType type, byte[] content, List<String> pictures) {
         List<DocumentParser.DocumentBlock> parsed;
         try {
-            parsed = documentParser.parseDocument(ImportFileType.DOCX, content, (bytes, altText) ->
-                    ImageType.detectImageType(bytes).map(type -> {
-                        pictures.add("<img src=\"data:" + type.contentType() + ";base64,"
+            parsed = documentParser.parseDocument(type, content, (bytes, altText) ->
+                    ImageType.detectImageType(bytes).map(image -> {
+                        pictures.add("<img src=\"data:" + image.contentType() + ";base64,"
                                 + Base64.getEncoder().encodeToString(bytes) + "\" alt=\"\">");
                         return (long) pictures.size() - 1;
                     })).blocks();
@@ -272,6 +281,12 @@ public class DocumentPreviewService {
         }
         List<Block> blocks = new ArrayList<>();
         for (DocumentParser.DocumentBlock block : parsed) {
+            if (type == ImportFileType.PDF) {
+                // The parser gives a page at a time, headed "[Page n]"; a question needs its own lines.
+                block.content().lines().skip(1).filter(line -> !line.isBlank())
+                        .forEach(line -> blocks.add(new Block("<p>" + Entities.escape(line.strip()) + "</p>", false)));
+                continue;
+            }
             Element body = Jsoup.parseBodyFragment(block.content()).body();
             Element first = body.childrenSize() == 1 ? body.child(0) : null;
             // A numbered list often holds one question per item, so each item is a block of its own.

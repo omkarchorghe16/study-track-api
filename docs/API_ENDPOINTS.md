@@ -29,7 +29,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET, DELETE | `/api/v1/documents/{id}` | Read or delete a file |
 | GET | `/api/v1/documents/{id}/file` | The original file |
 | POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV, approved at once |
-| POST | `/api/v1/admin/catalog/documents/preview?part=0` | Admin only: show a Word file's questions by suggested topic (AI, saves nothing) |
+| POST | `/api/v1/admin/catalog/documents/preview?part=0` | Admin only: show a Word or PDF file's questions by suggested topic (AI, saves nothing) |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |

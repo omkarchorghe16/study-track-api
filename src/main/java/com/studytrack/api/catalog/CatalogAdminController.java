@@ -56,12 +56,12 @@ public class CatalogAdminController {
     }
 
     @PostMapping(path = "/documents/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Read one part of a Word document with AI and show its questions by topic",
+    @Operation(summary = "Read one part of a Word or PDF document with AI and show its questions by topic",
             description = "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. "
-                    + "Pictures are inside the HTML as data URIs.")
+                    + "Word pictures are inside the HTML as data URIs; a PDF gives its text only.")
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")
     @ApiResponse(responseCode = "409", description = "AI is off or not set up")
-    @ApiResponse(responseCode = "415", description = "Not a .docx file")
+    @ApiResponse(responseCode = "415", description = "Not a .docx or .pdf file")
     @ApiResponse(responseCode = "424", description = "The AI provider failed or gave no usable answer")
     public DocumentPreviewDtos.DocumentPreviewResponse previewDocument(@RequestPart("file") MultipartFile file,
             @RequestParam(defaultValue = "0") int part) {

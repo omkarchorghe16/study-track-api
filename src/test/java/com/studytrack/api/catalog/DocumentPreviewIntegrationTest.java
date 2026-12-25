@@ -12,6 +12,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -65,7 +67,22 @@ class DocumentPreviewIntegrationTest {
     }
 
     @Test
-    void refusesAFileThatIsNotWord() throws Exception {
+    void readsAPdfLineByLineAndJoinsTheLinesOfAnAnswer() throws Exception {
+        llm.answerWith(request -> """
+                {"items":[{"question":[0],"answer":[1,2],"code":[],"topic":"Preview topic","subtopic":"Maps"}]}""");
+        MockMultipartFile pdf = new MockMultipartFile("file", "notes.pdf", "application/pdf",
+                TestDocuments.pdfWithPages(List.of("What is a map?", "It stores keys", "and values.")));
+
+        String body = mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(pdf))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].questionHtml").value("<p>What is a map?</p>"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertTrue(body.contains("<p>It stores keys<br>and values.</p>"), body);
+    }
+
+    @Test
+    void refusesAFileThatIsNotWordOrPdf() throws Exception {
         mvc.perform(multipart("/api/v1/admin/catalog/documents/preview")
                         .file(new MockMultipartFile("file", "notes.txt", "text/plain", "Hello".getBytes())))
                 .andExpect(status().isUnsupportedMediaType());

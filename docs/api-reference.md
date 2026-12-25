@@ -31,7 +31,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| POST | `/api/v1/admin/catalog/documents/preview` | Read one part of a Word document with AI and show its questions by topic | part (query) | object | 403, 409, 415, 424 |
+| POST | `/api/v1/admin/catalog/documents/preview` | Read one part of a Word or PDF document with AI and show its questions by topic | part (query) | object | 403, 409, 415, 424 |
 | POST | `/api/v1/admin/catalog/import` | Import tracks, topics and subtopics from a CSV |  | object | 400, 403 |
 | POST | `/api/v1/admin/catalog/topics/approve` | Approve several topics at once |  | ApproveIdsRequest | 204 |
 | PUT | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Rename a catalog topic, and your copy of it | catalogTopicId* (path) | RenameTopicRequest | 204, 409 |

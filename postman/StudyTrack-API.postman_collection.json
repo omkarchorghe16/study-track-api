@@ -1385,7 +1385,7 @@
           ]
         },
         {
-          "name": "Preview Word document (admin)",
+          "name": "Preview Word or PDF document (admin)",
           "request": {
             "method": "POST",
             "header": [],
@@ -1419,7 +1419,7 @@
                 }
               ]
             },
-            "description": "Read one part of a .docx with AI. Saves nothing."
+            "description": "Read one part of a .docx or .pdf with AI. Saves nothing."
           }
         },
         {

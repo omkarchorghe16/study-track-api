@@ -31,6 +31,8 @@ All three use the `study_track` database on your Mac, the only database there is
   not copied back. `k8s --no-build` starts what is already deployed.
 - The first Kubernetes start creates `application-k8s.env` (git-ignored) from the example and takes the AI keys from
   `.env`. Edit it to change a value, then start again.
+- Each app keeps at most one image older than the current one, counting Docker and Kubernetes together
+  (`scripts/prune-old-images.sh`, run by both deploys). When both run, the second image is the other one's build.
 - Restarting any API marks imports that are still running in the same database as failed.
 
 ## Troubleshooting

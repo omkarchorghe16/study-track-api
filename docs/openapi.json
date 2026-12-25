@@ -3114,7 +3114,7 @@
     },
     "/api/v1/admin/catalog/documents/preview" : {
       "post" : {
-        "description" : "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. Pictures are inside the HTML as data URIs.",
+        "description" : "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. Word pictures are inside the HTML as data URIs; a PDF gives its text only.",
         "operationId" : "previewDocument",
         "parameters" : [ {
           "in" : "query",
@@ -3171,7 +3171,7 @@
                 }
               }
             },
-            "description" : "Not a .docx file"
+            "description" : "Not a .docx or .pdf file"
           },
           "424" : {
             "content" : {
@@ -3184,7 +3184,7 @@
             "description" : "The AI provider failed or gave no usable answer"
           }
         },
-        "summary" : "Read one part of a Word document with AI and show its questions by topic",
+        "summary" : "Read one part of a Word or PDF document with AI and show its questions by topic",
         "tags" : [ "Catalog admin" ]
       }
     },
