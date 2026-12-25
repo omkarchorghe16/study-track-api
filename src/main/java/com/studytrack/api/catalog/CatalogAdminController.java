@@ -1,6 +1,10 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogDtos.AddTopicRequest;
+import com.studytrack.api.catalog.CatalogDtos.AddSubtopicRequest;
+import com.studytrack.api.catalog.CatalogDtos.RenameTopicRequest;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
 import com.studytrack.api.catalog.CatalogDtos.ApproveIdsRequest;
@@ -58,6 +62,29 @@ public class CatalogAdminController {
     @Operation(summary = "Show or hide a track")
     public void setTrackVisible(@PathVariable Long trackId, @Valid @RequestBody VisibilityRequest request) {
         catalogAdminService.setTrackVisible(trackId, request.visible());
+    }
+
+    @PutMapping("/topics/{catalogTopicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Rename a catalog topic, and your copy of it")
+    @ApiResponse(responseCode = "409", description = "A topic with this name already exists")
+    public void renameTopic(@PathVariable Long catalogTopicId, @Valid @RequestBody RenameTopicRequest request) {
+        catalogAdminService.renameTopic(catalogTopicId, request.name());
+    }
+
+    @DeleteMapping("/topics/{catalogTopicId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete a topic from the catalog; copies people have are kept")
+    public void deleteTopic(@PathVariable Long catalogTopicId) {
+        catalogAdminService.deleteTopic(catalogTopicId);
+    }
+
+    @PostMapping("/topics/{catalogTopicId}/subtopics")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Add a subtopic to a catalog topic, visible at once")
+    @ApiResponse(responseCode = "409", description = "The topic already has a subtopic with this name")
+    public void addSubtopic(@PathVariable Long catalogTopicId, @Valid @RequestBody AddSubtopicRequest request) {
+        catalogAdminService.addSubtopic(catalogTopicId, request.name());
     }
 
     @PostMapping("/tracks/approve")

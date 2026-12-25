@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -42,8 +43,8 @@ public class CatalogWritingController {
 
     @DeleteMapping("/{trackId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Stop a role's jobs after the call each is waiting for")
-    public void stop(@PathVariable Long trackId) {
-        catalogWritingService.stop(trackId);
+    @Operation(summary = "Stop a role's jobs, or one topic's, after the call each is waiting for; what is written is kept")
+    public void stop(@PathVariable Long trackId, @RequestParam(required = false) Long topicId) {
+        catalogWritingService.stop(trackId, topicId);
     }
 }

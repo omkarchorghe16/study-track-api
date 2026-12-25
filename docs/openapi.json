@@ -15,6 +15,17 @@
         "required" : [ "roles" ],
         "type" : "object"
       },
+      "AddSubtopicRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "AddTopicRequest" : {
         "properties" : {
           "description" : {
@@ -1913,6 +1924,17 @@
         },
         "type" : "object"
       },
+      "RenameTopicRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "ReplaceSubtopicRequest" : {
         "properties" : {
           "descriptionHtml" : {
@@ -3562,6 +3584,25 @@
       }
     },
     "/api/v1/admin/catalog/topics/{catalogTopicId}" : {
+      "delete" : {
+        "operationId" : "deleteTopic_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a topic from the catalog; copies people have are kept",
+        "tags" : [ "Catalog admin" ]
+      },
       "patch" : {
         "operationId" : "setTopicVisible",
         "parameters" : [ {
@@ -3589,6 +3630,38 @@
           }
         },
         "summary" : "Show or hide a catalog topic",
+        "tags" : [ "Catalog admin" ]
+      },
+      "put" : {
+        "operationId" : "renameTopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RenameTopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "409" : {
+            "description" : "A topic with this name already exists"
+          }
+        },
+        "summary" : "Rename a catalog topic, and your copy of it",
         "tags" : [ "Catalog admin" ]
       }
     },
@@ -3765,6 +3838,40 @@
         },
         "summary" : "Read questions from a document with AI",
         "tags" : [ "Question bank" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics" : {
+      "post" : {
+        "operationId" : "addSubtopic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddSubtopicRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          },
+          "409" : {
+            "description" : "The topic already has a subtopic with this name"
+          }
+        },
+        "summary" : "Add a subtopic to a catalog topic, visible at once",
+        "tags" : [ "Catalog admin" ]
       }
     },
     "/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing" : {
@@ -3974,13 +4081,21 @@
             "format" : "int64",
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "topicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
         } ],
         "responses" : {
           "204" : {
             "description" : "No Content"
           }
         },
-        "summary" : "Stop a role's jobs after the call each is waiting for",
+        "summary" : "Stop a role's jobs, or one topic's, after the call each is waiting for; what is written is kept",
         "tags" : [ "Catalog writing" ]
       }
     },

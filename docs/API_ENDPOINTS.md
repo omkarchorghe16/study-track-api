@@ -27,13 +27,15 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
+| PUT, DELETE | `/api/v1/admin/catalog/topics/{id}` | Admin only: rename (`{name}`, your copy too) or delete a catalog topic (`409` name taken); copies people have are kept |
+| POST | `/api/v1/admin/catalog/topics/{id}/subtopics` | Admin only: `{name}`; adds a subtopic, visible at once (`409` name taken) |
 | POST | `/api/v1/admin/catalog/tracks/approve`, `.../topics/approve` | Admin only: `{ids}`; approves (shows) several roles or topics at once. A role can be approved before it has topics |
 | GET | `/api/v1/admin/catalog/roles` | Admin only: listed roles the catalog does not have yet, with their department |
 | POST | `/api/v1/admin/catalog/roles/suggestions` | `{question}`: roles the AI proposes, with departments, without those in the catalog; nothing is saved (`409` AI off, `424` AI failed) |
 | POST | `/api/v1/admin/catalog/roles` | `{roles:[{name, department?}]}`: saves the roles, hidden and without topics; roles that exist are skipped. No AI is asked |
 | GET | `/api/v1/admin/catalog/writing` | Admin only: per role, its topics and lowest-level subtopics with their question counts (waiting ones included), what is being written now and why the last job stopped |
 | POST | `/api/v1/admin/catalog/writing` | `{trackId, topicId?, topicsOnly?}` (`topicsOnly` stops after the topics; AI-written topics and subtopics wait for approval): writes in the background what the role or topic is missing (topics first, then questions for subtopics with none); up to three jobs at once (`202`) |
-| DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stops the role's jobs after the call each is waiting for |
+| DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stops the role's jobs (`?topicId=` only that topic's) after the call each is waiting for; what is written is kept |
 | GET | `/api/v1/items/saved?page=0&size=20` | Bookmarked questions and those with notes: `{items: [{id, title, difficulty, bookmarked, notesHtml, topicId, topicName, subtopicId, subtopicName}], page, size, totalItems, totalPages}` |
 | GET, POST | `/api/v1/discussions` | Chat with the AI. `?itemId=` or `?subtopicId=`; POST `{itemId or subtopicId, message}` returns `{messages, remainingToday}`; `429` past the daily limit |
 | POST | `/api/v1/discussions/messages/{messageId}/notes` | Add an AI reply to the question's notes (`204`) |

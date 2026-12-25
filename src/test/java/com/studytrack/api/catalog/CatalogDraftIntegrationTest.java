@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -119,6 +121,31 @@ class CatalogDraftIntegrationTest {
                 .andExpect(jsonPath("$.choices[1]").value("HashMap"))
                 .andExpect(jsonPath("$.correctOption").value(1));
         mvc.perform(get("/api/v1/admin/catalog/topics/" + topicId + "/drafts")).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void anAdminAddsASubtopicRenamesAndDeletesACatalogTopic() throws Exception {
+        String csv = "track,topic,subtopic_path\nJava,Core Java,Collections\n";
+        mvc.perform(multipart("/api/v1/admin/catalog/import")
+                .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isOk());
+        long topicId = id("SELECT id FROM study_track.catalog_topics");
+        mvc.perform(post("/api/v1/catalog/topics/" + topicId + "/enroll")).andExpect(status().is2xxSuccessful());
+        String url = "/api/v1/admin/catalog/topics/" + topicId;
+
+        mvc.perform(post(url + "/subtopics").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Streams\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(post(url + "/subtopics").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"streams\"}"))
+                .andExpect(status().isConflict());
+        assertThat(id("SELECT COUNT(*) FROM study_track.subtopics WHERE name = 'Streams'")).isOne();
+
+        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Java basics\"}"))
+                .andExpect(status().isNoContent());
+        assertThat(id("SELECT COUNT(*) FROM study_track.topics WHERE name = 'Java basics'")).isOne();
+
+        mvc.perform(delete(url)).andExpect(status().isNoContent());
+        assertThat(id("SELECT COUNT(*) FROM study_track.catalog_subtopics")).isZero();
+        assertThat(id("SELECT COUNT(*) FROM study_track.topics WHERE name = 'Java basics'")).isOne();
     }
 
     private long id(String sql) {

@@ -42,6 +42,10 @@ public class CatalogTopicEntity {
         this.sortOrder = sortOrder;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public void describe(String description) {
         this.description = description;
     }

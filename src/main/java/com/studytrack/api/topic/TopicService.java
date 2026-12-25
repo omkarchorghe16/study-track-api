@@ -113,6 +113,18 @@ public class TopicService {
         return toResponseWithCounts(topicRepository.saveAndFlush(topic));
     }
 
+    /** Renames the current user's copy of a catalog topic, if they have one. */
+    @Transactional
+    public void renameCopy(Long catalogTopicId, String name) {
+        long userId = currentUser.getUserId();
+        topicRepository.findByUserIdAndCatalogTopicIdIn(userId, List.of(catalogTopicId)).forEach(topic -> {
+            if (topicRepository.existsByUserIdAndNameIgnoreCaseAndIdNot(userId, name, topic.getId())) {
+                throw duplicateName(name);
+            }
+            topic.setName(name);
+        });
+    }
+
     /** Like {@link #mapCopiedTopics}, without the topics the user removed. */
     @Transactional(readOnly = true)
     public Map<Long, Long> mapListedTopics(List<Long> catalogTopicIds) {

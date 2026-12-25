@@ -30,6 +30,12 @@ public final class CatalogDtos {
     public record ApproveIdsRequest(@jakarta.validation.constraints.NotEmpty List<Long> ids) {
     }
 
+    public record RenameTopicRequest(@NotBlank @Size(max = 120) String name) {
+    }
+
+    public record AddSubtopicRequest(@NotBlank @Size(max = 200) String name) {
+    }
+
     public record AddTopicRequest(@NotBlank @Size(max = 120) String name, @Size(max = 1000) String description) {
     }
 

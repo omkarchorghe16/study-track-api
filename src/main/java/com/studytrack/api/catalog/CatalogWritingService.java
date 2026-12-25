@@ -109,10 +109,12 @@ public class CatalogWritingService {
         executor.execute(() -> run(target, job, topicsOnly));
     }
 
-    public void stop(Long trackId) {
+    /** With a topic that has a job of its own only that one stops, else every job of the role. */
+    public void stop(Long trackId, Long topicId) {
         currentUser.requireAdmin();
+        boolean onlyTopic = topicId != null && jobs.containsKey(new Target(trackId, topicId));
         jobs.forEach((target, job) -> {
-            if (target.trackId().equals(trackId)) {
+            if (target.trackId().equals(trackId) && (!onlyTopic || topicId.equals(target.topicId()))) {
                 job.stopping = true;
             }
         });

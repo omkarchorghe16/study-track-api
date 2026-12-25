@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 122 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 125 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -33,7 +33,10 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | POST | `/api/v1/admin/catalog/import` | Import tracks, topics and subtopics from a CSV |  | object | 400, 403 |
 | POST | `/api/v1/admin/catalog/topics/approve` | Approve several topics at once |  | ApproveIdsRequest | 204 |
+| PUT | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Rename a catalog topic, and your copy of it | catalogTopicId* (path) | RenameTopicRequest | 204, 409 |
 | PATCH | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Show or hide a catalog topic | catalogTopicId* (path) | VisibilityRequest | 204 |
+| DELETE | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Delete a topic from the catalog; copies people have are kept | catalogTopicId* (path) |  | 204 |
+| POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics` | Add a subtopic to a catalog topic, visible at once | catalogTopicId* (path) | AddSubtopicRequest | 201, 409 |
 | POST | `/api/v1/admin/catalog/tracks/approve` | Approve several roles at once |  | ApproveIdsRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/tracks/{trackId}` | Show or hide a track | trackId* (path) | VisibilityRequest | 204 |
 | POST | `/api/v1/admin/catalog/tracks/{trackId}/topics` | Add a topic to a role, visible at once | trackId* (path) | AddTopicRequest | 201, 409 |
@@ -90,7 +93,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/catalog/writing` | What is saved and what is being written, per role |  |  | 200 |
 | POST | `/api/v1/admin/catalog/writing` | Start writing what a role or topic is missing; does nothing when it runs already |  | StartRequest | 202 |
-| DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stop a role's jobs after the call each is waiting for | trackId* (path) |  | 204 |
+| DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stop a role's jobs, or one topic's, after the call each is waiting for; what is written is kept | trackId* (path), topicId (query) |  | 204 |
 
 ## Discussions
 
