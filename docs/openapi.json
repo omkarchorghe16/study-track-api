@@ -605,6 +605,29 @@
         },
         "type" : "object"
       },
+      "Comparison" : {
+        "properties" : {
+          "headers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "items" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "array"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "ContentQuestion" : {
         "properties" : {
           "answer" : {
@@ -1024,6 +1047,9 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "comparison" : {
+            "$ref" : "#/components/schemas/Comparison"
           },
           "example" : {
             "$ref" : "#/components/schemas/CodeExample"
@@ -2294,22 +2320,6 @@
           "targetDate" : {
             "format" : "date",
             "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
-      "SubtopicCompletionResponse" : {
-        "properties" : {
-          "completed" : {
-            "type" : "boolean"
-          },
-          "completedAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "subtopicId" : {
-            "format" : "int64",
-            "type" : "integer"
           }
         },
         "type" : "object"
@@ -5885,60 +5895,6 @@
         },
         "summary" : "Replace a subtopic's name, description and sort order",
         "tags" : [ "Subtopics" ]
-      }
-    },
-    "/api/v1/subtopics/{subtopicId}/complete" : {
-      "delete" : {
-        "operationId" : "unmarkSubtopicComplete",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "subtopicId",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SubtopicCompletionResponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Unmark a subtopic complete",
-        "tags" : [ "Progress" ]
-      },
-      "post" : {
-        "operationId" : "markSubtopicComplete",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "subtopicId",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SubtopicCompletionResponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Mark a subtopic complete",
-        "tags" : [ "Progress" ]
       }
     },
     "/api/v1/subtopics/{subtopicId}/items" : {

@@ -15,20 +15,23 @@ final class ExplanationPrompt {
             plain text (no HTML, no Markdown); the app draws it as cards, so keep every field short and concrete.
 
             Fields:
-            - summary: the answer in 1 to 3 clear sentences.
+            - summary: the answer in depth, in 3 to 6 clear sentences.
             - analogy: one everyday comparison that makes the idea click ("Think of it like ..."), or an empty \
             string if none fits well.
-            - keyPoints: 3 to 6 short bullets the learner should remember.
+            - keyPoints: 4 to 8 short bullets the learner should remember.
             - howItWorks: 2 to 6 ordered steps, each with a short title and one or two sentences of detail; use \
             them to show the flow or mechanism. An empty list if the subtopic has no steps.
             - example: a short, correct, idiomatic code or command example with a title, the language id \
             (for example java, python, typescript, sql, yaml, bash), the code, and a one or two sentence \
-            explanation. Keep the code under 25 lines. Use empty strings for all four fields if code does not \
+            explanation. Keep the code under 40 lines. Use empty strings for all four fields if code does not \
             help for this question.
             - realWorldExample: a concrete, believable scenario from industry (for example an online shop \
             checkout, a banking app, video streaming, a logistics system) that shows where and why this is used: \
             a title, the scenario, and how the concept applies to it. Do not claim that a named company does \
             something unless it is widely known, and never invent statistics or numbers.
+            - comparison: when the question asks for differences or compares two or more things, or a table makes \
+            the answer clearer, a title, the column headers (the first names the aspect, then one column per thing) \
+            and 3 to 10 rows with one cell per header. Otherwise an empty title and empty lists.
             - commonMistakes: 0 to 4 short bullets about typical mistakes or misconceptions.
             - interviewTip: one sentence on how to answer this in an interview, or an empty string.
 
@@ -73,10 +76,20 @@ final class ExplanationPrompt {
                   "additionalProperties": false
                 },
                 "commonMistakes": {"type": "array", "items": {"type": "string"}},
-                "interviewTip": {"type": "string"}
+                "interviewTip": {"type": "string"},
+                "comparison": {
+                  "type": "object",
+                  "properties": {
+                    "title": {"type": "string"},
+                    "headers": {"type": "array", "items": {"type": "string"}},
+                    "rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}
+                  },
+                  "required": ["title", "headers", "rows"],
+                  "additionalProperties": false
+                }
               },
               "required": ["summary", "analogy", "keyPoints", "howItWorks", "example", "realWorldExample",
-                           "commonMistakes", "interviewTip"],
+                           "commonMistakes", "interviewTip", "comparison"],
               "additionalProperties": false
             }""";
 

@@ -69,7 +69,6 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/media` | Upload an image (multipart `file`, PNG/JPEG/GIF/WebP, ≤5 MB) |
 | GET, DELETE | `/api/v1/media/{id}` | Serve or delete an image (`/info` for its details) |
 | PATCH | `/api/v1/items/{id}/progress` | Status (not started, learning, done), confidence, bookmark |
-| POST, DELETE | `/api/v1/subtopics/{id}/complete` | Mark or unmark a subtopic complete |
 | POST | `/api/v1/reviews` | Log a flashcard result; the server schedules the next review |
 | GET | `/api/v1/reviews/due?topicId=` | Flashcards due today, then new items |
 | GET | `/api/v1/sessions/resume?topicId=`, PUT `/api/v1/sessions` | Read or save where the user left off |
@@ -110,7 +109,7 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `tags` | A user's tags | `id`, `user_id` → `users`, `name` ≤50 lower-case, UNIQUE(`user_id`,`name`) | `TagEntity` |
 | `question_tags` | Question ↔ tag links | PK(`question_id`,`tag_id`), both ON DELETE CASCADE | `StudyItemEntity.tags` |
 | `question_progress` | A user's progress on a question (no row = `NOT_STARTED`) | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `status` (`NOT_STARTED`/`LEARNING`/`DONE`), `confidence` 1–5 or null, `review_count`, `last_reviewed_at`, `next_review_at`, `bookmarked`, `updated_at`; UNIQUE(`user_id`,`question_id`) | `ItemProgressEntity` |
-| `subtopic_progress` | Manual "mark complete" | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | `SubtopicProgressEntity` |
+| `subtopic_progress` | Old manual "mark complete"; no longer read (completion follows the done questions) | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | — |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
 | `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |
 | `catalog_subtopics` | Shared subtopic tree of a catalog topic | `id`, `catalog_topic_id` → `catalog_topics` ON DELETE CASCADE, `parent_id` → `catalog_subtopics` ON DELETE CASCADE, `name` ≤200, `sort_order` | `CatalogSubtopicEntity` |
@@ -334,8 +333,6 @@ descriptions.
 | Method | Path | Body | Success |
 |---|---|---|---|
 | PATCH | `/api/v1/items/{itemId}/progress` | `UpdateItemProgressRequest` | `200` `ItemProgressResponse` |
-| POST | `/api/v1/subtopics/{subtopicId}/complete` | | `200` `SubtopicCompletionResponse` |
-| DELETE | `/api/v1/subtopics/{subtopicId}/complete` | | `200` `SubtopicCompletionResponse` (`completed: false`) |
 | POST | `/api/v1/reviews` | `ReviewRequest` | `200` `ReviewResponse` |
 | GET | `/api/v1/reviews/due?topicId=&limit=50` | | `200` `DueItemsResponse` |
 | GET | `/api/v1/sessions/resume?topicId=` | | `200` `ResumeResponse`, or `204` when nothing was opened yet |

@@ -40,13 +40,6 @@ public interface SubtopicRepository extends JpaRepository<SubtopicEntity, Long> 
             """, nativeQuery = true)
     List<SubtopicItemCount> countItemsBySubtopic(Long topicId, Long userId);
 
-    /** Subtopics of the topic the user marked complete. */
-    @Query(value = """
-            SELECT tp.subtopic_id FROM study_track.subtopic_progress tp JOIN study_track.subtopics t ON t.id = tp.subtopic_id
-            WHERE t.topic_id = :topicId AND tp.user_id = :userId AND tp.completed = TRUE
-            """, nativeQuery = true)
-    List<Long> findCompletedSubtopicIds(Long topicId, Long userId);
-
     /** Every subtopic of the user's topics, with its topic's name and its own item count. */
     @Query(value = """
             SELECT t.id AS subtopicId, t.parent_id AS parentId, t.name AS name, s.id AS topicId, s.name AS topicName,

@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 118 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 116 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -169,8 +169,6 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/reviews/due` | Flashcards due today | topicId* (query), limit (query) |  | 404 |
 | PUT | `/api/v1/sessions` | Save where the user is |  | SaveSessionRequest | 200 |
 | GET | `/api/v1/sessions/resume` | Where to continue | topicId (query) |  | 204 |
-| POST | `/api/v1/subtopics/{subtopicId}/complete` | Mark a subtopic complete | subtopicId* (path) |  | 200 |
-| DELETE | `/api/v1/subtopics/{subtopicId}/complete` | Unmark a subtopic complete | subtopicId* (path) |  | 200 |
 
 ## Question bank
 

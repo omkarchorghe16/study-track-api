@@ -112,30 +112,25 @@ class ProgressIntegrationTest {
         patchProgress(firstItemId, "{\"status\":\"DONE\"}");
         patchProgress(childItemId, "{\"status\":\"DONE\"}");
         patchProgress(secondItemId, "{\"status\":\"LEARNING\"}");
-        mvc.perform(post("/api/v1/subtopics/{id}/complete", subtopicId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.completed").value(true))
-                .andExpect(jsonPath("$.completedAt").exists());
         mvc.perform(get("/api/v1/topics/{id}/subtopics", topicId))
                 .andExpect(jsonPath("$[0].doneCount").value(1))
                 .andExpect(jsonPath("$[0].totalDoneCount").value(2))
                 .andExpect(jsonPath("$[0].totalItemCount").value(3))
                 .andExpect(jsonPath("$[0].percentDone").value(66))
-                .andExpect(jsonPath("$[0].completed").value(true))
+                .andExpect(jsonPath("$[0].completed").value(false))
                 .andExpect(jsonPath("$[0].allItemsDone").value(false))
                 .andExpect(jsonPath("$[0].children[0].percentDone").value(100))
                 .andExpect(jsonPath("$[0].children[0].allItemsDone").value(true))
-                .andExpect(jsonPath("$[0].children[0].completed").value(false));
+                .andExpect(jsonPath("$[0].children[0].completed").value(true));
         mvc.perform(get("/api/v1/topics/{id}", topicId))
                 .andExpect(jsonPath("$.doneItemCount").value(2))
                 .andExpect(jsonPath("$.learningItemCount").value(1))
                 .andExpect(jsonPath("$.percentDone").value(66))
                 .andExpect(jsonPath("$.completedSubtopicCount").value(1));
-        mvc.perform(delete("/api/v1/subtopics/{id}/complete", subtopicId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.completed").value(false));
-        mvc.perform(get("/api/v1/topics/{id}/subtopics", topicId))
-                .andExpect(jsonPath("$[0].completed").value(false));
+        // Ticking the last question completes the subtopic by itself.
+        patchProgress(secondItemId, "{\"status\":\"DONE\"}");
+        mvc.perform(get("/api/v1/topics/{id}/subtopics", topicId)).andExpect(jsonPath("$[0].completed").value(true));
+        mvc.perform(get("/api/v1/topics/{id}", topicId)).andExpect(jsonPath("$.completedSubtopicCount").value(2));
     }
 
     @Test
@@ -224,7 +219,6 @@ class ProgressIntegrationTest {
         jdbcTemplate.update("INSERT INTO study_track.subtopics (id, topic_id, name) VALUES (9001, 9001, 'Their subtopic')");
         jdbcTemplate.update("INSERT INTO study_track.questions (id, subtopic_id, topic_id, user_id, question_type, title) VALUES (9001, 9001, 9001, 2, 'NOTE', 'Theirs')");
         patchProgress(9001, "{\"status\":\"DONE\"}").andExpect(status().isNotFound());
-        mvc.perform(post("/api/v1/subtopics/9001/complete")).andExpect(status().isNotFound());
         mvc.perform(post("/api/v1/reviews").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"itemId\":9001,\"result\":\"GOOD\"}")).andExpect(status().isNotFound());
         saveSession("{\"topicId\":9001}").andExpect(status().isNotFound());

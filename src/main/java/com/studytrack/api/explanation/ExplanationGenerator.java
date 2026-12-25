@@ -4,6 +4,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import com.studytrack.api.explanation.ExplanationDtos.CodeExample;
+import com.studytrack.api.explanation.ExplanationDtos.Comparison;
 import com.studytrack.api.explanation.ExplanationDtos.ExplanationContent;
 import com.studytrack.api.explanation.ExplanationDtos.ExplanationStep;
 import com.studytrack.api.explanation.ExplanationDtos.RealWorldExample;
@@ -25,6 +26,7 @@ import java.util.Objects;
 public class ExplanationGenerator {
     static final int MAX_LIST_ITEMS = 8;
     static final int MAX_CODE_LENGTH = 4000;
+    private static final int MAX_TABLE_ROWS = 12;
     private static final ObjectMapper MAPPER = JsonMapper.builder()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .build();
@@ -69,7 +71,8 @@ public class ExplanationGenerator {
                 cleanExample(raw.example()),
                 cleanRealWorldExample(raw.realWorldExample()),
                 cleanTexts(raw.commonMistakes()),
-                blankToEmpty(raw.interviewTip()));
+                blankToEmpty(raw.interviewTip()),
+                cleanComparison(raw.comparison()));
         try {
             return new GeneratedExplanation(clean, MAPPER.writeValueAsString(clean));
         } catch (Exception exception) {
@@ -120,6 +123,21 @@ public class ExplanationGenerator {
         }
         return new RealWorldExample(blankToEmpty(example.title()), example.scenario().strip(),
                 blankToEmpty(example.howItApplies()));
+    }
+
+    /** Rows are kept only when they fit the headers, so the table is never ragged. */
+    private static Comparison cleanComparison(Comparison comparison) {
+        Comparison none = new Comparison("", List.of(), List.of());
+        if (comparison == null || comparison.headers() == null || comparison.rows() == null
+                || comparison.headers().size() < 2) {
+            return none;
+        }
+        List<String> headers = comparison.headers().stream().map(ExplanationGenerator::blankToEmpty).toList();
+        List<List<String>> rows = comparison.rows().stream()
+                .filter(row -> row != null && row.size() == headers.size())
+                .map(row -> row.stream().map(ExplanationGenerator::blankToEmpty).toList())
+                .limit(MAX_TABLE_ROWS).toList();
+        return rows.isEmpty() ? none : new Comparison(blankToEmpty(comparison.title()), headers, rows);
     }
 
     private static String blankToEmpty(String text) {

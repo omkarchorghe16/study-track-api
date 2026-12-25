@@ -8,7 +8,6 @@ import com.studytrack.api.progress.ProgressDtos.ResumeResponse;
 import com.studytrack.api.progress.ProgressDtos.ReviewRequest;
 import com.studytrack.api.progress.ProgressDtos.ReviewResponse;
 import com.studytrack.api.progress.ProgressDtos.SaveSessionRequest;
-import com.studytrack.api.progress.ProgressDtos.SubtopicCompletionResponse;
 import com.studytrack.api.progress.ProgressDtos.UpdateItemProgressRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -19,7 +18,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,18 +44,6 @@ public class ProgressController {
     public ItemProgressResponse updateItemProgress(@PathVariable Long itemId,
                                                    @Valid @RequestBody UpdateItemProgressRequest request) {
         return progressService.updateItemProgress(itemId, request);
-    }
-
-    @PostMapping("/subtopics/{subtopicId}/complete")
-    @Operation(summary = "Mark a subtopic complete")
-    public SubtopicCompletionResponse markSubtopicComplete(@PathVariable Long subtopicId) {
-        return progressService.markSubtopicComplete(subtopicId);
-    }
-
-    @DeleteMapping("/subtopics/{subtopicId}/complete")
-    @Operation(summary = "Unmark a subtopic complete")
-    public SubtopicCompletionResponse unmarkSubtopicComplete(@PathVariable Long subtopicId) {
-        return progressService.unmarkSubtopicComplete(subtopicId);
     }
 
     @PostMapping("/items/{itemId}/answers")

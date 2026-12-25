@@ -26,7 +26,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `ItemController` | `item` | `/items`, `/subtopics/{id}/items`, `/topics/{id}/items` | questions, tags, question_tags |
 | `LlmSettingsController` | `llm` | `/settings/llm`, `/settings/llm/providers` | llm_settings, llm_provider_switches |
 | `MediaController` | `media` | `/media` | media_files |
-| `ProgressController` | `progress` | `/items/{id}/progress`, `/subtopics/{id}/complete`, `/reviews`, `/sessions` | question_progress, subtopic_progress, flashcard_reviews, resume_points |
+| `ProgressController` | `progress` | `/items/{id}/progress`, `/reviews`, `/sessions` | question_progress, question_answers, flashcard_reviews, resume_points |
 | `SearchController` | `search` | `/items/search` | questions |
 | `StatsController` | `stats` | `/stats/overview` | read only, through other services |
 | `StatusController` | `status` | `/status` | users |

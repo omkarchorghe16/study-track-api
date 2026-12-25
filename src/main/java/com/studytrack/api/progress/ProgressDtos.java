@@ -26,9 +26,6 @@ public final class ProgressDtos {
             Boolean bookmarked) {
     }
 
-    public record SubtopicCompletionResponse(Long subtopicId, boolean completed, Instant completedAt) {
-    }
-
     public record ReviewRequest(@NotNull Long itemId, @NotNull ReviewResult result) {
     }
 

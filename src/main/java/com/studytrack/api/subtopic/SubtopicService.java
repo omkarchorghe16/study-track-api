@@ -15,13 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -67,10 +65,9 @@ public class SubtopicService {
         Map<Long, SubtopicRepository.SubtopicItemCount> itemCountsBySubtopic =
                 subtopicRepository.countItemsBySubtopic(topic.getId(), userId).stream()
                         .collect(Collectors.toMap(SubtopicRepository.SubtopicItemCount::getSubtopicId, Function.identity()));
-        Set<Long> completedSubtopicIds = new HashSet<>(subtopicRepository.findCompletedSubtopicIds(topic.getId(), userId));
         Map<Long, List<SubtopicEntity>> subtopicsByParent = subtopics.stream()
                 .collect(Collectors.groupingBy(subtopic -> Objects.requireNonNullElse(subtopic.getParentId(), 0L)));
-        return buildNodes(0L, subtopicsByParent, new TreeCounts(itemCountsBySubtopic, completedSubtopicIds));
+        return buildNodes(0L, subtopicsByParent, new TreeCounts(itemCountsBySubtopic));
     }
 
     @Transactional(readOnly = true)
@@ -263,13 +260,13 @@ public class SubtopicService {
             nodes.add(new SubtopicNodeResponse(subtopic.getId(), subtopic.getParentId(), subtopic.getName(),
                     subtopic.getDescriptionHtml(), subtopic.getSortOrder(), itemCount, totalItemCount, doneCount,
                     totalDoneCount, TopicService.percentOf(totalDoneCount, totalItemCount),
-                    counts.completedSubtopicIds().contains(subtopic.getId()),
+                    totalItemCount > 0 && totalDoneCount == totalItemCount,
                     totalItemCount > 0 && totalDoneCount == totalItemCount, difficultyCounts, children));
         }
         return nodes;
     }
 
-    private record TreeCounts(Map<Long, SubtopicRepository.SubtopicItemCount> itemCounts, Set<Long> completedSubtopicIds) {
+    private record TreeCounts(Map<Long, SubtopicRepository.SubtopicItemCount> itemCounts) {
     }
 
     private SubtopicResponse toResponse(SubtopicEntity subtopic) {

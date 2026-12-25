@@ -15,7 +15,6 @@ import com.studytrack.api.progress.ProgressDtos.ResumeResponse;
 import com.studytrack.api.progress.ProgressDtos.ReviewRequest;
 import com.studytrack.api.progress.ProgressDtos.ReviewResponse;
 import com.studytrack.api.progress.ProgressDtos.SaveSessionRequest;
-import com.studytrack.api.progress.ProgressDtos.SubtopicCompletionResponse;
 import com.studytrack.api.progress.ProgressDtos.UpdateItemProgressRequest;
 import com.studytrack.api.progress.ReviewScheduler.ScheduledReview;
 import com.studytrack.api.topic.TopicEntity;
@@ -40,7 +39,6 @@ import java.util.stream.Collectors;
 @Service
 public class ProgressService {
     private final ItemProgressRepository itemProgressRepository;
-    private final SubtopicProgressRepository subtopicProgressRepository;
     private final ReviewLogRepository reviewLogRepository;
     private final QuestionAnswerRepository questionAnswerRepository;
     private final StudySessionRepository studySessionRepository;
@@ -52,13 +50,12 @@ public class ProgressService {
     private final CurrentUser currentUser;
 
     public ProgressService(ItemProgressRepository itemProgressRepository,
-                           SubtopicProgressRepository subtopicProgressRepository, ReviewLogRepository reviewLogRepository,
+                           ReviewLogRepository reviewLogRepository,
                            QuestionAnswerRepository questionAnswerRepository,
                            StudySessionRepository studySessionRepository, ReviewScheduler reviewScheduler,
                            ItemService itemService, SubtopicService subtopicService, TopicService topicService,
                            StudyCalendar studyCalendar, CurrentUser currentUser) {
         this.itemProgressRepository = itemProgressRepository;
-        this.subtopicProgressRepository = subtopicProgressRepository;
         this.reviewLogRepository = reviewLogRepository;
         this.questionAnswerRepository = questionAnswerRepository;
         this.studySessionRepository = studySessionRepository;
@@ -84,16 +81,6 @@ public class ProgressService {
             progress.setBookmarked(request.bookmarked());
         }
         return toResponse(itemProgressRepository.save(progress));
-    }
-
-    @Transactional
-    public SubtopicCompletionResponse markSubtopicComplete(Long subtopicId) {
-        return setSubtopicCompletion(subtopicId, studyCalendar.now());
-    }
-
-    @Transactional
-    public SubtopicCompletionResponse unmarkSubtopicComplete(Long subtopicId) {
-        return setSubtopicCompletion(subtopicId, null);
     }
 
     /** Keeps the answer; a right one completes the question, a wrong one leaves it to be learnt. */
@@ -210,16 +197,6 @@ public class ProgressService {
                 .orElseGet(() -> new StudySessionEntity(userId, topic.getId()));
         session.moveTo(subtopicId, request.itemId(), studyCalendar.now());
         return toResumeResponse(studySessionRepository.save(session));
-    }
-
-    private SubtopicCompletionResponse setSubtopicCompletion(Long subtopicId, Instant completedAt) {
-        SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
-        long userId = currentUser.getUserId();
-        SubtopicProgressEntity progress = subtopicProgressRepository.findByUserIdAndSubtopicId(userId, subtopic.getId())
-                .orElseGet(() -> new SubtopicProgressEntity(userId, subtopic.getId()));
-        progress.setCompletedAt(completedAt);
-        SubtopicProgressEntity saved = subtopicProgressRepository.save(progress);
-        return new SubtopicCompletionResponse(saved.getSubtopicId(), saved.isCompleted(), saved.getCompletedAt());
     }
 
     private ItemProgressEntity findOrCreateProgress(Long itemId) {

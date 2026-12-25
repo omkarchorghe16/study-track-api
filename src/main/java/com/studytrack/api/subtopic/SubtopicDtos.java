@@ -46,8 +46,8 @@ public final class SubtopicDtos {
     /**
      * One node of the subtopic tree. {@code itemCount}/{@code doneCount} count the subtopic's own items and
      * the {@code total*} fields add those of all its subtopics. {@code percentDone} uses the totals,
-     * rounded down. {@code completed} is the user's own "mark complete"; {@code allItemsDone} is the
-     * hint that every item in the subtopic and its subtopics is DONE.
+     * rounded down. {@code completed} and {@code allItemsDone} are true when every item
+     * in it and below it is done.
      */
     public record SubtopicNodeResponse(
             Long id,

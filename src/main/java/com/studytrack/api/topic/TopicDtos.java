@@ -24,7 +24,7 @@ public final class TopicDtos {
 
     /**
      * A topic with the current user's progress. {@code percentDone} is DONE items / all items, rounded
-     * down (0 when there are no items); {@code completedSubtopicCount} counts subtopics marked complete.
+     * down (0 when there are no items); {@code completedSubtopicCount} counts subtopics with every item done.
      */
     public record TopicResponse(
             Long id,

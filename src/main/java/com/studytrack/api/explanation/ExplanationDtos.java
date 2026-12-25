@@ -26,6 +26,11 @@ public final class ExplanationDtos {
     public record RealWorldExample(String title, String scenario, String howItApplies) {
     }
 
+    /** A side by side table; {@code rows} is empty when the question compares nothing. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Comparison(String title, List<String> headers, List<List<String>> rows) {
+    }
+
     /**
      * What the model writes and the app draws as cards. All text is plain text (never HTML); fields that do not
      * apply are empty strings or empty lists.
@@ -39,7 +44,8 @@ public final class ExplanationDtos {
             CodeExample example,
             RealWorldExample realWorldExample,
             List<String> commonMistakes,
-            String interviewTip) {
+            String interviewTip,
+            Comparison comparison) {
     }
 
     public record ExplanationResponse(Long questionId, ExplanationContent content, LlmProvider provider, String model,

@@ -48,12 +48,23 @@ public interface TopicRepository extends JpaRepository<TopicEntity, Long> {
             """, nativeQuery = true)
     List<TopicItemCount> countItemsByTopic(Collection<Long> topicIds, Long userId);
 
-    /** Subtopics the user marked complete, per topic. */
+    /** Subtopics with at least one question, all of them (and of the subtopics below) done, per topic. */
     @Query(value = """
-            SELECT t.topic_id AS topicId, COUNT(*) AS subtopicCount
-            FROM study_track.subtopic_progress tp JOIN study_track.subtopics t ON t.id = tp.subtopic_id
-            WHERE t.topic_id IN (:topicIds) AND tp.user_id = :userId AND tp.completed = TRUE
-            GROUP BY t.topic_id
+            WITH RECURSIVE tree(root_id, id) AS (
+                SELECT id, id FROM study_track.subtopics WHERE topic_id IN (:topicIds)
+                UNION ALL
+                SELECT tree.root_id, t.id FROM tree JOIN study_track.subtopics t ON t.parent_id = tree.id
+            )
+            SELECT done.topicId AS topicId, COUNT(*) AS subtopicCount
+            FROM (
+                SELECT t.topic_id AS topicId, t.id AS id
+                FROM tree JOIN study_track.subtopics t ON t.id = tree.root_id
+                JOIN study_track.questions i ON i.subtopic_id = tree.id
+                LEFT JOIN study_track.question_progress p ON p.question_id = i.id AND p.user_id = :userId
+                GROUP BY t.topic_id, t.id
+                HAVING COUNT(*) = SUM(CASE WHEN p.status = 'DONE' THEN 1 ELSE 0 END)
+            ) done
+            GROUP BY done.topicId
             """, nativeQuery = true)
     List<TopicCount> countCompletedSubtopicsByTopic(Collection<Long> topicIds, Long userId);
 
