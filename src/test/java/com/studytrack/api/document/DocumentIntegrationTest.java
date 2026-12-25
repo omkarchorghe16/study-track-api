@@ -51,19 +51,16 @@ class DocumentIntegrationTest {
     }
 
     @Test
-    void showsAWordFileWithItsFormattingAndPicture() throws Exception {
-        MockMultipartFile file = new MockMultipartFile("file", "word.docx", "application/octet-stream",
-                TestDocuments.docxWithImage("Heading", "Bold words", TestDocuments.pngBytes(4, 4)));
-        String body = mvc.perform(multipart("/api/v1/documents").file(file))
+    void givesBackAWordFileExactlyAsUploaded() throws Exception {
+        byte[] word = TestDocuments.docxWithImage("Heading", "Bold words", TestDocuments.pngBytes(4, 4));
+        String body = mvc.perform(multipart("/api/v1/documents")
+                        .file(new MockMultipartFile("file", "word.docx", "application/octet-stream", word)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
+        String url = "/api/v1/documents/" + objectMapper.readTree(body).get("id").asLong();
 
-        String view = mvc.perform(get("/api/v1/documents/" + objectMapper.readTree(body).get("id").asLong()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fileType").value("DOCX"))
-                .andReturn().getResponse().getContentAsString();
-
-        assertTrue(view.contains("<strong>Bold words</strong>") && view.contains("data:image/png;base64,"), view);
+        mvc.perform(get(url)).andExpect(jsonPath("$.fileType").value("DOCX"));
+        mvc.perform(get(url + "/file")).andExpect(content().bytes(word));
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.studytrack.api.document;
 
 import com.studytrack.api.catalog.CatalogTopicIndexService;
 import com.studytrack.api.catalog.CatalogTopicIndexService.IndexedTopic;
-import com.studytrack.api.content.HtmlSanitizer;
 import com.studytrack.api.document.DocumentDtos.DocumentFile;
 import com.studytrack.api.document.DocumentDtos.DocumentResponse;
 import com.studytrack.api.document.DocumentDtos.DocumentTopic;
@@ -11,7 +10,6 @@ import com.studytrack.api.document.DocumentTopicMatcher.KnownTopic;
 import com.studytrack.api.importer.DocumentParser;
 import com.studytrack.api.importer.DocumentParser.DocumentBlock;
 import com.studytrack.api.importer.ImportFileType;
-import com.studytrack.api.media.ImageType;
 import com.studytrack.api.topic.TopicDtos.TopicResponse;
 import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.user.CurrentUser;
@@ -29,9 +27,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,8 +36,6 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -55,24 +49,21 @@ public class DocumentService {
     private static final int MAX_NAME_LENGTH = 255;
     private static final int LONGEST_HEADING_LINE = 80;
     private static final int MAX_HEADING_LINES = 300;
-    private static final Pattern PICTURE = Pattern.compile("\\[\\[IMG:(\\d{1,9})]]");
 
     private final DocumentRepository documentRepository;
     private final DocumentContentRepository contentRepository;
     private final DocumentParser documentParser;
-    private final HtmlSanitizer htmlSanitizer;
     private final CatalogTopicIndexService catalogTopicIndexService;
     private final TopicService topicService;
     private final CurrentUser currentUser;
 
     public DocumentService(DocumentRepository documentRepository, DocumentContentRepository contentRepository,
-                           DocumentParser documentParser, HtmlSanitizer htmlSanitizer,
+                           DocumentParser documentParser,
                            CatalogTopicIndexService catalogTopicIndexService, TopicService topicService,
                            CurrentUser currentUser) {
         this.documentRepository = documentRepository;
         this.contentRepository = contentRepository;
         this.documentParser = documentParser;
-        this.htmlSanitizer = htmlSanitizer;
         this.catalogTopicIndexService = catalogTopicIndexService;
         this.topicService = topicService;
         this.currentUser = currentUser;
@@ -114,11 +105,9 @@ public class DocumentService {
     public DocumentView viewDocument(Long id) {
         DocumentEntity document = findOwned(id);
         ImportFileType type = ImportFileType.valueOf(document.getFileType());
-        byte[] content = readContent(document);
-        String html = type == ImportFileType.DOCX ? toHtml(content) : null;
         String text = type == ImportFileType.MD || type == ImportFileType.TXT
-                ? new String(content, StandardCharsets.UTF_8) : null;
-        return new DocumentView(id, document.getFileName(), document.getFileType(), html, text);
+                ? new String(readContent(document), StandardCharsets.UTF_8) : null;
+        return new DocumentView(id, document.getFileName(), document.getFileType(), text);
     }
 
     @Transactional(readOnly = true)
@@ -187,30 +176,6 @@ public class DocumentService {
                 .filter(line -> !line.isEmpty() && line.length() <= LONGEST_HEADING_LINE)
                 .limit(MAX_HEADING_LINES)
                 .toList();
-    }
-
-    /** The Word file as safe HTML; its pictures travel inside as data URIs. */
-    private String toHtml(byte[] content) {
-        List<String> pictures = new ArrayList<>();
-        String joined = documentParser.parseDocument(ImportFileType.DOCX, content, (bytes, altText) ->
-                        ImageType.detectImageType(bytes).map(type -> {
-                            pictures.add("<img src=\"data:" + type.contentType() + ";base64,"
-                                    + Base64.getEncoder().encodeToString(bytes) + "\" alt=\"\">");
-                            return (long) pictures.size() - 1;
-                        })).blocks().stream()
-                .map(DocumentBlock::content)
-                .collect(Collectors.joining());
-        String clean = htmlSanitizer.sanitizeHtml(joined);
-        if (clean == null) {
-            return null;
-        }
-        Matcher picture = PICTURE.matcher(clean);
-        StringBuilder html = new StringBuilder();
-        while (picture.find()) {
-            int index = Integer.parseInt(picture.group(1));
-            picture.appendReplacement(html, Matcher.quoteReplacement(index < pictures.size() ? pictures.get(index) : ""));
-        }
-        return picture.appendTail(html).toString();
     }
 
     private static Map<String, List<String>> rolesByTopic(List<IndexedTopic> catalog) {

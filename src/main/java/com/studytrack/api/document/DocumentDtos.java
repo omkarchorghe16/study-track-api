@@ -15,8 +15,8 @@ public final class DocumentDtos {
                                    LocalDateTime uploadedAt, List<DocumentTopic> topics) {
     }
 
-    /** What the reading page shows: {@code html} for a Word file, {@code text} for Markdown and plain text. */
-    public record DocumentView(Long id, String fileName, String fileType, String html, String text) {
+    /** What the reading page shows: {@code text} for Markdown and plain text; other files are read from {@code /file}. */
+    public record DocumentView(Long id, String fileName, String fileType, String text) {
     }
 
     /** The original file. */

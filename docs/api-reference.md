@@ -111,7 +111,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/documents` | My documents with the topics each is about |  |  | 200 |
 | POST | `/api/v1/documents` | Keep a file and find its topics from its name and headings |  | object | 201, 409, 415 |
-| GET | `/api/v1/documents/{id}` | What the reading page shows: HTML for Word, text for Markdown and plain text | id* (path) |  | 200 |
+| GET | `/api/v1/documents/{id}` | What the reading page shows: the name and type, and the text of Markdown and plain text | id* (path) |  | 200 |
 | DELETE | `/api/v1/documents/{id}` | Delete a document | id* (path) |  | 204 |
 | GET | `/api/v1/documents/{id}/file` | The original file | id* (path), download (query) |  | 200 |
 

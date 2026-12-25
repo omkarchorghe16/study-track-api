@@ -932,9 +932,6 @@
           "fileType" : {
             "type" : "string"
           },
-          "html" : {
-            "type" : "string"
-          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -4927,7 +4924,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "What the reading page shows: HTML for Word, text for Markdown and plain text",
+        "summary" : "What the reading page shows: the name and type, and the text of Markdown and plain text",
         "tags" : [ "Documents" ]
       }
     },

@@ -52,7 +52,7 @@ public class DocumentController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "What the reading page shows: HTML for Word, text for Markdown and plain text")
+    @Operation(summary = "What the reading page shows: the name and type, and the text of Markdown and plain text")
     public DocumentView viewDocument(@PathVariable Long id) {
         return documentService.viewDocument(id);
     }
