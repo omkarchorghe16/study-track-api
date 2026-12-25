@@ -64,6 +64,7 @@ class MyTopicsIntegrationTest {
         String enroll = "/api/v1/catalog/topics/" + catalogTopic + "/enroll";
         mvc.perform(post(enroll)).andExpect(status().isCreated());
         long own = jdbc.queryForObject("SELECT id FROM study_track.topics", Long.class);
+        mvc.perform(get("/api/v1/topics/" + own)).andExpect(jsonPath("$.role").value("Java"));
 
         mvc.perform(post("/api/v1/topics/" + own + "/remove")).andExpect(jsonPath("$.archived").value(true));
         mvc.perform(get("/api/v1/catalog/tracks/" + trackId + "/topics"))

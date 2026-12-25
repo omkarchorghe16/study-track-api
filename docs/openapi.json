@@ -2623,6 +2623,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "role" : {
+            "description" : "The role the topic was added from; missing for the user's own topics",
+            "type" : "string"
+          },
           "sortOrder" : {
             "format" : "int32",
             "type" : "integer"

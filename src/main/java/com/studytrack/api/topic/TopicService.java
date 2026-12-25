@@ -179,7 +179,9 @@ public class TopicService {
         Map<Long, TopicRepository.TopicItemCount> itemCounts =
                 topicRepository.countItemsByTopic(topicIds, userId).stream()
                         .collect(Collectors.toMap(TopicRepository.TopicItemCount::getTopicId, Function.identity()));
-        return new TopicCounts(subtopicCounts, completedSubtopicCounts, itemCounts);
+        Map<Long, String> roles = topicRepository.findRoles(topicIds).stream()
+                .collect(Collectors.toMap(TopicRepository.TopicRole::getTopicId, TopicRepository.TopicRole::getRole));
+        return new TopicCounts(subtopicCounts, completedSubtopicCounts, itemCounts, roles);
     }
 
     private TopicResponse toResponse(TopicEntity topic, TopicCounts counts) {
@@ -191,7 +193,8 @@ public class TopicService {
         return new TopicResponse(topicId, topic.getName(), topic.getDescription(), topic.getIcon(),
                 topic.getSortOrder(), topic.isArchived(), counts.subtopicCounts().getOrDefault(topicId, 0L),
                 counts.completedSubtopicCounts().getOrDefault(topicId, 0L), itemCount, doneCount, learningCount,
-                percentOf(doneCount, itemCount), topic.getCreatedAt(), topic.getUpdatedAt());
+                percentOf(doneCount, itemCount), topic.getCreatedAt(), topic.getUpdatedAt(),
+                counts.roles().get(topicId));
     }
 
     /** Whole percent, rounded down so 100 means every item is done. */
@@ -203,7 +206,8 @@ public class TopicService {
     }
 
     private record TopicCounts(Map<Long, Long> subtopicCounts, Map<Long, Long> completedSubtopicCounts,
-                                 Map<Long, TopicRepository.TopicItemCount> itemCounts) {
-        static final TopicCounts EMPTY = new TopicCounts(Map.of(), Map.of(), Map.of());
+                                 Map<Long, TopicRepository.TopicItemCount> itemCounts,
+                               Map<Long, String> roles) {
+        static final TopicCounts EMPTY = new TopicCounts(Map.of(), Map.of(), Map.of(), Map.of());
     }
 }

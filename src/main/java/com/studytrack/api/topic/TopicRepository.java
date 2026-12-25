@@ -68,6 +68,22 @@ public interface TopicRepository extends JpaRepository<TopicEntity, Long> {
             """, nativeQuery = true)
     List<TopicCount> countCompletedSubtopicsByTopic(Collection<Long> topicIds, Long userId);
 
+    /** The role (catalog track) each topic was added from; topics of the user's own are missing. */
+    @Query(value = """
+            SELECT t.id AS topicId, r.name AS role
+            FROM study_track.topics t
+            JOIN study_track.catalog_topics c ON c.id = t.catalog_topic_id
+            JOIN study_track.catalog_tracks r ON r.id = c.track_id
+            WHERE t.id IN (:topicIds)
+            """, nativeQuery = true)
+    List<TopicRole> findRoles(Collection<Long> topicIds);
+
+    interface TopicRole {
+        Long getTopicId();
+
+        String getRole();
+    }
+
     interface TopicCount {
         Long getTopicId();
 
