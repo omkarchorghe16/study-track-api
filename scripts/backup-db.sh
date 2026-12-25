@@ -13,4 +13,8 @@ pg_dump -h "${DB_HOST:-localhost}" -U "${DB_USER:-study_track}" -d "${DB_NAME:-s
 # Named .dump only once complete, so a failed run is never taken for a backup.
 mv "backups/study_track-${stamp}.partial" "backups/study_track-${stamp}.dump"
 if [ -d data ]; then tar -czf "backups/media-${stamp}.tar.gz" data; fi
+# Keep the newest 7 of each kind. Only reached when this backup succeeded; folders in backups/ are left alone.
+for kind in 'study_track-*.dump' 'media-*.tar.gz'; do
+  find backups -maxdepth 1 -type f -name "$kind" | sort -r | tail -n +8 | while IFS= read -r old; do rm -f -- "$old"; done
+done
 echo "backups/study_track-${stamp}.dump"

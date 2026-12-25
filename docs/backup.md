@@ -6,7 +6,8 @@ bash scripts/test-restore.sh                 # restores the newest dump into a t
 ```
 
 `backups/` is not in git and is on the same disk as the database: copy it elsewhere to survive a lost disk.
-Nothing runs on a schedule. Docker and Kubernetes use the same database, so this backup covers it; images uploaded
+Each successful run keeps the newest 7 database dumps and the newest 7 file archives and deletes older
+ones; folders in `backups/` are left alone. Nothing runs on a schedule. Docker and Kubernetes use the same database, so this backup covers it; images uploaded
 in Kubernetes stay in the pod's volume and are not included.
 
 ## The database password
