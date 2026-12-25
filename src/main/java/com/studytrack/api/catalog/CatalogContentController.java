@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
+import com.studytrack.api.catalog.CatalogContentDtos.SubtopicRow;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.ApproveSubtopicsRequest;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
@@ -42,6 +43,12 @@ public class CatalogContentController {
     @Operation(summary = "Subtopics and questions of a catalog topic, hidden ones included")
     public List<ContentSubtopic> listContent(@PathVariable Long catalogTopicId) {
         return contentService.listContent(catalogTopicId);
+    }
+
+    @GetMapping("/admin/catalog/subtopics")
+    @Operation(summary = "Every subtopic with its role, topic and number of questions")
+    public List<SubtopicRow> listAll() {
+        return contentService.listAll();
     }
 
     @GetMapping("/admin/catalog/subtopics/pending")

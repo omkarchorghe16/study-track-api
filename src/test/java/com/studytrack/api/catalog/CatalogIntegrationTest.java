@@ -267,6 +267,16 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void listsEverySubtopicWithItsPathAndQuestions() throws Exception {
+        mvc.perform(importRequest("Listed role,Listed topic,Outer > Inner,What is it?,A test.")).andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/admin/catalog/subtopics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.role == 'Listed role' && @.path == 'Outer')].leaf").value(false))
+                .andExpect(jsonPath("$[?(@.role == 'Listed role' && @.path == 'Outer › Inner')].questions").value(1));
+    }
+
+    @Test
     void anAdminUploadShowsWhatItAddsAndWhatItNames() throws Exception {
         mvc.perform(importRequest("Upload role,Upload topic,Basics,What is it?,A test.")).andExpect(status().isOk());
         String hidden = "SELECT COUNT(*) FROM study_track.catalog_tracks WHERE name = 'Upload role' AND NOT visible";

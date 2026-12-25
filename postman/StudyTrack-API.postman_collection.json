@@ -1344,6 +1344,26 @@
           ]
         },
         {
+          "name": "List all catalog subtopics (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/catalog/subtopics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "catalog",
+                "subtopics"
+              ]
+            }
+          }
+        },
+        {
           "name": "Import catalog CSV (admin)",
           "request": {
             "method": "POST",

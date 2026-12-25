@@ -17,6 +17,11 @@ public final class CatalogContentDtos {
                                   List<ContentQuestion> questions) {
     }
 
+    /** One subtopic in the list of all of them; {@code leaf} ones hold questions. */
+    public record SubtopicRow(Long catalogSubtopicId, String role, String topic, String path, boolean visible,
+                              boolean pending, boolean leaf, long questions) {
+    }
+
     public record PendingSubtopic(Long catalogSubtopicId, String role, String topic, String name, long questions) {
     }
 

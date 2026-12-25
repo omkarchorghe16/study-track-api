@@ -5,6 +5,7 @@ import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
+import com.studytrack.api.catalog.CatalogContentDtos.SubtopicRow;
 import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.config.CacheConfig;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +78,45 @@ public class CatalogContentService {
     public void setSubtopicVisible(Long id, boolean visible) {
         currentUser.requireAdmin();
         show(findSubtopic(id), visible);
+    }
+
+    /** Every subtopic of the catalog, by role and topic name, each followed by those inside it. */
+    @Transactional(readOnly = true)
+    public List<SubtopicRow> listAll() {
+        currentUser.requireAdmin();
+        Map<Long, String> roles = catalogTrackRepository.findAll().stream()
+                .collect(Collectors.toMap(CatalogTrackEntity::getId, CatalogTrackEntity::getName));
+        Map<Long, Long> counts = catalogQuestionRepository.countBySubtopic().stream()
+                .collect(Collectors.toMap(CatalogQuestionRepository.SubtopicCount::getSubtopicId,
+                        CatalogQuestionRepository.SubtopicCount::getQuestions));
+        Map<Long, List<CatalogSubtopicEntity>> byTopic = catalogSubtopicRepository.findAll().stream()
+                .sorted(Comparator.comparingInt(CatalogSubtopicEntity::getSortOrder)
+                        .thenComparing(CatalogSubtopicEntity::getId))
+                .collect(Collectors.groupingBy(CatalogSubtopicEntity::getCatalogTopicId));
+        List<SubtopicRow> rows = new ArrayList<>();
+        catalogTopicRepository.findAll().stream()
+                .sorted(Comparator.comparing((CatalogTopicEntity topic) -> roles.get(topic.getTrackId()),
+                                String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(CatalogTopicEntity::getName, String.CASE_INSENSITIVE_ORDER))
+                .forEach(topic -> {
+                    List<CatalogSubtopicEntity> all = byTopic.getOrDefault(topic.getId(), List.of());
+                    Map<Long, List<CatalogSubtopicEntity>> children = all.stream()
+                            .filter(each -> each.getParentId() != null)
+                            .collect(Collectors.groupingBy(CatalogSubtopicEntity::getParentId));
+                    all.stream().filter(each -> each.getParentId() == null).forEach(each ->
+                            addRows(rows, roles.get(topic.getTrackId()), topic.getName(), "", each, children, counts));
+                });
+        return rows;
+    }
+
+    private static void addRows(List<SubtopicRow> rows, String role, String topic, String parentPath,
+                                CatalogSubtopicEntity subtopic, Map<Long, List<CatalogSubtopicEntity>> children,
+                                Map<Long, Long> counts) {
+        String path = parentPath + subtopic.getName();
+        List<CatalogSubtopicEntity> inside = children.getOrDefault(subtopic.getId(), List.of());
+        rows.add(new SubtopicRow(subtopic.getId(), role, topic, path, subtopic.isVisible(), subtopic.isPending(),
+                inside.isEmpty(), counts.getOrDefault(subtopic.getId(), 0L)));
+        inside.forEach(each -> addRows(rows, role, topic, path + " › ", each, children, counts));
     }
 
     /** The subtopics the AI added that nobody has approved yet, grouped by topic. */

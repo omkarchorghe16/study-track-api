@@ -2730,6 +2730,37 @@
         },
         "type" : "object"
       },
+      "SubtopicRow" : {
+        "properties" : {
+          "catalogSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "leaf" : {
+            "type" : "boolean"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "type" : "boolean"
+          },
+          "questions" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "SubtopicState" : {
         "properties" : {
           "id" : {
@@ -3666,6 +3697,28 @@
         },
         "summary" : "Ask the AI for roles to add; nothing is saved",
         "tags" : [ "Catalog roles" ]
+      }
+    },
+    "/api/v1/admin/catalog/subtopics" : {
+      "get" : {
+        "operationId" : "listAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubtopicRow"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every subtopic with its role, topic and number of questions",
+        "tags" : [ "Catalog content" ]
       }
     },
     "/api/v1/admin/catalog/subtopics/approve" : {
