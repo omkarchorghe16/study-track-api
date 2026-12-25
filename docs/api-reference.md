@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 119 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 122 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -32,7 +32,9 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | POST | `/api/v1/admin/catalog/import` | Import tracks, topics and subtopics from a CSV |  | object | 400, 403 |
+| POST | `/api/v1/admin/catalog/topics/approve` | Approve several topics at once |  | ApproveIdsRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Show or hide a catalog topic | catalogTopicId* (path) | VisibilityRequest | 204 |
+| POST | `/api/v1/admin/catalog/tracks/approve` | Approve several roles at once |  | ApproveIdsRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/tracks/{trackId}` | Show or hide a track | trackId* (path) | VisibilityRequest | 204 |
 | POST | `/api/v1/admin/catalog/tracks/{trackId}/topics` | Add a topic to a role, visible at once | trackId* (path) | AddTopicRequest | 201, 409 |
 | GET | `/api/v1/admin/catalog/visibility` | Every track and topic with its visibility, hidden ones included |  |  | 200 |
@@ -43,6 +45,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | POST | `/api/v1/admin/catalog/drafts/approve-all` | Publish every draft |  |  | 200 |
 | GET | `/api/v1/admin/catalog/drafts/count` | Drafts waiting across the catalog |  |  | 200 |
+| GET | `/api/v1/admin/catalog/drafts/pending` | Questions waiting for approval, by subtopic |  |  | 200 |
 | PUT | `/api/v1/admin/catalog/questions/{id}` | Correct a catalog question | id* (path) | DraftUpdateRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/questions/{id}` | Show or hide a question | id* (path) | VisibilityRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/questions/{id}` | Delete a question from the catalog | id* (path) |  | 204 |
@@ -61,7 +64,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/drafts/approve` | Publish drafts |  | ApproveRequest | 200 |
 | PUT | `/api/v1/admin/catalog/drafts/{id}` | Edit a draft | id* (path) | DraftUpdateRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/drafts/{id}` | Throw a draft away | id* (path) |  | 204 |
-| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Add 10 to 20 questions with AI, without repeating the topic's | catalogSubtopicId* (path) |  | 200 |
+| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Write 10 to 20 questions with AI, to await approval, without repeating the topic's | catalogSubtopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/coverage` | Questions per lowest-level subtopic | catalogTopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/drafts` | Drafts of a catalog topic | catalogTopicId* (path) |  | 200 |
 | POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing` | Add the subtopics the AI finds missing in a topic, to await approval | catalogTopicId* (path) |  | 200 |

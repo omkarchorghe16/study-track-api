@@ -3,6 +3,7 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.catalog.CatalogDtos.AddTopicRequest;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.AdminCatalogTrackResponse;
+import com.studytrack.api.catalog.CatalogDtos.ApproveIdsRequest;
 import com.studytrack.api.catalog.CatalogDtos.VisibilityRequest;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -57,6 +58,20 @@ public class CatalogAdminController {
     @Operation(summary = "Show or hide a track")
     public void setTrackVisible(@PathVariable Long trackId, @Valid @RequestBody VisibilityRequest request) {
         catalogAdminService.setTrackVisible(trackId, request.visible());
+    }
+
+    @PostMapping("/tracks/approve")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Approve several roles at once")
+    public void approveTracks(@Valid @RequestBody ApproveIdsRequest request) {
+        catalogAdminService.approveTracks(request.ids());
+    }
+
+    @PostMapping("/topics/approve")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Approve several topics at once")
+    public void approveTopics(@Valid @RequestBody ApproveIdsRequest request) {
+        catalogAdminService.approveTopics(request.ids());
     }
 
     @PostMapping("/tracks/{trackId}/topics")

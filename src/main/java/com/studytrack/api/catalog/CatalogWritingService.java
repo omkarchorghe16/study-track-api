@@ -73,7 +73,7 @@ public class CatalogWritingService {
         currentUser.requireAdmin();
         Map<Long, List<CatalogSubtopicEntity>> subtopics = catalogSubtopicRepository.findAll().stream()
                 .collect(Collectors.groupingBy(CatalogSubtopicEntity::getCatalogTopicId));
-        Map<Long, Long> questions = catalogQuestionRepository.countPublishedBySubtopic().stream()
+        Map<Long, Long> questions = catalogQuestionRepository.countBySubtopic().stream()
                 .collect(Collectors.toMap(count -> count.getSubtopicId(), count -> count.getQuestions()));
         return catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
                 .map(track -> new RoleState(track.getId(), track.getName(), jobs.containsKey(new Target(track.getId(), null)),
@@ -90,7 +90,7 @@ public class CatalogWritingService {
                 .toList();
     }
 
-    public void start(Long trackId, Long topicId) {
+    public void start(Long trackId, Long topicId, boolean topicsOnly) {
         currentUser.requireAdmin();
         if (!catalogTrackRepository.existsById(trackId)) {
             throw new NoSuchElementException("Track " + trackId + " not found");
@@ -106,7 +106,7 @@ public class CatalogWritingService {
             return;
         }
         messages.remove(trackId);
-        executor.execute(() -> run(target, job));
+        executor.execute(() -> run(target, job, topicsOnly));
     }
 
     public void stop(Long trackId) {
@@ -118,12 +118,14 @@ public class CatalogWritingService {
         });
     }
 
-    private void run(Target target, Job job) {
+    private void run(Target target, Job job, boolean topicsOnly) {
         try {
             if (!job.stopping && target.topicId() == null && !writeTopics(target.trackId())) {
                 return;
             }
-            writeQuestions(target, job);
+            if (!topicsOnly) {
+                writeQuestions(target, job);
+            }
         } catch (RuntimeException exception) {
             log.error("Writing for a role failed: trackId={}", target.trackId(), exception);
             messages.put(target.trackId(), "Stopped by an unexpected error");

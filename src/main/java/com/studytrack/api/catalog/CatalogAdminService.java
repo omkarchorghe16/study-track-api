@@ -57,9 +57,6 @@ public class CatalogAdminService {
         currentUser.requireAdmin();
         CatalogTrackEntity track = catalogTrackRepository.findById(trackId)
                 .orElseThrow(() -> new NoSuchElementException("Track " + trackId + " not found"));
-        if (visible && track.getTopicsStatus() != null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The topics of this role are not written yet");
-        }
         track.setVisible(visible);
     }
 
@@ -70,6 +67,21 @@ public class CatalogAdminService {
         catalogTopicRepository.findById(catalogTopicId)
                 .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"))
                 .setVisible(visible);
+    }
+
+    /** Approves (shows) the roles; unknown ids are left alone. */
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
+    @Transactional
+    public void approveTracks(List<Long> ids) {
+        currentUser.requireAdmin();
+        catalogTrackRepository.findAllById(ids).forEach(track -> track.setVisible(true));
+    }
+
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
+    @Transactional
+    public void approveTopics(List<Long> ids) {
+        currentUser.requireAdmin();
+        catalogTopicRepository.findAllById(ids).forEach(topic -> topic.setVisible(true));
     }
 
     /** A topic the admin adds needs no approval: it is visible at once. */

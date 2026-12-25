@@ -20,6 +20,11 @@ public final class CatalogContentDtos {
     public record PendingSubtopic(Long catalogSubtopicId, String role, String topic, String name, long questions) {
     }
 
+    /** The questions of one subtopic that wait for approval. */
+    public record PendingQuestions(Long catalogSubtopicId, String role, String topic, String name,
+                                   List<ContentQuestion> questions) {
+    }
+
     public record ApproveSubtopicsRequest(@NotEmpty List<Long> ids) {
     }
 

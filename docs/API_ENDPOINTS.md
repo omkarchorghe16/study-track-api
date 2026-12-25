@@ -27,11 +27,12 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
+| POST | `/api/v1/admin/catalog/tracks/approve`, `.../topics/approve` | Admin only: `{ids}`; approves (shows) several roles or topics at once. A role can be approved before it has topics |
 | GET | `/api/v1/admin/catalog/roles` | Admin only: listed roles the catalog does not have yet, with their department |
 | POST | `/api/v1/admin/catalog/roles/suggestions` | `{question}`: roles the AI proposes, with departments, without those in the catalog; nothing is saved (`409` AI off, `424` AI failed) |
 | POST | `/api/v1/admin/catalog/roles` | `{roles:[{name, department?}]}`: saves the roles, hidden and without topics; roles that exist are skipped. No AI is asked |
-| GET | `/api/v1/admin/catalog/writing` | Admin only: per role, its topics and lowest-level subtopics with their published question counts, what is being written now and why the last job stopped |
-| POST | `/api/v1/admin/catalog/writing` | `{trackId, topicId?}`: writes in the background what the role or topic is missing (topics first, then questions for subtopics with none); up to three jobs at once (`202`) |
+| GET | `/api/v1/admin/catalog/writing` | Admin only: per role, its topics and lowest-level subtopics with their question counts (waiting ones included), what is being written now and why the last job stopped |
+| POST | `/api/v1/admin/catalog/writing` | `{trackId, topicId?, topicsOnly?}` (`topicsOnly` stops after the topics; AI-written topics and subtopics wait for approval): writes in the background what the role or topic is missing (topics first, then questions for subtopics with none); up to three jobs at once (`202`) |
 | DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stops the role's jobs after the call each is waiting for |
 | GET | `/api/v1/items/saved?page=0&size=20` | Bookmarked questions and those with notes: `{items: [{id, title, difficulty, bookmarked, notesHtml, topicId, topicName, subtopicId, subtopicName}], page, size, totalItems, totalPages}` |
 | GET, POST | `/api/v1/discussions` | Chat with the AI. `?itemId=` or `?subtopicId=`; POST `{itemId or subtopicId, message}` returns `{messages, remainingToday}`; `429` past the daily limit |
@@ -45,7 +46,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/items/notes?page&size` | Items with notes, by topic and subtopic (same shape as `/items/saved`) |
 | GET | `/api/v1/stats/activity?days=84` | Flashcard reviews per day: `[{date, reviewCount}]`, `400` outside 1 to 366 |
 | GET | `/api/v1/admin/catalog/topics/{id}/coverage` | Published and draft questions per lowest-level subtopic (admin) |
-| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write and publish 10 to 20 questions with AI, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
+| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write 10 to 20 questions with AI, to await approval,, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
 | POST | `/api/v1/admin/catalog/tracks/{id}/topics` | `{name, description?}`: a topic of the role, visible at once (`409` when it exists) |
 | POST | `/api/v1/topics/{id}/remove`, `/restore` | Anyone: take their own topic out of their list and back; progress is kept |
 | POST | `/api/v1/items/{itemId}/answers` | `{correct}` or `{chosenOption}`; keeps the answer and marks the question done or learning |
@@ -55,8 +56,9 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/admin/catalog/questions/preview` | Same body as the import; says per entry `NEW`, `DUPLICATE` or `INVALID`, saves nothing |
 | POST | `/api/v1/admin/catalog/topics/{id}/questions/extract?part=0` | Multipart `file` (.pdf, .docx, .md, .txt, .csv): questions the AI reads in that part, and the number of parts |
 | POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing, hidden until approved (`PATCH .../subtopics/{id}` `{visible: true}`); returns their names |
-| GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Drafts waiting (none are created any more) |
+| GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Questions of the topic waiting for approval |
 | PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft |
+| GET | `/api/v1/admin/catalog/drafts/pending` | Admin only: every question waiting for approval, grouped by subtopic |
 | POST | `/api/v1/admin/catalog/drafts/approve` | `{ids}`; publishes and adds them to your own copy of the topic |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |
 | GET, PUT, DELETE | `/api/v1/topics/{id}` | Read, replace or delete a topic (delete cascades) |

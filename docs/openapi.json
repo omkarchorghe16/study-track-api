@@ -149,6 +149,20 @@
         },
         "type" : "object"
       },
+      "ApproveIdsRequest" : {
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "ids" ],
+        "type" : "object"
+      },
       "ApproveRequest" : {
         "properties" : {
           "ids" : {
@@ -1761,6 +1775,30 @@
         },
         "type" : "object"
       },
+      "PendingQuestions" : {
+        "properties" : {
+          "catalogSubtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ContentQuestion"
+            },
+            "type" : "array"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PendingSubtopic" : {
         "properties" : {
           "catalogSubtopicId" : {
@@ -2248,6 +2286,9 @@
           "topicId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "topicsOnly" : {
+            "type" : "boolean"
           },
           "trackId" : {
             "format" : "int64",
@@ -2959,6 +3000,28 @@
         "tags" : [ "Catalog content" ]
       }
     },
+    "/api/v1/admin/catalog/drafts/pending" : {
+      "get" : {
+        "operationId" : "listPendingQuestions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PendingQuestions"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Questions waiting for approval, by subtopic",
+        "tags" : [ "Catalog content" ]
+      }
+    },
     "/api/v1/admin/catalog/drafts/{id}" : {
       "delete" : {
         "operationId" : "delete",
@@ -3422,7 +3485,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Add 10 to 20 questions with AI, without repeating the topic's",
+        "summary" : "Write 10 to 20 questions with AI, to await approval, without repeating the topic's",
         "tags" : [ "Catalog drafts" ]
       }
     },
@@ -3474,6 +3537,28 @@
         },
         "summary" : "Show or hide a subtopic",
         "tags" : [ "Catalog content" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/approve" : {
+      "post" : {
+        "operationId" : "approveTopics",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveIdsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Approve several topics at once",
+        "tags" : [ "Catalog admin" ]
       }
     },
     "/api/v1/admin/catalog/topics/{catalogTopicId}" : {
@@ -3711,6 +3796,28 @@
         },
         "summary" : "Add the subtopics the AI finds missing in a topic, to await approval",
         "tags" : [ "Catalog drafts" ]
+      }
+    },
+    "/api/v1/admin/catalog/tracks/approve" : {
+      "post" : {
+        "operationId" : "approveTracks",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveIdsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Approve several roles at once",
+        "tags" : [ "Catalog admin" ]
       }
     },
     "/api/v1/admin/catalog/tracks/{trackId}" : {

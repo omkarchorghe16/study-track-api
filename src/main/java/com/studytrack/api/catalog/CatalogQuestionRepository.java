@@ -16,9 +16,10 @@ public interface CatalogQuestionRepository extends JpaRepository<CatalogQuestion
         Long getQuestions();
     }
 
+    /** Questions of each subtopic, those waiting for approval included. */
     @Query("select q.catalogSubtopicId as subtopicId, count(q) as questions from CatalogQuestionEntity q "
-            + "where q.status = com.studytrack.api.catalog.QuestionStatus.PUBLISHED group by q.catalogSubtopicId")
-    List<SubtopicCount> countPublishedBySubtopic();
+            + "group by q.catalogSubtopicId")
+    List<SubtopicCount> countBySubtopic();
 
     List<CatalogQuestionEntity> findByStatusOrderByIdAsc(QuestionStatus status);
 

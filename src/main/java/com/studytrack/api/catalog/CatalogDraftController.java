@@ -44,7 +44,7 @@ public class CatalogDraftController {
     }
 
     @PostMapping("/subtopics/{catalogSubtopicId}/drafts")
-    @Operation(summary = "Add 10 to 20 questions with AI, without repeating the topic's")
+    @Operation(summary = "Write 10 to 20 questions with AI, to await approval, without repeating the topic's")
     public List<DraftResponse> generate(@PathVariable Long catalogSubtopicId) {
         return catalogDraftService.generate(catalogSubtopicId);
     }

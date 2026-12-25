@@ -3,6 +3,7 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentQuestion;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
+import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
 import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
@@ -12,6 +13,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +91,25 @@ public class CatalogContentService {
                             .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(subtopic.getId()).size());
                 })
                 .toList();
+    }
+
+    /** Every question waiting for approval, grouped by subtopic, the newest subtopic first. */
+    @Transactional(readOnly = true)
+    public List<PendingQuestions> listPendingQuestions() {
+        currentUser.requireAdmin();
+        Map<Long, List<CatalogQuestionEntity>> bySubtopic = catalogQuestionRepository
+                .findByStatusOrderByIdAsc(QuestionStatus.DRAFT).stream()
+                .collect(Collectors.groupingBy(CatalogQuestionEntity::getCatalogSubtopicId, LinkedHashMap::new,
+                        Collectors.toList()));
+        List<PendingQuestions> pending = new ArrayList<>();
+        bySubtopic.forEach((subtopicId, questions) -> {
+            CatalogSubtopicEntity subtopic = findSubtopic(subtopicId);
+            CatalogTopicEntity topic = catalogTopicRepository.findById(subtopic.getCatalogTopicId()).orElseThrow();
+            pending.add(new PendingQuestions(subtopicId,
+                    catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName(), topic.getName(),
+                    subtopic.getName(), questions.stream().map(CatalogContentService::toResponse).toList()));
+        });
+        return pending.reversed();
     }
 
     /** Approves the named waiting subtopics; ids that no longer wait are left alone. */

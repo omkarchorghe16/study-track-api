@@ -37,7 +37,7 @@ public class CatalogWritingController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Start writing what a role or topic is missing; does nothing when it runs already")
     public void start(@Valid @RequestBody StartRequest request) {
-        catalogWritingService.start(request.trackId(), request.topicId());
+        catalogWritingService.start(request.trackId(), request.topicId(), Boolean.TRUE.equals(request.topicsOnly()));
     }
 
     @DeleteMapping("/{trackId}")

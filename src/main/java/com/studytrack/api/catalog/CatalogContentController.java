@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
+import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.ApproveSubtopicsRequest;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
@@ -47,6 +48,12 @@ public class CatalogContentController {
     @Operation(summary = "Subtopics waiting for approval, across the catalog")
     public List<PendingSubtopic> listPending() {
         return contentService.listPending();
+    }
+
+    @GetMapping("/admin/catalog/drafts/pending")
+    @Operation(summary = "Questions waiting for approval, by subtopic")
+    public List<PendingQuestions> listPendingQuestions() {
+        return contentService.listPendingQuestions();
     }
 
     @PostMapping("/admin/catalog/subtopics/approve")

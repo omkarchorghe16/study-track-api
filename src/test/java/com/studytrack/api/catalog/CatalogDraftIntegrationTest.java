@@ -89,7 +89,7 @@ class CatalogDraftIntegrationTest {
     }
 
     @Test
-    void generatedQuestionsArePublishedAndReachTheAddedTopic() throws Exception {
+    void generatedQuestionsReachTheAddedTopicOnceApproved() throws Exception {
         String csv = "track,topic,subtopic_path\nJava,Core Java,Collections > HashMap\n";
         mvc.perform(multipart("/api/v1/admin/catalog/import")
                 .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
@@ -102,6 +102,14 @@ class CatalogDraftIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].path").value("Collections › HashMap"));
+        assertThat(id("SELECT COUNT(*) FROM study_track.questions")).isZero();
+        mvc.perform(get("/api/v1/admin/catalog/drafts/pending"))
+                .andExpect(jsonPath("$[0].name").value("HashMap"))
+                .andExpect(jsonPath("$[0].questions.length()").value(1));
+        long draftId = id("SELECT id FROM study_track.catalog_questions");
+        mvc.perform(post("/api/v1/admin/catalog/drafts/approve").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"ids\":[" + draftId + "]}")).andExpect(jsonPath("$.approved").value(1));
+
         mvc.perform(get("/api/v1/admin/catalog/topics/" + topicId + "/coverage"))
                 .andExpect(jsonPath("$[0].published").value(1))
                 .andExpect(jsonPath("$[0].drafts").value(0));

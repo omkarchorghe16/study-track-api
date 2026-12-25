@@ -10,11 +10,14 @@ public final class CatalogWritingDtos {
     private CatalogWritingDtos() {
     }
 
-    /** Without a topic the whole role is written, its topics first when it has none. */
-    public record StartRequest(@NotNull Long trackId, Long topicId) {
+    /**
+     * Without a topic the whole role is written, its topics first when it has none; {@code topicsOnly} stops after the
+     * topics.
+     */
+    public record StartRequest(@NotNull Long trackId, Long topicId, Boolean topicsOnly) {
     }
 
-    /** {@code questions} counts published ones; {@code writing} says the AI is being asked about it now. */
+    /** {@code questions} counts all, waiting ones included; {@code writing} says the AI is being asked about it now. */
     public record SubtopicState(Long id, String name, long questions, boolean writing) {
     }
 

@@ -159,6 +159,11 @@ public class CatalogQuestionEntity {
         this.codeExample = codeExample;
     }
 
+    /** Hidden from learners until an admin approves it. */
+    void awaitApproval() {
+        status = QuestionStatus.DRAFT;
+    }
+
     void publish() {
         status = QuestionStatus.PUBLISHED;
     }

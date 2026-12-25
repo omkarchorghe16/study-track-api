@@ -89,7 +89,7 @@ public class CatalogDraftService {
         }).toList();
     }
 
-    /** Asks the admin's LLM for more questions and publishes those the topic does not have yet. The call runs outside any database transaction. */
+    /** Asks the admin's LLM for more questions and saves those the topic does not have yet, to await approval. The call runs outside any database transaction. */
     public List<DraftResponse> generate(Long catalogSubtopicId) {
         currentUser.requireAdmin();
         CatalogSubtopicEntity subtopic = catalogSubtopicRepository.findById(catalogSubtopicId)
@@ -122,17 +122,14 @@ public class CatalogDraftService {
             // Read again: more may have been added while the AI was answering.
             QuestionDuplicates duplicates = new QuestionDuplicates(topicQuestions(topic.getId(), catalogSubtopicId));
             List<DraftResponse> drafts = new ArrayList<>();
-            List<CatalogQuestionEntity> published = new ArrayList<>();
             for (GeneratedQuestion each : generated.questions() == null ? List.<GeneratedQuestion>of() : generated.questions()) {
                 if (isUsable(each) && duplicates.addIfNew(withoutLabel(each.question()))) {
                     CatalogQuestionEntity question =
                             toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), answeredModel);
-                    question.publish();
-                    published.add(catalogQuestionRepository.save(question));
-                    drafts.add(toResponse(published.getLast(), path));
+                    question.awaitApproval();
+                    drafts.add(toResponse(catalogQuestionRepository.save(question), path));
                 }
             }
-            catalogPublisher.addToOwnTopics(published);
             return drafts;
         });
     }

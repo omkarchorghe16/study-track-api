@@ -69,9 +69,9 @@ class CatalogRoleIntegrationTest {
                 .andExpect(jsonPath("$[1].topicsStatus").value("PENDING"))
                 .andExpect(jsonPath("$[1].visible").value(false))
                 .andExpect(jsonPath("$[1].topics").isEmpty());
-        mvc.perform(patch("/api/v1/admin/catalog/tracks/" + trackId("Data Scientist"))
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"visible\":true}"))
-                .andExpect(status().isConflict());
+        mvc.perform(post("/api/v1/admin/catalog/tracks/approve").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"ids\":[" + trackId("Data Scientist") + "]}")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/admin/catalog/visibility")).andExpect(jsonPath("$[1].visible").value(true));
         add("data scientist").andExpect(status().isCreated()).andExpect(jsonPath("$").isEmpty());
     }
 
@@ -87,6 +87,22 @@ class CatalogRoleIntegrationTest {
                 .andExpect(jsonPath("$[1].topics[0].subtopics.length()").value(2))
                 .andExpect(jsonPath("$[1].topics[0].subtopics[0].name").value("Probability"))
                 .andExpect(jsonPath("$[1].topics[0].subtopics[0].questions").value(1));
+    }
+
+    @Test
+    void topicsAloneCanBeWrittenAndWaitForApproval() throws Exception {
+        add("Data Scientist");
+        fakeLlm.answerWith(request -> TOPICS);
+
+        mvc.perform(post("/api/v1/admin/catalog/writing").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"trackId\":" + trackId("Data Scientist") + ",\"topicsOnly\":true}"))
+                .andExpect(status().is2xxSuccessful());
+        waitUntilIdle();
+
+        assertEquals(1, fakeLlm.getRequests().size());
+        mvc.perform(get("/api/v1/admin/catalog/visibility"))
+                .andExpect(jsonPath("$[1].topics[0].visible").value(false));
+        mvc.perform(get("/api/v1/admin/catalog/subtopics/pending")).andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test

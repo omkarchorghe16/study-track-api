@@ -27,6 +27,9 @@ public final class CatalogDtos {
     public record AdminCatalogTopicResponse(Long id, String name, boolean visible, long questionCount) {
     }
 
+    public record ApproveIdsRequest(@jakarta.validation.constraints.NotEmpty List<Long> ids) {
+    }
+
     public record AddTopicRequest(@NotBlank @Size(max = 120) String name, @Size(max = 1000) String description) {
     }
 

@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Writes a saved role's topics and subtopics with AI. */
+/** Writes a saved role's topics and subtopics with AI. Each waits for the admin's approval. */
 @Component
 public class CatalogRoleTopicWriter {
     private static final Logger log = LoggerFactory.getLogger(CatalogRoleTopicWriter.class);
@@ -67,11 +67,14 @@ public class CatalogRoleTopicWriter {
         if (catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId).isEmpty()) {
             int topicOrder = 0;
             for (Map.Entry<String, List<String>> each : topics.entrySet()) {
-                Long topicId = catalogTopicRepository
-                        .save(new CatalogTopicEntity(trackId, each.getKey(), topicOrder++)).getId();
+                CatalogTopicEntity topic = new CatalogTopicEntity(trackId, each.getKey(), topicOrder++);
+                topic.setVisible(false);
+                Long topicId = catalogTopicRepository.save(topic).getId();
                 int order = 0;
                 for (String subtopic : each.getValue()) {
-                    catalogSubtopicRepository.save(new CatalogSubtopicEntity(topicId, null, subtopic, order++));
+                    CatalogSubtopicEntity waiting = new CatalogSubtopicEntity(topicId, null, subtopic, order++);
+                    waiting.awaitApproval();
+                    catalogSubtopicRepository.save(waiting);
                 }
             }
         }

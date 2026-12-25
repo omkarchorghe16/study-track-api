@@ -87,7 +87,7 @@ which today always answers user 1.
 
 - [ ] Question coverage (L). Every topic has easy, medium and hard questions, but not every subtopic. Target one of each
       per leaf subtopic (about 750 subtopics).
-- [x] Review AI-drafted answers (M): dropped on 2026-12-23; questions are published at once.
+- [x] Review AI-drafted answers (M): dropped on 2026-12-23; questions were published at once. Since 2026-12-24 AI-written questions wait for approval again.
 - [x] Hide and delete catalog subtopics on the Admin page (M). Single questions: removed from the page on 2026-12-24.
 - [x] Offer new catalog questions to people who already added the topic (M). On request; edits do not flow.
 - [ ] Catalog difficulty filter and per-topic counts of easy, medium, hard (S). Search and Saved filter by difficulty and kind.
