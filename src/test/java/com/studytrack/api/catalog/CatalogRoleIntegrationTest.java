@@ -106,6 +106,25 @@ class CatalogRoleIntegrationTest {
     }
 
     @Test
+    void aRoleWithTopicsGetsOnlyTheOnesItIsMissing() throws Exception {
+        add("Data Scientist");
+        fakeLlm.answerWith(request -> TOPICS);
+        start(trackId("Data Scientist"));
+        waitUntilIdle();
+        String count = "SELECT COUNT(*) FROM study_track.catalog_topics WHERE track_id = ?";
+        int before = jdbcTemplate.queryForObject(count, Integer.class, trackId("Data Scientist"));
+        fakeLlm.answerWith(request -> """
+                {"topics":[{"name":"Model Monitoring","subtopics":["Drift"]}]}""");
+
+        mvc.perform(post("/api/v1/admin/catalog/writing").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"trackId\":" + trackId("Data Scientist") + ",\"topicsOnly\":true}"))
+                .andExpect(status().is2xxSuccessful());
+        waitUntilIdle();
+
+        assertEquals(before + 1, jdbcTemplate.queryForObject(count, Integer.class, trackId("Data Scientist")));
+    }
+
+    @Test
     void whatFailedStaysPendingAndTheNextStartWritesOnlyThat() throws Exception {
         add("Data Scientist");
         fakeLlm.answerWith(request -> {

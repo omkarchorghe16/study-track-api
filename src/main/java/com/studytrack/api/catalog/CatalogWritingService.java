@@ -122,6 +122,12 @@ public class CatalogWritingService {
 
     private void run(Target target, Job job, boolean topicsOnly) {
         try {
+            // Topics only, for a role that is not waiting for its first ones: add what it is missing.
+            if (!job.stopping && topicsOnly && target.topicId() == null
+                    && catalogTrackRepository.findById(target.trackId()).orElseThrow().getTopicsStatus() == null) {
+                topicWriter.addMissing(target.trackId()).ifPresent(why -> messages.put(target.trackId(), why));
+                return;
+            }
             if (!job.stopping && target.topicId() == null && !writeTopics(target.trackId())) {
                 return;
             }

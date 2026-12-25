@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Writes a saved role's topics and subtopics with AI. Each waits for the admin's approval. */
 @Component
@@ -58,6 +61,49 @@ public class CatalogRoleTopicWriter {
         }
     }
 
+    /** Adds the topics a role is still missing, after its own ones. Returns why nothing was added, if nothing was. */
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
+    public Optional<String> addMissing(Long trackId) {
+        try {
+            CatalogTrackEntity track = catalogTrackRepository.findById(trackId).orElse(null);
+            if (track == null) {
+                return Optional.empty();
+            }
+            List<String> existing = catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId).stream()
+                    .map(CatalogTopicEntity::getName).toList();
+            Map<String, List<String>> topics = readTopics(catalogRoleAi.ask(
+                    CatalogRolePrompt.buildMoreTopicsRequest(track.getName(), existing), Syllabus.class));
+            Set<String> had = existing.stream().map(CatalogRoleAi::keyOf).collect(Collectors.toSet());
+            topics.keySet().removeIf(name -> had.contains(CatalogRoleAi.keyOf(name)));
+            if (topics.isEmpty()) {
+                return Optional.of("The AI found no missing topics");
+            }
+            transaction.executeWithoutResult(status -> append(trackId, topics));
+            return Optional.empty();
+        } catch (ResponseStatusException exception) {
+            return Optional.of(CatalogRoleAi.clean(exception.getReason(), 500));
+        } catch (RuntimeException exception) {
+            log.error("Could not add topics to a role: trackId={}", trackId, exception);
+            return Optional.of("Could not write the topics");
+        }
+    }
+
+    private void append(Long trackId, Map<String, List<String>> topics) {
+        int topicOrder = catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId).stream()
+                .mapToInt(CatalogTopicEntity::getSortOrder).max().orElse(-1) + 1;
+        for (Map.Entry<String, List<String>> each : topics.entrySet()) {
+            CatalogTopicEntity topic = new CatalogTopicEntity(trackId, each.getKey(), topicOrder++);
+            topic.setVisible(false);
+            Long topicId = catalogTopicRepository.save(topic).getId();
+            int order = 0;
+            for (String subtopic : each.getValue()) {
+                CatalogSubtopicEntity waiting = new CatalogSubtopicEntity(topicId, null, subtopic, order++);
+                waiting.awaitApproval();
+                catalogSubtopicRepository.save(waiting);
+            }
+        }
+    }
+
     private void save(Long trackId, Map<String, List<String>> topics) {
         CatalogTrackEntity track = catalogTrackRepository.findById(trackId).orElse(null);
         if (track == null) {
@@ -65,18 +111,7 @@ public class CatalogRoleTopicWriter {
         }
         // Topics added meanwhile, by a CSV import or another instance, are left as they are.
         if (catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId).isEmpty()) {
-            int topicOrder = 0;
-            for (Map.Entry<String, List<String>> each : topics.entrySet()) {
-                CatalogTopicEntity topic = new CatalogTopicEntity(trackId, each.getKey(), topicOrder++);
-                topic.setVisible(false);
-                Long topicId = catalogTopicRepository.save(topic).getId();
-                int order = 0;
-                for (String subtopic : each.getValue()) {
-                    CatalogSubtopicEntity waiting = new CatalogSubtopicEntity(topicId, null, subtopic, order++);
-                    waiting.awaitApproval();
-                    catalogSubtopicRepository.save(waiting);
-                }
-            }
+            append(trackId, topics);
         }
         track.setTopicsState(null, null);
     }
