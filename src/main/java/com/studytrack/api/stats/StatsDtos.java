@@ -1,5 +1,8 @@
 package com.studytrack.api.stats;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -46,7 +49,11 @@ public final class StatsDtos {
     }
 
     /** Reviews on one day; the list has one entry per day of the last 30, oldest first, zeros included. */
-    public record DailyReviewCount(LocalDate date, long reviewCount) {
+    public record DailyReviewCount(LocalDate date, long reviewCount, int studySeconds) {
+    }
+
+    /** Sent about once a minute, so more than a few minutes at once is refused. */
+    public record StudyTimeRequest(@Min(1) @Max(300) int seconds) {
     }
 
     /** {@code weakness} is 0 to 100; see {@link WeakAreaRepository} for what counts. */

@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 138 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 139 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -236,6 +236,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/stats/activity` | Flashcard reviews per day | days (query) |  | 200 |
 | GET | `/api/v1/stats/overview` | Progress overview |  |  | 200 |
+| POST | `/api/v1/stats/study-time` | Add time spent studying to today |  | StudyTimeRequest | 204 |
 | GET | `/api/v1/stats/weak-areas` | Weakest subtopics |  |  | 200 |
 
 ## Status

@@ -808,6 +808,10 @@
           "reviewCount" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "studySeconds" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2635,6 +2639,17 @@
           "targetDate" : {
             "format" : "date",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StudyTimeRequest" : {
+        "properties" : {
+          "seconds" : {
+            "format" : "int32",
+            "maximum" : 300,
+            "minimum" : 1,
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -6666,6 +6681,28 @@
           }
         },
         "summary" : "Progress overview",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/stats/study-time" : {
+      "post" : {
+        "operationId" : "addStudyTime",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudyTimeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Add time spent studying to today",
         "tags" : [ "Stats" ]
       }
     },

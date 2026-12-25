@@ -1344,6 +1344,34 @@
           ]
         },
         {
+          "name": "Add study time",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"seconds\": 60}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stats/study-time",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats",
+                "study-time"
+              ]
+            }
+          }
+        },
+        {
           "name": "Rearrange my documents",
           "request": {
             "method": "POST",

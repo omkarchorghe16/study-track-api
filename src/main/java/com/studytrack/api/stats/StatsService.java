@@ -29,8 +29,11 @@ public class StatsService {
     private final TopicService topicService;
     private final ProgressService progressService;
     private final StudyCalendar studyCalendar;
+    private final StudyTimeService studyTimeService;
 
-    public StatsService(TopicService topicService, ProgressService progressService, StudyCalendar studyCalendar) {
+    public StatsService(TopicService topicService, ProgressService progressService, StudyCalendar studyCalendar,
+                        StudyTimeService studyTimeService) {
+        this.studyTimeService = studyTimeService;
         this.topicService = topicService;
         this.progressService = progressService;
         this.studyCalendar = studyCalendar;
@@ -100,10 +103,11 @@ public class StatsService {
         return listDailyCounts(reviewsByDay, today, days);
     }
 
-    private static List<DailyReviewCount> listDailyCounts(Map<LocalDate, Long> reviewsByDay, LocalDate today, int count) {
+    private List<DailyReviewCount> listDailyCounts(Map<LocalDate, Long> reviewsByDay, LocalDate today, int count) {
         List<DailyReviewCount> days = new ArrayList<>(count);
+        Map<LocalDate, Integer> seconds = studyTimeService.secondsByDay(today.minusDays(count - 1));
         for (LocalDate day = today.minusDays(count - 1); !day.isAfter(today); day = day.plusDays(1)) {
-            days.add(new DailyReviewCount(day, reviewsByDay.getOrDefault(day, 0L)));
+            days.add(new DailyReviewCount(day, reviewsByDay.getOrDefault(day, 0L), seconds.getOrDefault(day, 0)));
         }
         return days;
     }
