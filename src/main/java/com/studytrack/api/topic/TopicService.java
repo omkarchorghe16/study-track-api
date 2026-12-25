@@ -113,6 +113,13 @@ public class TopicService {
         return toResponseWithCounts(topicRepository.saveAndFlush(topic));
     }
 
+    /** The catalog topic that the current user's topic of this name was copied from, if it was copied. */
+    @Transactional(readOnly = true)
+    public Optional<Long> findCatalogSource(String name) {
+        return topicRepository.findByUserIdAndNameIgnoreCase(currentUser.getUserId(), name)
+                .map(TopicEntity::getCatalogTopicId);
+    }
+
     /** Renames the current user's copy of a catalog topic, if they have one. */
     @Transactional
     public void renameCopy(Long catalogTopicId, String name) {

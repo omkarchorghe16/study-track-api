@@ -183,7 +183,7 @@ public class CatalogService {
             return removed.get();
         }
         TopicResponse topic = topicService.createTopicFromCatalog(catalogTopic.getId(),
-                catalogTopic.getName(), catalogTopic.getDescription(), catalogTopic.getIcon());
+                ownNameFor(catalogTopic), catalogTopic.getDescription(), catalogTopic.getIcon());
         List<CatalogSubtopicEntity> catalogSubtopics =
                 catalogSubtopicRepository.findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId);
         Map<Long, Long> subtopicIdsByCatalogSubtopicId =
@@ -191,6 +191,23 @@ public class CatalogService {
                         groupByParent(catalogSubtopics.stream().filter(CatalogSubtopicEntity::isVisible).toList()), 0L));
         copyQuestions(catalogSubtopics, subtopicIdsByCatalogSubtopicId);
         return topicService.getTopic(topic.id());
+    }
+
+    /**
+     * Roles have their own topics, so two can share a name. The second one added carries its role's name, since one
+     * person's topic names are unique. A clash with a topic they wrote themselves is still refused.
+     */
+    private String ownNameFor(CatalogTopicEntity topic) {
+        boolean takenByAnotherRole = topicService.findCatalogSource(topic.getName())
+                .flatMap(catalogTopicRepository::findById)
+                .filter(other -> !other.getTrackId().equals(topic.getTrackId()))
+                .isPresent();
+        if (!takenByAnotherRole) {
+            return topic.getName();
+        }
+        String suffix = " (" + catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName() + ")";
+        String name = topic.getName();
+        return name.substring(0, Math.min(name.length(), Math.max(0, 120 - suffix.length()))) + suffix;
     }
 
     private void copyQuestions(List<CatalogSubtopicEntity> catalogSubtopics, Map<Long, Long> subtopicIdsByCatalogSubtopicId) {

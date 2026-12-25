@@ -21,6 +21,8 @@ public interface TopicRepository extends JpaRepository<TopicEntity, Long> {
 
     Optional<TopicEntity> findByIdAndUserId(Long id, Long userId);
 
+    java.util.Optional<TopicEntity> findByUserIdAndNameIgnoreCase(Long userId, String name);
+
     boolean existsByUserIdAndNameIgnoreCase(Long userId, String name);
 
     List<TopicEntity> findByUserIdAndCatalogTopicIdIn(Long userId, Collection<Long> catalogTopicIds);

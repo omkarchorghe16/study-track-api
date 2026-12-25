@@ -197,6 +197,20 @@ class CatalogIntegrationTest {
     }
 
     @Test
+    void twoRolesHaveTheirOwnTopicOfOneNameAndBothCanBeAdded() throws Exception {
+        String csv = "track,topic,subtopic_path\nBackend,Testing,Unit\nFrontend,Testing,Components\n";
+        mvc.perform(importRequest(csv)).andExpect(status().isOk());
+        List<Long> ids = jdbcTemplate.queryForList(
+                "SELECT id FROM study_track.catalog_topics WHERE name = 'Testing' ORDER BY id", Long.class);
+
+        mvc.perform(post("/api/v1/catalog/topics/" + ids.get(0) + "/enroll"))
+                .andExpect(jsonPath("$.name").value("Testing"));
+        mvc.perform(post("/api/v1/catalog/topics/" + ids.get(1) + "/enroll"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Testing (Frontend)"));
+    }
+
+    @Test
     void questionRowsAreImportedOnceAndRejectedWhenIncomplete() throws Exception {
         String csv = """
                 track,topic,subtopic_path,question,answer,difficulty

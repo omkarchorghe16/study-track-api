@@ -60,6 +60,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   after editing them. Question text is plain; `CatalogAnswerFormatter` turns it into HTML on enroll.
 - A user "adds" a catalog topic with `CatalogService.enrollInTopic`, which copies the tree into `topics` and
   `subtopics` and the starter questions into `questions` (source `CATALOG`, through `ItemService.createCatalogQuestions`); the copy never follows later catalog changes.
+- Each role has its own topics (`catalog_topics.track_id`), and two roles may have topics of the same name. Do not
+  de-duplicate them: every role stays complete. A second copy of a name in one person's topics carries its role's name.
 
 ## Explanations
 
