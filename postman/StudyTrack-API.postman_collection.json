@@ -1853,22 +1853,6 @@
           }
         },
         {
-          "name": "Role topic progress",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/progress"
-          }
-        },
-        {
-          "name": "Write a role's topics again",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/admin/catalog/roles/1/topics"
-          }
-        },
-        {
           "name": "Preview a question import",
           "request": {
             "method": "POST",
@@ -1943,6 +1927,39 @@
               "mode": "raw",
               "raw": "{\"roles\": [{\"name\": \"Data Scientist\"}]}"
             }
+          }
+        },
+        {
+          "name": "Writing status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/writing"
+          }
+        },
+        {
+          "name": "Start writing a role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/writing",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"trackId\": 1}"
+            }
+          }
+        },
+        {
+          "name": "Stop writing a role",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/writing/1"
           }
         },
         {

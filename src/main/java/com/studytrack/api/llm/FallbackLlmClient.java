@@ -11,16 +11,19 @@ import java.util.List;
 
 /**
  * Asks the providers one after another and returns the first answer. Any {@link LlmException} moves on to the next
- * one. When all fail, the error reported is the first that is not a settings problem, else the first one.
+ * one, and a provider paused by {@link LlmProviderPauses} is not asked at all. When all fail, the error reported is the first that is not a settings problem, else the first one.
  */
 class FallbackLlmClient implements LlmClient {
     private static final Logger log = LoggerFactory.getLogger(FallbackLlmClient.class);
 
     private final List<LlmConnectionSettings> chain;
     private final LlmClientFactory factory;
+    private final LlmProviderPauses pauses;
     private LlmConnectionSettings answered;
 
-    FallbackLlmClient(List<LlmConnectionSettings> chain, LlmClientFactory factory) {
+    FallbackLlmClient(List<LlmConnectionSettings> chain, LlmClientFactory factory,
+                      LlmProviderPauses pauses) {
+        this.pauses = pauses;
         this.chain = List.copyOf(chain);
         this.factory = factory;
     }
@@ -29,6 +32,9 @@ class FallbackLlmClient implements LlmClient {
     public LlmExtractionResult extract(LlmExtractionRequest request) {
         LlmException failure = null;
         for (LlmConnectionSettings connection : chain) {
+            if (pauses.isPaused(connection.provider())) {
+                continue;
+            }
             try {
                 LlmExtractionResult result = factory.createClient(connection).extract(request);
                 answered = connection;
@@ -36,10 +42,15 @@ class FallbackLlmClient implements LlmClient {
             } catch (LlmException exception) {
                 log.warn("AI provider failed, trying the next one: provider={} reason={}",
                         connection.provider(), exception.getReason());
+                pauses.record(connection.provider(), exception.getReason());
                 if (failure == null || failure.getReason() == LlmException.Reason.CONFIGURATION) {
                     failure = exception;
                 }
             }
+        }
+        if (failure == null) {
+            throw new LlmException(LlmException.Reason.UNAVAILABLE, "Every AI provider has failed or reached its "
+                    + "limit today. They are tried again tomorrow, or after a restart.");
         }
         throw failure;
     }

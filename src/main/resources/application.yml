@@ -80,6 +80,8 @@ app:
     provider: ${LLM_PROVIDER:ANTHROPIC}
     # Every AI call tries these in turn, skipping any without a key; empty turns fallback off.
     fallback-order: ${LLM_FALLBACK_ORDER:GEMINI,GROQ,ANTHROPIC,OPENAI}
+    # A provider that fails or reaches its limit is not called again that day (or until a restart).
+    pause-failed-providers: ${LLM_PAUSE_FAILED_PROVIDERS:true}
     # Read timeout of one LLM call; a 6,000-token chunk can take a few minutes on a large model.
     timeout: ${LLM_TIMEOUT:PT5M}
     max-chunk-tokens: ${LLM_MAX_CHUNK_TOKENS:6000}

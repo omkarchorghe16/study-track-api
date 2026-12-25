@@ -31,6 +31,18 @@
         "required" : [ "name" ],
         "type" : "object"
       },
+      "AddedRoleResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AdminCatalogTopicResponse" : {
         "properties" : {
           "id" : {
@@ -1970,24 +1982,23 @@
         },
         "type" : "object"
       },
-      "RoleProgressResponse" : {
+      "RoleState" : {
         "properties" : {
-          "active" : {
-            "type" : "boolean"
-          },
-          "id" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
           "message" : {
             "type" : "string"
           },
-          "name" : {
-            "type" : "string"
+          "running" : {
+            "type" : "boolean"
           },
-          "status" : {
-            "enum" : [ "PENDING", "FAILED" ],
-            "type" : "string"
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicState"
+            },
+            "type" : "array"
+          },
+          "trackId" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2208,6 +2219,20 @@
           }
         },
         "required" : [ "topicId" ],
+        "type" : "object"
+      },
+      "StartRequest" : {
+        "properties" : {
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "trackId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "trackId" ],
         "type" : "object"
       },
       "StatsOverviewResponse" : {
@@ -2463,6 +2488,25 @@
         },
         "type" : "object"
       },
+      "SubtopicState" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "writing" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "SuggestRolesRequest" : {
         "properties" : {
           "question" : {
@@ -2638,6 +2682,24 @@
           "updatedAt" : {
             "format" : "date-time",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TopicState" : {
+        "properties" : {
+          "running" : {
+            "type" : "boolean"
+          },
+          "subtopics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubtopicState"
+            },
+            "type" : "array"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -3208,7 +3270,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/RoleProgressResponse"
+                    "$ref" : "#/components/schemas/AddedRoleResponse"
                   },
                   "type" : "array"
                 }
@@ -3217,29 +3279,7 @@
             "description" : "Created"
           }
         },
-        "summary" : "Save roles, hidden until approved, and write their topics in the background",
-        "tags" : [ "Catalog roles" ]
-      }
-    },
-    "/api/v1/admin/catalog/roles/progress" : {
-      "get" : {
-        "operationId" : "listProgress",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/RoleProgressResponse"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Roles whose topics are being written or could not be",
+        "summary" : "Save roles, hidden until approved",
         "tags" : [ "Catalog roles" ]
       }
     },
@@ -3285,34 +3325,6 @@
           }
         },
         "summary" : "Ask the AI for roles to add; nothing is saved",
-        "tags" : [ "Catalog roles" ]
-      }
-    },
-    "/api/v1/admin/catalog/roles/{trackId}/topics" : {
-      "post" : {
-        "operationId" : "retryTopics",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "trackId",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "202" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RoleProgressResponse"
-                }
-              }
-            },
-            "description" : "Accepted"
-          }
-        },
-        "summary" : "Write a role's topics again",
         "tags" : [ "Catalog roles" ]
       }
     },
@@ -3778,6 +3790,69 @@
         },
         "summary" : "Every track and topic with its visibility, hidden ones included",
         "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/writing" : {
+      "get" : {
+        "operationId" : "listStates",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoleState"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What is saved and what is being written, per role",
+        "tags" : [ "Catalog writing" ]
+      },
+      "post" : {
+        "operationId" : "start",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Start writing what a role or topic is missing; does nothing when it runs already",
+        "tags" : [ "Catalog writing" ]
+      }
+    },
+    "/api/v1/admin/catalog/writing/{trackId}" : {
+      "delete" : {
+        "operationId" : "stop",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Stop a role's jobs after the call each is waiting for",
+        "tags" : [ "Catalog writing" ]
       }
     },
     "/api/v1/admin/reports" : {
@@ -6440,8 +6515,14 @@
     "description" : "Questions, notes, examples and diagrams inside a subtopic",
     "name" : "Items"
   }, {
+    "description" : "Adding roles (admin only)",
+    "name" : "Catalog roles"
+  }, {
     "description" : "Answers reported as wrong",
     "name" : "Reports"
+  }, {
+    "description" : "Writing pending topics and questions with AI in the background (admin only)",
+    "name" : "Catalog writing"
   }, {
     "description" : "Provider and model used for document imports",
     "name" : "LLM settings"
@@ -6478,9 +6559,6 @@
   }, {
     "description" : "AI-drafted questions awaiting approval (admin only)",
     "name" : "Catalog drafts"
-  }, {
-    "description" : "Adding roles with AI-written topics (admin only)",
-    "name" : "Catalog roles"
   }, {
     "description" : "Manage catalog subtopics and questions, and send new ones to topics",
     "name" : "Catalog content"

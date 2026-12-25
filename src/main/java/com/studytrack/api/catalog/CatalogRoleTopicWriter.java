@@ -4,7 +4,6 @@ import com.studytrack.api.config.CacheConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,10 +12,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
-/** Writes a saved role's topics and subtopics with AI, in the background. */
+/** Writes a saved role's topics and subtopics with AI. */
 @Component
 public class CatalogRoleTopicWriter {
     private static final Logger log = LoggerFactory.getLogger(CatalogRoleTopicWriter.class);
@@ -26,8 +23,6 @@ public class CatalogRoleTopicWriter {
     private final CatalogSubtopicRepository catalogSubtopicRepository;
     private final CatalogRoleAi catalogRoleAi;
     private final TransactionTemplate transaction;
-    /** Roles this instance has queued or is writing. */
-    private final Set<Long> queued = ConcurrentHashMap.newKeySet();
 
     public CatalogRoleTopicWriter(CatalogTrackRepository catalogTrackRepository,
                                   CatalogTopicRepository catalogTopicRepository,
@@ -40,16 +35,6 @@ public class CatalogRoleTopicWriter {
         this.transaction = transaction;
     }
 
-    /** False when the role is queued already. Call before {@link #write}. */
-    boolean claim(Long trackId) {
-        return queued.add(trackId);
-    }
-
-    boolean isQueued(Long trackId) {
-        return queued.contains(trackId);
-    }
-
-    @Async(CatalogRoleConfiguration.ROLE_EXECUTOR)
     @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
     public void write(Long trackId) {
         try {
@@ -70,8 +55,6 @@ public class CatalogRoleTopicWriter {
         } catch (RuntimeException exception) {
             log.error("Could not write the topics of a role: trackId={}", trackId, exception);
             fail(trackId, "Could not write the topics");
-        } finally {
-            queued.remove(trackId);
         }
     }
 

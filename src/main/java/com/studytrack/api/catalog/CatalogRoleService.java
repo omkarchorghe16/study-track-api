@@ -1,9 +1,9 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogRoleDtos.AddRolesRequest;
+import com.studytrack.api.catalog.CatalogRoleDtos.AddedRoleResponse;
 import com.studytrack.api.catalog.CatalogRoleDtos.AvailableRoleResponse;
 import com.studytrack.api.catalog.CatalogRoleDtos.NewRole;
-import com.studytrack.api.catalog.CatalogRoleDtos.RoleProgressResponse;
 import com.studytrack.api.catalog.CatalogRoleDtos.SuggestRolesRequest;
 import com.studytrack.api.config.CacheConfig;
 import com.studytrack.api.user.CurrentUser;
@@ -15,9 +15,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 
-/** Saves new roles, has their topics written in the background and suggests roles. Admin only. */
+/** Saves new roles and suggests roles. Admin only. */
 @Service
 public class CatalogRoleService {
     private static final int MAX_DEPARTMENT_LENGTH = 80;
@@ -27,16 +26,13 @@ public class CatalogRoleService {
     private final CatalogTrackRepository catalogTrackRepository;
     private final CurrentUser currentUser;
     private final CatalogRoleAi catalogRoleAi;
-    private final CatalogRoleTopicWriter topicWriter;
     private final TransactionTemplate transaction;
 
     public CatalogRoleService(CatalogTrackRepository catalogTrackRepository, CurrentUser currentUser,
-                              CatalogRoleAi catalogRoleAi, CatalogRoleTopicWriter topicWriter,
-                              TransactionTemplate transaction) {
+                              CatalogRoleAi catalogRoleAi, TransactionTemplate transaction) {
         this.catalogTrackRepository = catalogTrackRepository;
         this.currentUser = currentUser;
         this.catalogRoleAi = catalogRoleAi;
-        this.topicWriter = topicWriter;
         this.transaction = transaction;
     }
 
@@ -68,40 +64,12 @@ public class CatalogRoleService {
         return roles.values().stream().limit(MAX_SUGGESTIONS).toList();
     }
 
-    /**
-     * Saves the roles first, hidden, then queues the writing of their topics. A role the catalog has already is
-     * skipped.
-     */
+    /** Saves the roles, hidden and without topics; those are written when asked. A role there already is skipped. */
     @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
-    public List<RoleProgressResponse> addRoles(AddRolesRequest request) {
+    public List<AddedRoleResponse> addRoles(AddRolesRequest request) {
         currentUser.requireAdmin();
         List<CatalogTrackEntity> saved = transaction.execute(status -> save(request.roles()));
-        return saved.stream().map(this::queue).toList();
-    }
-
-    /** Roles whose topics are still being written, or could not be. */
-    public List<RoleProgressResponse> listProgress() {
-        currentUser.requireAdmin();
-        return catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
-                .filter(track -> track.getTopicsStatus() != null)
-                .map(this::toProgress)
-                .toList();
-    }
-
-    /** Queues a role again, after a failure or a restart that dropped the queue. */
-    public RoleProgressResponse retryTopics(Long trackId) {
-        currentUser.requireAdmin();
-        CatalogTrackEntity track = transaction.execute(status -> {
-            CatalogTrackEntity found = catalogTrackRepository.findById(trackId)
-                    .orElseThrow(() -> new NoSuchElementException("Track " + trackId + " not found"));
-            if (found.getTopicsStatus() != null) {
-                found.setTopicsState(TopicsStatus.PENDING, null);
-            }
-            return found;
-        });
-        return track.getTopicsStatus() == null
-                ? new RoleProgressResponse(trackId, track.getName(), null, null, false)
-                : queue(track);
+        return saved.stream().map(track -> new AddedRoleResponse(track.getId(), track.getName())).toList();
     }
 
     private List<CatalogTrackEntity> save(List<NewRole> roles) {
@@ -125,18 +93,6 @@ public class CatalogRoleService {
             saved.add(catalogTrackRepository.save(track));
         }
         return saved;
-    }
-
-    private RoleProgressResponse queue(CatalogTrackEntity track) {
-        if (topicWriter.claim(track.getId())) {
-            topicWriter.write(track.getId());
-        }
-        return new RoleProgressResponse(track.getId(), track.getName(), TopicsStatus.PENDING, null, true);
-    }
-
-    private RoleProgressResponse toProgress(CatalogTrackEntity track) {
-        return new RoleProgressResponse(track.getId(), track.getName(), track.getTopicsStatus(),
-                track.getTopicsMessage(), topicWriter.isQueued(track.getId()));
     }
 
     /** A listed role keeps its listed name and department. */

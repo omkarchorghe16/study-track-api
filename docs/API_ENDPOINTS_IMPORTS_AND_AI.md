@@ -106,7 +106,7 @@ Tables: `import_jobs`, `import_drafts`, `media_files`; saving writes `subtopics`
 |---|---|---|
 | Anthropic (default) | `POST /v1/messages`, `anthropic-version: 2026-10-21` | Default model `claude-opus-5-5`; structured output (`output_config.format` = the JSON Schema), `output_config.effort` from `ANTHROPIC_EFFORT` (default `medium`). On models that support it, the server-side refusal fallback is on (`anthropic-beta: server-side-fallback-2026-07-01`, `fallbacks: "default"`). |
 | OpenAI | `POST /v1/chat/completions` | `response_format` strict `json_schema`; default model `gpt-4o-mini` |
-| Groq | `POST /openai/v1/chat/completions` (OpenAI-compatible) | Same request as OpenAI; default model `openai/gpt-oss-120b`. Free-tier sized: chunks of `GROQ_MAX_CHUNK_TOKENS` (1,500) and `max_completion_tokens` `GROQ_MAX_OUTPUT_TOKENS` (4,000). A `429` waits for `Retry-After` (≤60 s) and is sent again up to 3 times. |
+| Groq | `POST /openai/v1/chat/completions` (OpenAI-compatible) | Same request as OpenAI; default model `openai/gpt-oss-120b`. Free-tier sized: chunks of `GROQ_MAX_CHUNK_TOKENS` (1,500) and `max_completion_tokens` `GROQ_MAX_OUTPUT_TOKENS` (4,000). A `429` waits for `Retry-After` (≤60 s) and is sent again up to 3 times; a longer `Retry-After` fails at once. |
 | Ollama | `POST /api/chat` (`stream: false`) | Local and free; the schema goes in `format`, `num_ctx` from `OLLAMA_CONTEXT_TOKENS` |
 
 Connect timeout 10 s, read timeout `app.llm.timeout` (`LLM_TIMEOUT`, default 5 minutes), `max_tokens`

@@ -69,7 +69,7 @@ class GroqLlmClientTest {
     void givesUpAfterTheLastRateLimitWait() {
         RestClient.Builder builder = groqBuilder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(times(GroqLlmClient.MAX_RATE_LIMIT_WAITS + 1), requestTo(CHAT_URL)).andRespond(rateLimited("600"));
+        server.expect(times(GroqLlmClient.MAX_RATE_LIMIT_WAITS + 1), requestTo(CHAT_URL)).andRespond(rateLimited("30"));
         List<Duration> waits = new ArrayList<>();
         GroqLlmClient client = new GroqLlmClient(builder.build(), MODEL, 4000, waits::add);
 
@@ -77,7 +77,20 @@ class GroqLlmClientTest {
         assertEquals(LlmException.Reason.UNAVAILABLE, failure.getReason());
         assertTrue(failure.getMessage().startsWith("Groq is busy or failing (HTTP 429)"));
         assertEquals(GroqLlmClient.MAX_RATE_LIMIT_WAITS, waits.size());
-        assertEquals(Duration.ofSeconds(GroqLlmClient.MAX_WAIT_SECONDS), waits.getFirst());
+        assertEquals(Duration.ofSeconds(30), waits.getFirst());
+    }
+
+    @Test
+    void aLongLimitFailsAtOnceWithoutWaiting() {
+        RestClient.Builder builder = groqBuilder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo(CHAT_URL)).andRespond(rateLimited("600"));
+        List<Duration> waits = new ArrayList<>();
+        GroqLlmClient client = new GroqLlmClient(builder.build(), MODEL, 4000, waits::add);
+
+        assertThrows(LlmException.class, () -> client.extract(request));
+        assertTrue(waits.isEmpty());
+        server.verify();
     }
 
     @Test

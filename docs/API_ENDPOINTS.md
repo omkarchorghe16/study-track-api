@@ -27,9 +27,10 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
 | GET | `/api/v1/admin/catalog/roles` | Admin only: listed roles the catalog does not have yet, with their department |
 | POST | `/api/v1/admin/catalog/roles/suggestions` | `{question}`: roles the AI proposes, with departments, without those in the catalog; nothing is saved (`409` AI off, `424` AI failed) |
-| POST | `/api/v1/admin/catalog/roles` | `{roles:[{name, department?}]}`: saves the roles, hidden, and writes their topics in the background; roles that exist are skipped |
-| GET | `/api/v1/admin/catalog/roles/progress` | Roles whose topics are `PENDING` or `FAILED`; `active` says this instance has it queued |
-| POST | `/api/v1/admin/catalog/roles/{id}/topics` | Write a role's topics again |
+| POST | `/api/v1/admin/catalog/roles` | `{roles:[{name, department?}]}`: saves the roles, hidden and without topics; roles that exist are skipped. No AI is asked |
+| GET | `/api/v1/admin/catalog/writing` | Admin only: per role, its topics and lowest-level subtopics with their published question counts, what is being written now and why the last job stopped |
+| POST | `/api/v1/admin/catalog/writing` | `{trackId, topicId?}`: writes in the background what the role or topic is missing (topics first, then questions for subtopics with none); up to three jobs at once (`202`) |
+| DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stops the role's jobs after the call each is waiting for |
 | GET | `/api/v1/items/saved?page=0&size=20` | Bookmarked questions and those with notes: `{items: [{id, title, difficulty, bookmarked, notesHtml, topicId, topicName, subtopicId, subtopicName}], page, size, totalItems, totalPages}` |
 | GET, POST | `/api/v1/discussions` | Chat with the AI. `?itemId=` or `?subtopicId=`; POST `{itemId or subtopicId, message}` returns `{messages, remainingToday}`; `429` past the daily limit |
 | POST | `/api/v1/discussions/messages/{messageId}/notes` | Add an AI reply to the question's notes (`204`) |

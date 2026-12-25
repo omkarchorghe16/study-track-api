@@ -28,6 +28,7 @@ project folder; real environment variables win. Put `ANTHROPIC_API_KEY` there an
 | `IMPORT_WORKER_THREADS` | `2` | Imports processed at the same time |
 | `LLM_PROVIDER` | `ANTHROPIC` | Default provider until a user saves settings (`ANTHROPIC`, `OPENAI`, `GROQ`, `OLLAMA`, `GEMINI`) |
 | `LLM_FALLBACK_ORDER` | `GEMINI,GROQ,ANTHROPIC,OPENAI` | Providers every AI call tries in turn; one without a key is skipped; empty turns fallback off |
+| `LLM_PAUSE_FAILED_PROVIDERS` | `true` | A provider that fails (limit used up, unreachable, server or key error) is skipped for the rest of the day |
 
 | `ANTHROPIC_API_KEY` | (none) | Claude API key. **Environment or `.env` only; never commit it.** |
 | `ANTHROPIC_MODEL` / `ANTHROPIC_EFFORT` | `claude-opus-5-5` / `medium` | Default Claude model and `output_config.effort` |
@@ -55,3 +56,7 @@ Question bank import (Admin → Add questions): a JSON array of up to 500 object
 
 Providers are also switched on or off in the app (Settings, AI providers; table `llm_provider_switches`). A switched-off
 provider is never called, even when it is in `LLM_FALLBACK_ORDER`. Anthropic is off to begin with.
+
+A provider that reaches its limit or fails is skipped for the rest of the day (`APP_TIME_ZONE`), and the next one is
+asked. A restart, or saving the provider switches, tries it again. Each running copy of the API keeps its own list.
+Refused, cut-off or invalid answers concern one prompt only and do not pause a provider.

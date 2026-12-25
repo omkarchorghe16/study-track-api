@@ -15,8 +15,9 @@ import java.util.List;
  * answers have the OpenAI shape; the differences are handled here:
  * <ul>
  *   <li>A rate-limited call (HTTP 429, usually the free tier's tokens per minute) waits for the
- *       {@code Retry-After} time, at most {@value #MAX_WAIT_SECONDS} s, and is sent again, up to
- *       {@value #MAX_RATE_LIMIT_WAITS} times, so a long document is processed slowly instead of failing.</li>
+ *       {@code Retry-After} time and is sent again, up to {@value #MAX_RATE_LIMIT_WAITS} times, so a long document is
+ *       processed slowly instead of failing. A wait over {@value #MAX_WAIT_SECONDS} s means a longer limit (such as
+ *       the day's) and fails at once, so the next provider is asked.</li>
  *   <li>When the model's output does not match the JSON Schema, Groq answers HTTP 400
  *       {@code json_validate_failed} instead of returning the text. That is sent once more (generation varies),
  *       then reported as {@link LlmException.Reason#INVALID_ANSWER}, so the import skips this part only.</li>
@@ -63,11 +64,12 @@ public class GroqLlmClient extends OpenAiLlmClient {
             try {
                 return super.sendChatRequest(body);
             } catch (HttpClientErrorException.TooManyRequests rateLimited) {
-                if (waits == MAX_RATE_LIMIT_WAITS) {
+                Duration wait = readRetryAfter(rateLimited);
+                if (waits == MAX_RATE_LIMIT_WAITS || wait.toSeconds() > MAX_WAIT_SECONDS) {
                     throw rateLimited;
                 }
                 waits++;
-                pauseFor(readRetryAfter(rateLimited));
+                pauseFor(wait);
             } catch (HttpClientErrorException.BadRequest badRequest) {
                 if (!isJsonValidationFailure(badRequest)) {
                     throw badRequest;
@@ -112,7 +114,7 @@ public class GroqLlmClient extends OpenAiLlmClient {
         }
     }
 
-    /** Seconds from the {@code Retry-After} header, capped; a missing or unreadable value waits 10 s. */
+    /** Seconds from the {@code Retry-After} header; a missing or unreadable value waits 10 s. */
     static Duration readRetryAfter(HttpClientErrorException rateLimited) {
         HttpHeaders headers = rateLimited.getResponseHeaders();
         String retryAfter = headers == null ? null : headers.getFirst(HttpHeaders.RETRY_AFTER);
@@ -122,7 +124,7 @@ public class GroqLlmClient extends OpenAiLlmClient {
         try {
             double seconds = Double.parseDouble(retryAfter.strip());
             long waitMillis = (long) Math.ceil(Math.max(seconds, 1) * 1000);
-            return Duration.ofMillis(Math.min(waitMillis, MAX_WAIT_SECONDS * 1000));
+            return Duration.ofMillis(waitMillis);
         } catch (NumberFormatException exception) {
             return DEFAULT_WAIT;
         }

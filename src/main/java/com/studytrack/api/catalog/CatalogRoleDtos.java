@@ -26,7 +26,6 @@ public final class CatalogRoleDtos {
     public record SuggestRolesRequest(@NotBlank @Size(max = 500) String question) {
     }
 
-    /** {@code active} says this instance has the role queued; a pending role that is not can be retried. */
-    public record RoleProgressResponse(Long id, String name, TopicsStatus status, String message, boolean active) {
+    public record AddedRoleResponse(Long id, String name) {
     }
 }

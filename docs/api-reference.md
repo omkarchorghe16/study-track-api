@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 116 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 117 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -77,10 +77,16 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | GET | `/api/v1/admin/catalog/roles` | Listed roles the catalog does not have yet, by department |  |  | 200 |
-| POST | `/api/v1/admin/catalog/roles` | Save roles, hidden until approved, and write their topics in the background |  | AddRolesRequest | 201 |
-| GET | `/api/v1/admin/catalog/roles/progress` | Roles whose topics are being written or could not be |  |  | 200 |
+| POST | `/api/v1/admin/catalog/roles` | Save roles, hidden until approved |  | AddRolesRequest | 201 |
 | POST | `/api/v1/admin/catalog/roles/suggestions` | Ask the AI for roles to add; nothing is saved |  | SuggestRolesRequest | 409, 424 |
-| POST | `/api/v1/admin/catalog/roles/{trackId}/topics` | Write a role's topics again | trackId* (path) |  | 202 |
+
+## Catalog writing
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/catalog/writing` | What is saved and what is being written, per role |  |  | 200 |
+| POST | `/api/v1/admin/catalog/writing` | Start writing what a role or topic is missing; does nothing when it runs already |  | StartRequest | 202 |
+| DELETE | `/api/v1/admin/catalog/writing/{trackId}` | Stop a role's jobs after the call each is waiting for | trackId* (path) |  | 204 |
 
 ## Discussions
 

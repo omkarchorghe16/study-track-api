@@ -5,11 +5,17 @@ import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FallbackLlmClientTest {
     private static final LlmConnectionSettings GEMINI = new LlmConnectionSettings(LlmProvider.GEMINI, "g", "http://g");
@@ -17,7 +23,9 @@ class FallbackLlmClientTest {
     private static final LlmExtractionRequest REQUEST = new LlmExtractionRequest("s", "u", Map.of(), null, null);
 
     private final FakeLlmClientFactory fake = new FakeLlmClientFactory();
-    private final FallbackLlmClient client = new FallbackLlmClient(List.of(GEMINI, GROQ), fake);
+    private final MutableClock clock = new MutableClock();
+    private final LlmProviderPauses pauses = new LlmProviderPauses(true, clock);
+    private final FallbackLlmClient client = new FallbackLlmClient(List.of(GEMINI, GROQ), fake, pauses);
 
     @BeforeEach
     void reset() {
@@ -49,5 +57,68 @@ class FallbackLlmClientTest {
         LlmException failure = assertThrows(LlmException.class, () -> client.extract(REQUEST));
 
         assertEquals("busy", failure.getMessage());
+    }
+
+    @Test
+    void aProviderThatFailedIsNotCalledAgainUntilTheNextDay() {
+        fake.answerWith(request -> {
+            if (fake.getCreatedFor().getLast().equals(GEMINI)) {
+                throw new LlmException(LlmException.Reason.UNAVAILABLE, "quota used up");
+            }
+            return "answer";
+        });
+
+        client.extract(REQUEST);
+        client.extract(REQUEST);
+        assertEquals(List.of(GEMINI, GROQ, GROQ), fake.getCreatedFor());
+
+        clock.now = clock.now.plus(Duration.ofDays(1));
+        client.extract(REQUEST);
+        assertEquals(List.of(GEMINI, GROQ, GROQ, GEMINI, GROQ), fake.getCreatedFor());
+    }
+
+    @Test
+    void whenEveryProviderIsPausedNothingIsCalled() {
+        fake.answerWith(request -> {
+            throw new LlmException(LlmException.Reason.UNAVAILABLE, "quota used up");
+        });
+        assertThrows(LlmException.class, () -> client.extract(REQUEST));
+
+        LlmException failure = assertThrows(LlmException.class, () -> client.extract(REQUEST));
+
+        assertEquals(LlmException.Reason.UNAVAILABLE, failure.getReason());
+        assertTrue(failure.getMessage().startsWith("Every AI provider"));
+        assertEquals(2, fake.getCreatedFor().size());
+    }
+
+    @Test
+    void aFailureAboutOnePromptDoesNotPauseTheProvider() {
+        fake.answerWith(request -> {
+            throw new LlmException(LlmException.Reason.REFUSED, "declined");
+        });
+
+        assertThrows(LlmException.class, () -> client.extract(REQUEST));
+        assertThrows(LlmException.class, () -> client.extract(REQUEST));
+
+        assertEquals(List.of(GEMINI, GROQ, GEMINI, GROQ), fake.getCreatedFor());
+    }
+
+    private static final class MutableClock extends Clock {
+        private Instant now = Instant.parse("2026-12-24T12:00:00Z");
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
     }
 }

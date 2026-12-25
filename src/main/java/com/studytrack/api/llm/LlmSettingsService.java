@@ -31,10 +31,12 @@ public class LlmSettingsService {
     private final CurrentUser currentUser;
 
     private final LlmProviderSwitchRepository switchRepository;
+    private final LlmProviderPauses pauses;
 
     public LlmSettingsService(LlmSettingsRepository llmSettingsRepository, LlmProperties llmProperties,
                               LlmClientFactory llmClientFactory, CurrentUser currentUser,
-                              LlmProviderSwitchRepository switchRepository) {
+                              LlmProviderSwitchRepository switchRepository, LlmProviderPauses pauses) {
+        this.pauses = pauses;
         this.switchRepository = switchRepository;
         this.llmSettingsRepository = llmSettingsRepository;
         this.llmProperties = llmProperties;
@@ -62,6 +64,7 @@ public class LlmSettingsService {
         currentUser.requireAdmin("choose the AI providers");
         Arrays.stream(LlmProvider.values())
                 .forEach(provider -> switchRepository.save(provider, enabled.contains(provider)));
+        pauses.clear();
         return getSettings();
     }
 
@@ -133,9 +136,10 @@ public class LlmSettingsService {
                     "No AI provider is switched on. Switch one on in Settings.");
         }
         // Built at once when nothing can be fallen back to, so a missing key is reported before any work starts.
-        return chain.size() == 1 && chain.getFirst().equals(connection)
-                ? llmClientFactory.createClient(connection)
-                : new FallbackLlmClient(chain, llmClientFactory);
+        if (chain.size() == 1 && chain.getFirst().equals(connection)) {
+            llmClientFactory.createClient(connection);
+        }
+        return new FallbackLlmClient(chain, llmClientFactory, pauses);
     }
 
     /** Largest document chunk that every provider in the chain accepts. */
