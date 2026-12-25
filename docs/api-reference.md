@@ -70,7 +70,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/drafts/approve` | Publish drafts |  | ApproveRequest | 200 |
 | PUT | `/api/v1/admin/catalog/drafts/{id}` | Edit a draft | id* (path) | DraftUpdateRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/drafts/{id}` | Throw a draft away | id* (path) |  | 204 |
-| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Write 10 to 20 questions with AI, to await approval, without repeating the topic's | catalogSubtopicId* (path) |  | 200 |
+| POST | `/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts` | Write questions with AI, to await approval, without repeating the topic's | catalogSubtopicId* (path), count (query) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/coverage` | Questions per lowest-level subtopic | catalogTopicId* (path) |  | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/drafts` | Drafts of a catalog topic | catalogTopicId* (path) |  | 200 |
 | POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/subtopics/missing` | Add the subtopics the AI finds missing in a topic, to await approval | catalogTopicId* (path) |  | 200 |

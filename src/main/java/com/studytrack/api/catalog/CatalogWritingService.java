@@ -169,7 +169,7 @@ public class CatalogWritingService {
                 try {
                     if (catalogQuestionRepository.findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(leaf.getId())
                             .isEmpty()) {
-                        catalogDraftService.generate(leaf.getId());
+                        catalogDraftService.generate(leaf.getId(), null);
                         failuresInARow = 0;
                     }
                 } catch (ResponseStatusException exception) {

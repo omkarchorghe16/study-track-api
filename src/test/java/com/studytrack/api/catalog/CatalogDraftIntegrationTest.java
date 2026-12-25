@@ -124,6 +124,22 @@ class CatalogDraftIntegrationTest {
     }
 
     @Test
+    void generatingSavesNoMoreThanAskedFor() throws Exception {
+        String csv = "track,topic,subtopic_path\nJava,Core Java,Collections\n";
+        mvc.perform(multipart("/api/v1/admin/catalog/import")
+                .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isOk());
+        long leafId = id("SELECT id FROM study_track.catalog_subtopics");
+
+        mvc.perform(post("/api/v1/admin/catalog/subtopics/" + leafId + "/drafts").param("count", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+        // Asked again, the same answer adds nothing: the topic has that question already.
+        mvc.perform(post("/api/v1/admin/catalog/subtopics/" + leafId + "/drafts").param("count", "5"))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void anAdminAddsASubtopicRenamesAndDeletesACatalogTopic() throws Exception {
         String csv = "track,topic,subtopic_path\nJava,Core Java,Collections\n";
         mvc.perform(multipart("/api/v1/admin/catalog/import")

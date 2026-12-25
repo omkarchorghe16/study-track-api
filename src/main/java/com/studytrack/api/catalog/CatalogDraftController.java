@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -44,9 +45,11 @@ public class CatalogDraftController {
     }
 
     @PostMapping("/subtopics/{catalogSubtopicId}/drafts")
-    @Operation(summary = "Write 10 to 20 questions with AI, to await approval, without repeating the topic's")
-    public List<DraftResponse> generate(@PathVariable Long catalogSubtopicId) {
-        return catalogDraftService.generate(catalogSubtopicId);
+    @Operation(summary = "Write questions with AI, to await approval, without repeating the topic's",
+            description = "count (1 to 20) limits how many; without it the AI writes 10 to 20.")
+    public List<DraftResponse> generate(@PathVariable Long catalogSubtopicId,
+                                        @RequestParam(required = false) Integer count) {
+        return catalogDraftService.generate(catalogSubtopicId, count);
     }
 
     @GetMapping("/topics/{catalogTopicId}/drafts")

@@ -58,7 +58,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/items/notes?page&size` | Items with notes, by topic and subtopic (same shape as `/items/saved`) |
 | GET | `/api/v1/stats/activity?days=84` | Flashcard reviews per day: `[{date, reviewCount}]`, `400` outside 1 to 366 |
 | GET | `/api/v1/admin/catalog/topics/{id}/coverage` | Published and draft questions per lowest-level subtopic (admin) |
-| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write 10 to 20 questions with AI, to await approval,, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
+| POST | `/api/v1/admin/catalog/subtopics/{id}/drafts` | Write 10 to 20 questions with AI (`?count=` 1 to 20 limits it), to await approval, leaving out any the topic has already (`409` AI off or no key, `424` AI failed) |
 | POST | `/api/v1/admin/catalog/tracks/{id}/topics` | `{name, description?}`: a topic of the role, visible at once (`409` when it exists) |
 | POST | `/api/v1/topics/{id}/remove`, `/restore` | Anyone: take their own topic out of their list and back; progress is kept |
 | POST | `/api/v1/items/{itemId}/answers` | `{correct}` or `{chosenOption}`; keeps the answer and marks the question done or learning |

@@ -3880,6 +3880,7 @@
     },
     "/api/v1/admin/catalog/subtopics/{catalogSubtopicId}/drafts" : {
       "post" : {
+        "description" : "count (1 to 20) limits how many; without it the AI writes 10 to 20.",
         "operationId" : "generate",
         "parameters" : [ {
           "in" : "path",
@@ -3887,6 +3888,14 @@
           "required" : true,
           "schema" : {
             "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "count",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
             "type" : "integer"
           }
         } ],
@@ -3905,7 +3914,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Write 10 to 20 questions with AI, to await approval, without repeating the topic's",
+        "summary" : "Write questions with AI, to await approval, without repeating the topic's",
         "tags" : [ "Catalog drafts" ]
       }
     },

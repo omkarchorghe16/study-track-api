@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 /** AI-drafted catalog questions: generate, edit, approve or throw away. Admin only. */
 @Service
 public class CatalogDraftService {
+    private static final int MOST_PER_CALL = 20;
     private static final Pattern MENTIONS_CODE = Pattern.compile(
             "(?i)(code snippet|following (\\w+ )?(code|snippet|class|program|method)|code below|given the code)");
 
@@ -90,8 +91,9 @@ public class CatalogDraftService {
     }
 
     /** Asks the admin's LLM for more questions and saves those the topic does not have yet, to await approval. The call runs outside any database transaction. */
-    public List<DraftResponse> generate(Long catalogSubtopicId) {
+    public List<DraftResponse> generate(Long catalogSubtopicId, Integer count) {
         currentUser.requireAdmin();
+        int wanted = count == null ? MOST_PER_CALL : Math.clamp(count, 1, MOST_PER_CALL);
         CatalogSubtopicEntity subtopic = catalogSubtopicRepository.findById(catalogSubtopicId)
                 .orElseThrow(() -> new NoSuchElementException("Catalog subtopic " + catalogSubtopicId + " not found"));
         CatalogTopicEntity topic = catalogTopicRepository.findById(subtopic.getCatalogTopicId()).orElseThrow();
@@ -109,7 +111,7 @@ public class CatalogDraftService {
             LlmClient client = llmSettingsService.createClient(settings.connection());
             LlmExtractionResult result = client.extract(
                     CatalogQuestionPrompt.buildRequest(topic.getName(), path,
-                            topicQuestions(topic.getId(), catalogSubtopicId)));
+                            topicQuestions(topic.getId(), catalogSubtopicId), count == null ? null : wanted));
             generated = objectMapper.readValue(result.text(), Generated.class);
             answeredModel = client.answeredBy(settings.connection()).model();
         } catch (LlmException exception) {
@@ -123,7 +125,7 @@ public class CatalogDraftService {
             QuestionDuplicates duplicates = new QuestionDuplicates(topicQuestions(topic.getId(), catalogSubtopicId));
             List<DraftResponse> drafts = new ArrayList<>();
             for (GeneratedQuestion each : generated.questions() == null ? List.<GeneratedQuestion>of() : generated.questions()) {
-                if (isUsable(each) && duplicates.addIfNew(withoutLabel(each.question()))) {
+                if (drafts.size() < wanted && isUsable(each) && duplicates.addIfNew(withoutLabel(each.question()))) {
                     CatalogQuestionEntity question =
                             toDraft(catalogSubtopicId, each, existing.size() + drafts.size(), answeredModel);
                     question.awaitApproval();

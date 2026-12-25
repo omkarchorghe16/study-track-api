@@ -25,8 +25,10 @@ final class CatalogQuestionPrompt {
     private CatalogQuestionPrompt() {
     }
 
-    static LlmExtractionRequest buildRequest(String topicName, String subtopicPath, List<String> existingQuestions) {
+    static LlmExtractionRequest buildRequest(String topicName, String subtopicPath, List<String> existingQuestions,
+                                             Integer count) {
         String user = "Topic: " + topicName + "\nSubtopic: " + subtopicPath
+                + (count == null ? "" : "\nWrite exactly " + count + " new questions this time, not more.")
                 + (existingQuestions.isEmpty() ? "" : "\nAlready asked in this topic, do not repeat:\n- "
                 + String.join("\n- ", existingQuestions.stream().map(CatalogQuestionPrompt::shorten).toList()));
         return new LlmExtractionRequest(SYSTEM, user, schema(), null, null);
