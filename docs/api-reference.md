@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 126 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 135 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -104,6 +104,16 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/discussions` | Ask the AI |  | SendMessageRequest | 200 |
 | POST | `/api/v1/discussions/messages/{messageId}/notes` | Save an AI reply to the question's notes | messageId* (path) |  | 204 |
 
+## Documents
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/documents` | My documents with the topics each is about |  |  | 200 |
+| POST | `/api/v1/documents` | Keep a file and find its topics from its name and headings |  | object | 201, 409, 415 |
+| GET | `/api/v1/documents/{id}` | What the reading page shows: HTML for Word, text for Markdown and plain text | id* (path) |  | 200 |
+| DELETE | `/api/v1/documents/{id}` | Delete a document | id* (path) |  | 204 |
+| GET | `/api/v1/documents/{id}/file` | The original file | id* (path), download (query) |  | 200 |
+
 ## Explanations
 
 | Method | Path | Summary | Parameters | Body | Responses |
@@ -162,6 +172,15 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/media/{mediaId}` | Download an image | mediaId* (path) |  | 404 |
 | DELETE | `/api/v1/media/{mediaId}` | Delete an image | mediaId* (path) |  | 204 |
 | GET | `/api/v1/media/{mediaId}/info` | Get an image's details | mediaId* (path) |  | 200 |
+
+## My notes
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/notes` | My notes, newest first |  |  | 200 |
+| POST | `/api/v1/notes` | Add a note |  | NoteRequest | 201 |
+| PUT | `/api/v1/notes/{id}` | Change a note's title, text or tick | id* (path) | NoteRequest | 200 |
+| DELETE | `/api/v1/notes/{id}` | Delete a note | id* (path) |  | 204 |
 
 ## Practice
 

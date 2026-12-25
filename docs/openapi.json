@@ -877,6 +877,74 @@
         },
         "type" : "object"
       },
+      "DocumentResponse" : {
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "fileType" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "storedBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentTopic"
+            },
+            "type" : "array"
+          },
+          "uploadedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentTopic" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "DocumentView" : {
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "fileType" : {
+            "type" : "string"
+          },
+          "html" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "DraftCountResponse" : {
         "properties" : {
           "drafts" : {
@@ -1797,6 +1865,51 @@
             "description" : "Its place in the unfiltered list, from 0",
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "NoteRequest" : {
+        "properties" : {
+          "body" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "body", "title" ],
+        "type" : "object"
+      },
+      "NoteResponse" : {
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -4642,6 +4755,167 @@
         "tags" : [ "Discussions" ]
       }
     },
+    "/api/v1/documents" : {
+      "get" : {
+        "operationId" : "listDocuments",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DocumentResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My documents with the topics each is about",
+        "tags" : [ "Documents" ]
+      },
+      "post" : {
+        "description" : "A .docx, .pdf, .md or .txt file up to 20 MB. No AI is used.",
+        "operationId" : "uploadDocument",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "The same file is already kept"
+          },
+          "415" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "Not one of the four file types"
+          }
+        },
+        "summary" : "Keep a file and find its topics from its name and headings",
+        "tags" : [ "Documents" ]
+      }
+    },
+    "/api/v1/documents/{id}" : {
+      "delete" : {
+        "operationId" : "deleteDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a document",
+        "tags" : [ "Documents" ]
+      },
+      "get" : {
+        "operationId" : "viewDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the reading page shows: HTML for Word, text for Markdown and plain text",
+        "tags" : [ "Documents" ]
+      }
+    },
+    "/api/v1/documents/{id}/file" : {
+      "get" : {
+        "description" : "A PDF opens in the browser; download=true saves it.",
+        "operationId" : "readFile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "download",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The original file",
+        "tags" : [ "Documents" ]
+      }
+    },
     "/api/v1/imports" : {
       "get" : {
         "description" : "Newest first.",
@@ -5651,6 +5925,112 @@
         },
         "summary" : "Get an image's details",
         "tags" : [ "Media" ]
+      }
+    },
+    "/api/v1/notes" : {
+      "get" : {
+        "operationId" : "listNotes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NoteResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My notes, newest first",
+        "tags" : [ "My notes" ]
+      },
+      "post" : {
+        "operationId" : "createNote",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a note",
+        "tags" : [ "My notes" ]
+      }
+    },
+    "/api/v1/notes/{id}" : {
+      "delete" : {
+        "operationId" : "deleteNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a note",
+        "tags" : [ "My notes" ]
+      },
+      "put" : {
+        "operationId" : "updateNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a note's title, text or tick",
+        "tags" : [ "My notes" ]
       }
     },
     "/api/v1/practice" : {
@@ -6925,8 +7305,14 @@
     "description" : "Questions, notes, examples and diagrams inside a subtopic",
     "name" : "Items"
   }, {
+    "description" : "The user's own files, kept to read again",
+    "name" : "Documents"
+  }, {
     "description" : "Adding roles (admin only)",
     "name" : "Catalog roles"
+  }, {
+    "description" : "The user's own short notes and to-dos",
+    "name" : "My notes"
   }, {
     "description" : "Answers reported as wrong",
     "name" : "Reports"

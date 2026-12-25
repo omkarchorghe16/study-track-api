@@ -10,7 +10,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 ## Layout and reference classes
 
 - Base package `com.studytrack.api`, **packaged by feature**: `status`, `user`, and from later phases
-  `topic`, `subtopic`, `item`, `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`, `ratelimit`. Each feature holds its
+  `topic`, `subtopic`, `item`, `media`, `progress`, `importer`, `llm`, `stats`, `search`, `catalog`, `explanation`, `ratelimit`, `document`, `note`. Each feature holds its
   `*Controller`, `*Service`, `*Repository`, `*Entity` and `*Dtos` classes. Controllers call only
   services of their own or another feature, never repositories.
 - Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`,
@@ -32,6 +32,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `topic` and `progress`. `topic`, `subtopic` and `item` never import `progress`: they read progress
   numbers with their own read-only queries over `question_progress`/`subtopic_progress`, and `ItemStatus` lives
   in `item`. `importer` uses `llm`, `media`, `item`, `subtopic` and `topic`; `llm` uses none of them.
+  `document` uses `catalog` (`CatalogTopicIndexService`), `topic`, `importer` (parsing only), `media` (image types), `content` and `user`; nothing uses it.
   `search` uses `item` and `topic`; nothing uses `search`. `catalog` uses `topic`, `subtopic` and `user`; none of them import `catalog`
   (`topics.catalog_topic_id` is a plain column of `TopicEntity`). `content` holds the shared CSV splitter (`CsvRecordSplitter`).
   Keep it that way to avoid circular dependencies.

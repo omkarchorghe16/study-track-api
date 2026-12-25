@@ -23,6 +23,11 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/topics`, `/catalog/topics/{id}/subtopics` | Browse the shared catalog: tracks, their topics, a topic's subtopic tree |
 | POST | `/api/v1/catalog/topics/{id}/enroll` | Copy a catalog topic, its subtopic tree and its starter questions into the user's own topics |
 | GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |
+| GET, POST | `/api/v1/notes` | My notes and to-dos; add one |
+| PUT, DELETE | `/api/v1/notes/{id}` | Change (title, body, done) or delete a note |
+| GET, POST | `/api/v1/documents` | My files with their topics; upload one (.docx, .pdf, .md, .txt) |
+| GET, DELETE | `/api/v1/documents/{id}` | Read or delete a file |
+| GET | `/api/v1/documents/{id}/file` | The original file |
 | POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV, approved at once |
 | POST | `/api/v1/admin/catalog/documents/preview?part=0` | Admin only: show a Word file's questions by suggested topic (AI, saves nothing) |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
@@ -118,6 +123,8 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `question_tags` | Question ↔ tag links | PK(`question_id`,`tag_id`), both ON DELETE CASCADE | `StudyItemEntity.tags` |
 | `question_progress` | A user's progress on a question (no row = `NOT_STARTED`) | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `status` (`NOT_STARTED`/`LEARNING`/`DONE`), `confidence` 1–5 or null, `review_count`, `last_reviewed_at`, `next_review_at`, `bookmarked`, `updated_at`; UNIQUE(`user_id`,`question_id`) | `ItemProgressEntity` |
 | `subtopic_progress` | Old manual "mark complete"; no longer read (completion follows the done questions) | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | — |
+| `user_notes` | A user's own notes and to-dos (V34) | `user_id`, `title` ≤200, `body` ≤20000, `done` | `NoteEntity` |
+| `documents`, `document_contents`, `document_topics` | A user's own files, their bytes (gzip when it saves a tenth) and topics (V33) | `user_id`, `file_name`, `file_type`, `size_bytes`, `stored_bytes`, `content_hash` UNIQUE per user | `DocumentEntity`, `DocumentContentEntity` |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
 | `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |
 | `catalog_subtopics` | Shared subtopic tree of a catalog topic | `id`, `catalog_topic_id` → `catalog_topics` ON DELETE CASCADE, `parent_id` → `catalog_subtopics` ON DELETE CASCADE, `name` ≤200, `sort_order` | `CatalogSubtopicEntity` |

@@ -1,0 +1,21 @@
+package com.studytrack.api.note;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+import java.time.LocalDateTime;
+
+public final class NoteDtos {
+    private NoteDtos() {
+    }
+
+    public record NoteRequest(
+            @NotNull @Size(max = 200) String title,
+            @NotNull @Size(max = 20000) String body,
+            boolean done) {
+    }
+
+    public record NoteResponse(Long id, String title, String body, boolean done, LocalDateTime createdAt,
+                               LocalDateTime updatedAt) {
+    }
+}

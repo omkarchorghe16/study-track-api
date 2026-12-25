@@ -1,0 +1,54 @@
+package com.studytrack.api.catalog;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/** The visible catalog topics by name, with the roles that have them and their subtopics. */
+@Service
+public class CatalogTopicIndexService {
+    private final CatalogTrackRepository catalogTrackRepository;
+    private final CatalogTopicRepository catalogTopicRepository;
+    private final CatalogSubtopicRepository catalogSubtopicRepository;
+
+    public CatalogTopicIndexService(CatalogTrackRepository catalogTrackRepository,
+                                    CatalogTopicRepository catalogTopicRepository,
+                                    CatalogSubtopicRepository catalogSubtopicRepository) {
+        this.catalogTrackRepository = catalogTrackRepository;
+        this.catalogTopicRepository = catalogTopicRepository;
+        this.catalogSubtopicRepository = catalogSubtopicRepository;
+    }
+
+    public record IndexedTopic(String name, Set<String> roles, Set<String> subtopics) {
+    }
+
+    /** Topics of the same name in several roles are one entry. */
+    @Transactional(readOnly = true)
+    public List<IndexedTopic> listTopics() {
+        Map<Long, String> roles = catalogTrackRepository.findAll().stream()
+                .filter(CatalogTrackEntity::isVisible)
+                .collect(Collectors.toMap(CatalogTrackEntity::getId, CatalogTrackEntity::getName));
+        Map<Long, List<CatalogSubtopicEntity>> subtopics = catalogSubtopicRepository.findAll().stream()
+                .collect(Collectors.groupingBy(CatalogSubtopicEntity::getCatalogTopicId));
+        Map<String, IndexedTopic> byName = new LinkedHashMap<>();
+        for (CatalogTopicEntity topic : catalogTopicRepository.findAll()) {
+            String role = roles.get(topic.getTrackId());
+            if (role == null || !topic.isVisible()) {
+                continue;
+            }
+            IndexedTopic indexed = byName.computeIfAbsent(topic.getName().toLowerCase(Locale.ROOT),
+                    key -> new IndexedTopic(topic.getName(), new TreeSet<>(), new TreeSet<>()));
+            indexed.roles().add(role);
+            subtopics.getOrDefault(topic.getId(), new ArrayList<>()).forEach(each -> indexed.subtopics().add(each.getName()));
+        }
+        return List.copyOf(byName.values());
+    }
+}

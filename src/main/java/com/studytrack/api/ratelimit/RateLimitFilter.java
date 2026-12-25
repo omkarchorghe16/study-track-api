@@ -39,7 +39,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
     /** What follows /api/v1/. Kept as separate simple patterns: one long one invites catastrophic backtracking. */
     private static final List<Pattern> EXPENSIVE = Stream.of(
-                    "imports(/.*)?", "discussions(/.*)?", "items/[^/]+/explanation(/.*)?", "items/[^/]+/grade",
+                    "imports(/.*)?", "documents", "discussions(/.*)?", "items/[^/]+/explanation(/.*)?", "items/[^/]+/grade",
                     "settings/llm/test", "admin/catalog/import", "admin/catalog/documents/preview",
                     "admin/catalog/questions/import",
                     "admin/catalog/explanations(/.*)?", "admin/catalog/subtopics/[^/]+/drafts",

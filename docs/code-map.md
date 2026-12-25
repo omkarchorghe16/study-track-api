@@ -8,6 +8,8 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 
 | Controller | Package | Endpoints | Tables |
 |---|---|---|---|
+| `NoteController` | `note` | `/notes` | user_notes |
+| `DocumentController` | `document` | `/documents` | documents, document_contents, document_topics |
 | `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/documents/preview`, `/visibility`, `/tracks/{id}`, `/topics/{id}`, `/tracks/approve`, `/topics/approve` | catalog_* |
 | `StudyGoalController` | `goal` | `/study-goal` |
 | `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
@@ -74,3 +76,5 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V30__add_role_topics_status.sql` | Whether a new role's topics are still being written, or failed |
 | `V31__add_subtopic_approval.sql` | AI-added subtopics wait for approval |
 | `V32__create_question_answers.sql` | Every answer a user submits, right or wrong |
+| `V33__create_documents.sql` | The user's own files and their topics |
+| `V34__create_user_notes.sql` | The user's own short notes and to-dos |
