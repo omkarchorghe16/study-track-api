@@ -22,6 +22,6 @@ public final class CatalogWritingDtos {
     }
 
     /** {@code running} is the whole role's job; {@code message} says why the last job stopped early. */
-    public record RoleState(Long trackId, boolean running, String message, List<TopicState> topics) {
+    public record RoleState(Long trackId, String name, boolean running, String message, List<TopicState> topics) {
     }
 }

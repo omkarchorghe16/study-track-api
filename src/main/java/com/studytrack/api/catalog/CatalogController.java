@@ -2,6 +2,7 @@ package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogDtos.CatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.CatalogSubtopicNodeResponse;
+import com.studytrack.api.catalog.CatalogDtos.CatalogRoleSummary;
 import com.studytrack.api.catalog.CatalogDtos.CatalogTrackResponse;
 import com.studytrack.api.topic.TopicDtos.TopicResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -65,6 +66,12 @@ public class CatalogController {
     @Operation(summary = "Remove a role from my roles")
     public void removePreferredRole(@PathVariable Long trackId) {
         preferredRoleService.removePreferredRole(trackId);
+    }
+
+    @GetMapping("/roles")
+    @Operation(summary = "List every role", description = "Approved or not; only an approved (ready) role shows topics.")
+    public List<CatalogRoleSummary> listRoles() {
+        return catalogService.listRoles();
     }
 
     @GetMapping("/tracks")

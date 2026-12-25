@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 117 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 119 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -20,6 +20,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/catalog/preferred-roles` | List my roles |  |  | 200 |
 | PUT | `/api/v1/catalog/preferred-roles/{trackId}` | Add a role to my roles | trackId* (path) |  | 204, 404 |
 | DELETE | `/api/v1/catalog/preferred-roles/{trackId}` | Remove a role from my roles | trackId* (path) |  | 204 |
+| GET | `/api/v1/catalog/roles` | List every role |  |  | 200 |
 | GET | `/api/v1/catalog/template.csv` | Download a sample catalog CSV |  |  | 200 |
 | POST | `/api/v1/catalog/topics/{catalogTopicId}/enroll` | Add a catalog topic to my topics | catalogTopicId* (path) |  | 201, 404, 409 |
 | GET | `/api/v1/catalog/topics/{catalogTopicId}/subtopics` | Get the subtopic tree of a catalog topic | catalogTopicId* (path) |  | 404 |
@@ -174,6 +175,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/reviews` | Log a flashcard result |  | ReviewRequest | 200 |
 | GET | `/api/v1/reviews/due` | Flashcards due today | topicId* (query), limit (query) |  | 404 |
 | PUT | `/api/v1/sessions` | Save where the user is |  | SaveSessionRequest | 200 |
+| GET | `/api/v1/sessions/recent` | Recent places |  |  | 200 |
 | GET | `/api/v1/sessions/resume` | Where to continue | topicId (query) |  | 204 |
 
 ## Question bank

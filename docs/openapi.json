@@ -529,6 +529,25 @@
         },
         "type" : "object"
       },
+      "CatalogRoleSummary" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "ready" : {
+            "type" : "boolean"
+          },
+          "topicCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "CatalogSubtopicNodeResponse" : {
         "properties" : {
           "children" : {
@@ -1985,6 +2004,9 @@
       "RoleState" : {
         "properties" : {
           "message" : {
+            "type" : "string"
+          },
+          "name" : {
             "type" : "string"
           },
           "running" : {
@@ -3966,6 +3988,29 @@
         "tags" : [ "Catalog" ]
       }
     },
+    "/api/v1/catalog/roles" : {
+      "get" : {
+        "description" : "Approved or not; only an approved (ready) role shows topics.",
+        "operationId" : "listRoles",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogRoleSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List every role",
+        "tags" : [ "Catalog" ]
+      }
+    },
     "/api/v1/catalog/sync" : {
       "post" : {
         "operationId" : "syncAll",
@@ -5517,6 +5562,29 @@
           }
         },
         "summary" : "Save where the user is",
+        "tags" : [ "Progress" ]
+      }
+    },
+    "/api/v1/sessions/recent" : {
+      "get" : {
+        "description" : "The last place in each topic, newest first, at most 25.",
+        "operationId" : "listRecentPlaces",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ResumeResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recent places",
         "tags" : [ "Progress" ]
       }
     },

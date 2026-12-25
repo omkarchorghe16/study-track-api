@@ -22,20 +22,20 @@ public class PreferredRoleService {
         this.currentUser = currentUser;
     }
 
-    /** Ids of the picked roles that are still shown in the catalog, in catalog order. */
+    /** Ids of the picked roles, in catalog order. A role can be picked before it is approved. */
     @Transactional(readOnly = true)
     public List<Long> listPreferredRoles() {
         return jdbcTemplate.queryForList("""
                 SELECT t.id FROM study_track.user_preferred_roles p
                 JOIN study_track.catalog_tracks t ON t.id = p.track_id
-                WHERE p.user_id = ? AND t.visible ORDER BY t.sort_order, t.name
+                WHERE p.user_id = ? ORDER BY t.sort_order, t.name
                 """, Long.class, currentUser.getUserId());
     }
 
     /** Picking a role twice changes nothing. */
     @Transactional
     public void addPreferredRole(long trackId) {
-        if (catalogTrackRepository.findById(trackId).filter(CatalogTrackEntity::isVisible).isEmpty()) {
+        if (!catalogTrackRepository.existsById(trackId)) {
             throw new NoSuchElementException("Track " + trackId + " not found");
         }
         long userId = currentUser.getUserId();

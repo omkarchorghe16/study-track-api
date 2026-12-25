@@ -178,6 +178,14 @@ public class ProgressService {
         return session.map(this::toResumeResponse);
     }
 
+    /** The last place in each topic opened, newest first, at most 25. */
+    @Transactional(readOnly = true)
+    public List<ResumeResponse> listRecentPlaces() {
+        return studySessionRepository.findTop25ByUserIdOrderByUpdatedAtDescIdDesc(currentUser.getUserId()).stream()
+                .map(this::toResumeResponse)
+                .toList();
+    }
+
     @Transactional
     public ResumeResponse saveResumePoint(SaveSessionRequest request) {
         TopicEntity topic = topicService.findOwnedTopic(request.topicId());

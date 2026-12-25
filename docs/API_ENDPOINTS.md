@@ -18,6 +18,8 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 |---|---|---|
 | GET | `/api/v1/status` | Service name, API version and the current user (also proves the database is reachable) |
 | GET | `/api/v1/users/me` | The current user and whether they are a catalog admin |
+| GET | `/api/v1/catalog/roles` | Every role, approved or not: `[{id, name, topicCount, ready}]`; only a `ready` one shows topics. Any role can be picked as a preferred one |
+| GET | `/api/v1/sessions/recent` | The last place in each topic, newest first, at most 25 (same shape as the resume point) |
 | GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/topics`, `/catalog/topics/{id}/subtopics` | Browse the shared catalog: tracks, their topics, a topic's subtopic tree |
 | POST | `/api/v1/catalog/topics/{id}/enroll` | Copy a catalog topic, its subtopic tree and its starter questions into the user's own topics |
 | GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |

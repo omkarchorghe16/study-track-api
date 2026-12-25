@@ -43,4 +43,8 @@ public final class CatalogDtos {
     public record CatalogImportResponse(int rowsRead, int tracksAdded, int topicsAdded, int subtopicsAdded,
                                         int questionsAdded, int rejectedRowCount, List<String> rejectedRows) {
     }
+
+    /** {@code ready} says the role is approved, so its topics can be added. */
+    public record CatalogRoleSummary(Long id, String name, long topicCount, boolean ready) {
+    }
 }

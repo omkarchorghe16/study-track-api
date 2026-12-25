@@ -2,6 +2,7 @@ package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogDtos.CatalogTopicResponse;
 import com.studytrack.api.catalog.CatalogDtos.CatalogSubtopicNodeResponse;
+import com.studytrack.api.catalog.CatalogDtos.CatalogRoleSummary;
 import com.studytrack.api.catalog.CatalogDtos.CatalogTrackResponse;
 import com.studytrack.api.item.ItemContent;
 import com.studytrack.api.item.ItemService;
@@ -14,6 +15,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -108,6 +110,24 @@ public class CatalogService {
         return tracks.stream()
                 .map(track -> new CatalogTrackResponse(track.getId(), track.getName(), track.getDescription(),
                         topicCounts.getOrDefault(track.getId(), 0L)))
+                .toList();
+    }
+
+    /** Every role in the database, approved or not, by name. */
+    @Transactional(readOnly = true)
+    public List<CatalogRoleSummary> listRoles() {
+        List<CatalogTrackEntity> tracks = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc();
+        if (tracks.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Long> topicCounts = catalogTrackRepository
+                .countTopicsByTrack(tracks.stream().map(CatalogTrackEntity::getId).toList()).stream()
+                .collect(Collectors.toMap(CatalogTrackRepository.TrackTopicCount::getTrackId,
+                        CatalogTrackRepository.TrackTopicCount::getTopicCount));
+        return tracks.stream()
+                .sorted(Comparator.comparing(CatalogTrackEntity::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(track -> new CatalogRoleSummary(track.getId(), track.getName(),
+                        topicCounts.getOrDefault(track.getId(), 0L), track.isVisible()))
                 .toList();
     }
 

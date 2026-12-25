@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @Validated
 @RequestMapping("/api/v1")
@@ -74,6 +76,12 @@ public class ProgressController {
         return progressService.findResumePoint(topicId)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/sessions/recent")
+    @Operation(summary = "Recent places", description = "The last place in each topic, newest first, at most 25.")
+    public List<ResumeResponse> listRecentPlaces() {
+        return progressService.listRecentPlaces();
     }
 
     @PutMapping("/sessions")

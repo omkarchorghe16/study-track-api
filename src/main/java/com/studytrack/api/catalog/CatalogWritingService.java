@@ -76,7 +76,7 @@ public class CatalogWritingService {
         Map<Long, Long> questions = catalogQuestionRepository.countPublishedBySubtopic().stream()
                 .collect(Collectors.toMap(count -> count.getSubtopicId(), count -> count.getQuestions()));
         return catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
-                .map(track -> new RoleState(track.getId(), jobs.containsKey(new Target(track.getId(), null)),
+                .map(track -> new RoleState(track.getId(), track.getName(), jobs.containsKey(new Target(track.getId(), null)),
                         messages.getOrDefault(track.getId(), track.getTopicsMessage()),
                         catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(track.getId()).stream()
                                 .map(topic -> new TopicState(topic.getId(),
