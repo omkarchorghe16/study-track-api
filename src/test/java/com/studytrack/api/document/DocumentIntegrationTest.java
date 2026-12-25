@@ -12,6 +12,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -61,6 +62,18 @@ class DocumentIntegrationTest {
 
         mvc.perform(get(url)).andExpect(jsonPath("$.fileType").value("DOCX"));
         mvc.perform(get(url + "/file")).andExpect(content().bytes(word));
+    }
+
+    @Test
+    void rearrangeMarksEveryDocumentAsFiled() throws Exception {
+        mvc.perform(multipart("/api/v1/documents")
+                        .file(new MockMultipartFile("file", "trip.txt", "text/plain", "Places to visit.".getBytes())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.arranged").value(false));
+
+        mvc.perform(post("/api/v1/documents/rearrange"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.fileName == 'trip.txt')].arranged").value(true));
     }
 
     @Test

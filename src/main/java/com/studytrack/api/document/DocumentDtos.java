@@ -12,7 +12,8 @@ public final class DocumentDtos {
     }
 
     public record DocumentResponse(Long id, String fileName, String fileType, long sizeBytes, long storedBytes,
-                                   LocalDateTime uploadedAt, List<DocumentTopic> topics) {
+                                   LocalDateTime uploadedAt, List<DocumentTopic> topics, boolean arranged,
+                                   String groupRole, String groupTopic) {
     }
 
     /** What the reading page shows: {@code text} for Markdown and plain text; other files are read from {@code /file}. */

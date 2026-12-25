@@ -51,6 +51,12 @@ public class DocumentController {
         return documentService.upload(file);
     }
 
+    @PostMapping("/rearrange")
+    @Operation(summary = "File each of my documents under the role and topic it fits best", description = "No AI is used.")
+    public List<DocumentResponse> rearrange() {
+        return documentService.rearrange();
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "What the reading page shows: the name and type, and the text of Markdown and plain text")
     public DocumentView viewDocument(@PathVariable Long id) {

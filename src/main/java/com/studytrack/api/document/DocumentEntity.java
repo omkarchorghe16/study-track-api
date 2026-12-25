@@ -48,6 +48,15 @@ public class DocumentEntity {
     @Column(name = "uploaded_at", nullable = false)
     private LocalDateTime uploadedAt;
 
+    @Column(nullable = false)
+    private boolean arranged;
+
+    @Column(name = "group_role", length = 120)
+    private String groupRole;
+
+    @Column(name = "group_topic", length = 120)
+    private String groupTopic;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "document_topics", joinColumns = @JoinColumn(name = "document_id"))
     @OrderColumn(name = "position")
@@ -68,6 +77,25 @@ public class DocumentEntity {
         this.compressed = compressed;
         this.uploadedAt = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
         this.topics = new ArrayList<>(topics);
+    }
+
+    /** Files it under a role and topic; both null when none fits. */
+    public void arrange(String role, String topic) {
+        this.arranged = true;
+        this.groupRole = role;
+        this.groupTopic = topic;
+    }
+
+    public boolean isArranged() {
+        return arranged;
+    }
+
+    public String getGroupRole() {
+        return groupRole;
+    }
+
+    public String getGroupTopic() {
+        return groupTopic;
     }
 
     public Long getId() {

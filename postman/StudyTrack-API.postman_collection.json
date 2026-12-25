@@ -1344,6 +1344,25 @@
           ]
         },
         {
+          "name": "Rearrange my documents",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/documents/rearrange",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "documents",
+                "rearrange"
+              ]
+            }
+          }
+        },
+        {
           "name": "Search catalog questions (admin)",
           "request": {
             "method": "GET",

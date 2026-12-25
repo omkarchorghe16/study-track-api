@@ -101,6 +101,18 @@ public class DocumentService {
                 .toList();
     }
 
+    /** Reads every document of the user and files each under the role and topic it fits best. */
+    @Transactional
+    public List<DocumentResponse> rearrange() {
+        DocumentGrouper grouper = new DocumentGrouper(catalogTopicIndexService.listRoleTopics());
+        documentRepository.findByUserIdOrderByUploadedAtDescIdDesc(currentUser.getUserId()).forEach(document -> {
+            Optional<DocumentGrouper.Group> group = grouper.group(document.getFileName(), readText(document));
+            document.arrange(group.map(DocumentGrouper.Group::role).orElse(null),
+                    group.map(DocumentGrouper.Group::topic).orElse(null));
+        });
+        return listDocuments();
+    }
+
     @Transactional(readOnly = true)
     public DocumentView viewDocument(Long id) {
         DocumentEntity document = findOwned(id);
@@ -156,6 +168,20 @@ public class DocumentService {
         return List.copyOf(known.values());
     }
 
+    /** All the words of the file; none when it cannot be read, which leaves its name to go by. */
+    private String readText(DocumentEntity document) {
+        ImportFileType type = ImportFileType.valueOf(document.getFileType());
+        try {
+            return documentParser.parseDocument(type, readContent(document), (bytes, altText) -> Optional.empty())
+                    .blocks().stream()
+                    .map(block -> type == ImportFileType.DOCX ? Jsoup.parseBodyFragment(block.content()).text()
+                            : block.content())
+                    .collect(Collectors.joining("\n"));
+        } catch (DocumentParser.DocumentParseException exception) {
+            return "";
+        }
+    }
+
     /** Heading styles when the file has them; otherwise its short lines. A file that cannot be read has none. */
     private List<String> readHeadings(ImportFileType type, byte[] content) {
         List<DocumentBlock> blocks;
@@ -188,7 +214,8 @@ public class DocumentService {
                 .map(name -> new DocumentTopic(name, roles.getOrDefault(name.toLowerCase(Locale.ROOT), List.of())))
                 .toList();
         return new DocumentResponse(document.getId(), document.getFileName(), document.getFileType(),
-                document.getSizeBytes(), document.getStoredBytes(), document.getUploadedAt(), topics);
+                document.getSizeBytes(), document.getStoredBytes(), document.getUploadedAt(), topics, document.isArranged(),
+                document.getGroupRole(), document.getGroupTopic());
     }
 
     private static String cleanName(String original) {

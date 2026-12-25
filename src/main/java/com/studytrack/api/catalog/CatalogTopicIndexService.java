@@ -30,6 +30,25 @@ public class CatalogTopicIndexService {
     public record IndexedTopic(String name, Set<String> roles, Set<String> subtopics) {
     }
 
+    public record RoleTopic(String role, String topic, Set<String> subtopics) {
+    }
+
+    /** Every visible topic of every visible role, each with its own subtopics. */
+    @Transactional(readOnly = true)
+    public List<RoleTopic> listRoleTopics() {
+        Map<Long, String> roles = catalogTrackRepository.findAll().stream()
+                .filter(CatalogTrackEntity::isVisible)
+                .collect(Collectors.toMap(CatalogTrackEntity::getId, CatalogTrackEntity::getName));
+        Map<Long, Set<String>> subtopics = catalogSubtopicRepository.findAll().stream()
+                .collect(Collectors.groupingBy(CatalogSubtopicEntity::getCatalogTopicId,
+                        Collectors.mapping(CatalogSubtopicEntity::getName, Collectors.toSet())));
+        return catalogTopicRepository.findAll().stream()
+                .filter(topic -> topic.isVisible() && roles.containsKey(topic.getTrackId()))
+                .map(topic -> new RoleTopic(roles.get(topic.getTrackId()), topic.getName(),
+                        subtopics.getOrDefault(topic.getId(), Set.of())))
+                .toList();
+    }
+
     /** Topics of the same name in several roles are one entry. */
     @Transactional(readOnly = true)
     public List<IndexedTopic> listTopics() {

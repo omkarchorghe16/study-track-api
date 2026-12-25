@@ -879,10 +879,19 @@
       },
       "DocumentResponse" : {
         "properties" : {
+          "arranged" : {
+            "type" : "boolean"
+          },
           "fileName" : {
             "type" : "string"
           },
           "fileType" : {
+            "type" : "string"
+          },
+          "groupRole" : {
+            "type" : "string"
+          },
+          "groupTopic" : {
             "type" : "string"
           },
           "id" : {
@@ -4966,6 +4975,29 @@
           }
         },
         "summary" : "Keep a file and find its topics from its name and headings",
+        "tags" : [ "Documents" ]
+      }
+    },
+    "/api/v1/documents/rearrange" : {
+      "post" : {
+        "description" : "No AI is used.",
+        "operationId" : "rearrange",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DocumentResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "File each of my documents under the role and topic it fits best",
         "tags" : [ "Documents" ]
       }
     },
