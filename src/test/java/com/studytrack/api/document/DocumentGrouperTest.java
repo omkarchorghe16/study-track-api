@@ -13,7 +13,7 @@ class DocumentGrouperTest {
     private final DocumentGrouper grouper = new DocumentGrouper(List.of(
             new RoleTopic("Java Developer", "Core Java", Set.of("Collections: HashMap, TreeMap", "Wrapper classes")),
             new RoleTopic("Database Administrator", "Performance", Set.of("Indexes and query plans", "Deadlocks")),
-            new RoleTopic("React Developer", "Performance", Set.of("Memoisation", "Code splitting"))));
+            new RoleTopic("React Developer", "Performance", Set.of("Memoisation", "Code splitting"))), Set.of());
 
     @Test
     void goesByTheFileNameEvenWithoutSpaces() {
@@ -31,11 +31,21 @@ class DocumentGrouperTest {
     void prefersTheRoleWhoseLanguageTheTextKeepsNaming() {
         DocumentGrouper patterns = new DocumentGrouper(List.of(
                 new RoleTopic("C++ Developer", "Design Patterns", Set.of("Singleton")),
-                new RoleTopic("Java Developer", "Design Patterns and Principles", Set.of("Factory"))));
+                new RoleTopic("Java Developer", "Design Patterns and Principles", Set.of("Factory"))), Set.of());
 
         var group = patterns.group("DesignPatterns.docx", "A singleton in Java. A Java factory. More Java.");
 
         assertEquals("Java Developer", group.orElseThrow().role());
+    }
+
+    @Test
+    void prefersARoleThePersonIsPreparingFor() {
+        List<RoleTopic> git = List.of(new RoleTopic("DevOps Engineer", "Git", Set.of("Branches")),
+                new RoleTopic("Platform Engineer", "Git", Set.of("Branches")));
+
+        var group = new DocumentGrouper(git, Set.of("Platform Engineer")).group("Git.md", "Branches.");
+
+        assertEquals("Platform Engineer", group.orElseThrow().role());
     }
 
     @Test

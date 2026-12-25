@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** The roles the current user is preparing for, in {@code user_preferred_roles}. */
 @Service
@@ -30,6 +32,14 @@ public class PreferredRoleService {
                 JOIN study_track.catalog_tracks t ON t.id = p.track_id
                 WHERE p.user_id = ? ORDER BY t.sort_order, t.name
                 """, Long.class, currentUser.getUserId());
+    }
+
+    /** Names of the picked roles. */
+    @Transactional(readOnly = true)
+    public Set<String> listPreferredRoleNames() {
+        return catalogTrackRepository.findAllById(listPreferredRoles()).stream()
+                .map(CatalogTrackEntity::getName)
+                .collect(Collectors.toSet());
     }
 
     /** Picking a role twice changes nothing. */

@@ -902,6 +902,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "myRole" : {
+            "type" : "boolean"
+          },
           "sizeBytes" : {
             "format" : "int64",
             "type" : "integer"

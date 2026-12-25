@@ -1,6 +1,7 @@
 package com.studytrack.api.document;
 
 import com.studytrack.api.catalog.CatalogTopicIndexService;
+import com.studytrack.api.catalog.PreferredRoleService;
 import com.studytrack.api.catalog.CatalogTopicIndexService.IndexedTopic;
 import com.studytrack.api.document.DocumentDtos.DocumentFile;
 import com.studytrack.api.document.DocumentDtos.DocumentResponse;
@@ -56,11 +57,14 @@ public class DocumentService {
     private final CatalogTopicIndexService catalogTopicIndexService;
     private final TopicService topicService;
     private final CurrentUser currentUser;
+    private final PreferredRoleService preferredRoleService;
 
     public DocumentService(DocumentRepository documentRepository, DocumentContentRepository contentRepository,
                            DocumentParser documentParser,
                            CatalogTopicIndexService catalogTopicIndexService, TopicService topicService,
-                           CurrentUser currentUser) {
+                           CurrentUser currentUser,
+                           PreferredRoleService preferredRoleService) {
+        this.preferredRoleService = preferredRoleService;
         this.documentRepository = documentRepository;
         this.contentRepository = contentRepository;
         this.documentParser = documentParser;
@@ -90,21 +94,23 @@ public class DocumentService {
         DocumentEntity saved = documentRepository.save(new DocumentEntity(userId, name, type.name(), content.length,
                 stored.length, hash, compressed, topics));
         contentRepository.save(new DocumentContentEntity(saved.getId(), stored));
-        return toResponse(saved, rolesByTopic(catalog));
+        return toResponse(saved, rolesByTopic(catalog), preferredRoleService.listPreferredRoleNames());
     }
 
     @Transactional(readOnly = true)
     public List<DocumentResponse> listDocuments() {
         Map<String, List<String>> roles = rolesByTopic(catalogTopicIndexService.listTopics());
+        Set<String> myRoles = preferredRoleService.listPreferredRoleNames();
         return documentRepository.findByUserIdOrderByUploadedAtDescIdDesc(currentUser.getUserId()).stream()
-                .map(document -> toResponse(document, roles))
+                .map(document -> toResponse(document, roles, myRoles))
                 .toList();
     }
 
     /** Reads every document of the user and files each under the role and topic it fits best. */
     @Transactional
     public List<DocumentResponse> rearrange() {
-        DocumentGrouper grouper = new DocumentGrouper(catalogTopicIndexService.listRoleTopics());
+        DocumentGrouper grouper = new DocumentGrouper(catalogTopicIndexService.listRoleTopics(),
+                preferredRoleService.listPreferredRoleNames());
         documentRepository.findByUserIdOrderByUploadedAtDescIdDesc(currentUser.getUserId()).forEach(document -> {
             Optional<DocumentGrouper.Group> group = grouper.group(document.getFileName(), readText(document));
             document.arrange(group.map(DocumentGrouper.Group::role).orElse(null),
@@ -209,13 +215,15 @@ public class DocumentService {
                 topic -> List.copyOf(topic.roles())));
     }
 
-    private static DocumentResponse toResponse(DocumentEntity document, Map<String, List<String>> roles) {
+    private static DocumentResponse toResponse(DocumentEntity document, Map<String, List<String>> roles,
+                                               Set<String> myRoles) {
         List<DocumentTopic> topics = document.getTopics().stream()
                 .map(name -> new DocumentTopic(name, roles.getOrDefault(name.toLowerCase(Locale.ROOT), List.of())))
                 .toList();
         return new DocumentResponse(document.getId(), document.getFileName(), document.getFileType(),
                 document.getSizeBytes(), document.getStoredBytes(), document.getUploadedAt(), topics, document.isArranged(),
-                document.getGroupRole(), document.getGroupTopic());
+                document.getGroupRole(), document.getGroupTopic(),
+                document.getGroupRole() != null && myRoles.contains(document.getGroupRole()));
     }
 
     private static String cleanName(String original) {
