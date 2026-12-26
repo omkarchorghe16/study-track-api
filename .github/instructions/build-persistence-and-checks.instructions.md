@@ -28,5 +28,10 @@ applyTo: "**/*.{java,sql},**/pom.xml,**/application*.yml,**/Dockerfile"
 ## Build and run
 
 - Multi-stage `Dockerfile` (Maven build, Temurin 21 JRE); `docker compose up --build` needs no local Java.
+- The final image runs as a user of its own (`USER`), not root. A Kubernetes deployment sets CPU and memory requests, a
+  memory limit, readiness and liveness probes, `allowPrivilegeEscalation: false` and `runAsNonRoot: true`; the JVM takes its
+  heap from the limit (`-XX:MaxRAMPercentage`).
+- Services of one product use the same Spring Boot version, on a line that still gets free security fixes.
+- A scheduled job is safe when two instances run (a database lock) or its project rules say that only one may run.
 - Configuration comes from environment variables with development defaults in `application.yml`; expose only the
   `health` and `prometheus` actuator endpoints.

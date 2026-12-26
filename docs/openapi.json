@@ -128,12 +128,15 @@
       },
       "AnswerRequest" : {
         "properties" : {
-          "result" : {
-            "enum" : [ "CORRECT", "PARTLY", "WRONG" ],
-            "type" : "string"
+          "chosenOption" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "correct" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "result" ],
         "type" : "object"
       },
       "AnswerResponse" : {
@@ -156,6 +159,19 @@
           "status" : {
             "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApproveDraftsResponse" : {
+        "properties" : {
+          "addedToMyTopics" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "approved" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2096,6 +2112,16 @@
         },
         "type" : "object"
       },
+      "PracticeAnswerRequest" : {
+        "properties" : {
+          "result" : {
+            "enum" : [ "CORRECT", "PARTLY", "WRONG" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "result" ],
+        "type" : "object"
+      },
       "PracticeQuestionResponse" : {
         "properties" : {
           "difficulty" : {
@@ -3540,7 +3566,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApproveResponse"
+                  "$ref" : "#/components/schemas/ApproveDraftsResponse"
                 }
               }
             },
@@ -3559,7 +3585,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApproveResponse"
+                  "$ref" : "#/components/schemas/ApproveDraftsResponse"
                 }
               }
             },
@@ -6570,7 +6596,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/AnswerRequest"
+                "$ref" : "#/components/schemas/PracticeAnswerRequest"
               }
             }
           },

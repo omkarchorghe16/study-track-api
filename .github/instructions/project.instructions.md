@@ -33,7 +33,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   numbers with their own read-only queries over `question_progress`/`subtopic_progress`, and `ItemStatus` lives
   in `item`. `importer` uses `llm`, `media`, `item`, `subtopic` and `topic`; `llm` uses none of them.
   `document` uses `catalog` (`CatalogTopicIndexService`), `topic`, `importer` (parsing only), `media` (image types), `content` and `user`; nothing uses it.
-  `search` uses `item` and `topic`; nothing uses `search`. `catalog` uses `topic`, `subtopic` and `user`; none of them import `catalog`
+  `search` uses `item` and `topic`; nothing uses `search`. `catalog` uses `topic`, `subtopic`, `item`, `importer`, `llm`, `ai`, `media`, `content` and `user`; none of them import `catalog`
   (`topics.catalog_topic_id` is a plain column of `TopicEntity`). `content` holds the shared CSV splitter (`CsvRecordSplitter`).
   Keep it that way to avoid circular dependencies.
 - `progress/ReviewScheduler` holds the spaced-repetition rule (unit-tested in `ReviewSchedulerTest`);
@@ -130,8 +130,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Integrations
 
-- LLM providers (Anthropic, OpenAI, Groq, Ollama) sit behind `llm.LlmClient` (`AnthropicLlmClient`,
-  `OpenAiLlmClient`, `GroqLlmClient` (extends the OpenAI client; waits out 429s), `OllamaLlmClient`), called with Spring `RestClient` built by `RestLlmClientFactory`
+- LLM providers (Gemini, Groq, Anthropic, OpenAI, Ollama) sit behind `llm.LlmClient` (`AnthropicLlmClient`,
+  `OpenAiLlmClient`, `GeminiLlmClient`, `GroqLlmClient` (extends the OpenAI client; waits out 429s), `OllamaLlmClient`), called with Spring `RestClient` built by `RestLlmClientFactory`
   (bounded timeouts); no vendor SDKs. Use `spring-boot-provider-integration`. Clients translate HTTP
   failures into `LlmException` with a short, safe message (`LlmErrors`).
 - Every AI feature gets its client from `LlmSettingsService.createClient`, which tries `app.llm.fallback-order`
@@ -172,6 +172,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - [ ] `mvn test` passes.
 - [ ] Flyway migration mirrored in `test-schema.sql`.
+- [ ] `docs/architecture.md` matches a changed feature dependency, technology or main flow.
 - [ ] `docs/code-map.md` matches the code; `bash scripts/check-docs.sh` passes.
 - [ ] If an endpoint contract changed, `docs/API_ENDPOINTS.md`, the Postman collection and the
       Angular app (`../study-track-ui`, `src/app/core/services/`) are updated.

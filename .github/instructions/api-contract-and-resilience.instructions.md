@@ -8,7 +8,10 @@ applyTo: "**/*.java,**/application*.yml"
 
 ## Contract
 
-- Paths are `/api/v1/<plural-resource>`, kebab-case. Public API changes keep old members until no client reads them.
+- Paths of a new service are `/api/v1/<plural-resource>`, kebab-case. A service that started without the version keeps its
+  paths (its project rules say so); do not mix both in one service. Public API changes keep old members until no client
+  reads them.
+- A list that can grow without a limit takes `page` and `size` with a maximum size.
 - One error body everywhere, filters included: RFC 9457 `application/problem+json` from one `Problems.of(status,
   message, details)` helper with `message`, `details` (field to message) and `timestamp`. One
   `@RestControllerAdvice`; only unknown exceptions are 500; unknown paths 404, wrong methods 405.

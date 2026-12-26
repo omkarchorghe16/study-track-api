@@ -49,6 +49,29 @@ Upkeep:
 - [ ] Schedule backups.
 - [ ] Mock interview across several topics of a role.
 
+## Technical review (2026-12-26)
+
+Both applications, the shared standards and the docs were compared with the code. Done since:
+
+- [x] Security headers on every page and file, a `Content-Security-Policy` on the app's page, and a CI check of both.
+- [x] One source for "is this person an admin" (`AdminAccessService`) and a guard on the admin pages.
+- [x] Unit tests for the topic, catalog, settings, dashboard and import pages, the AI explanation and reading aloud; higher
+      coverage thresholds.
+- [x] Metrics and dashboard panels for AI calls, paused providers and background jobs.
+- [x] The same Node.js (26) in CI and in the Docker image.
+- [x] Large pages split: templates and styles in their own files, a store for the topic page. Form fields are signals.
+- [x] The Angular app's calls and models are compared with `docs/openapi.json` (`npm run check:contract` there). DTO names
+      are unique, checked by `ArchitectureTest`: two pairs shared a name, so the contract described only one of each.
+- [x] No zone.js; unused packages and `ComingSoonComponent` removed.
+- [x] Messages for learners when the server is away; a stronger docs check; documents, notes and practice offline.
+- [x] Global styles in one file per area. Found on the way: text size "Larger" made text smaller, and question titles on
+      the topic page could not be read on a phone. Both fixed.
+- [x] The topic page links to writing a question of your own ("Add question", `/items/new`).
+
+Open:
+
+- [ ] Once there is a login, signing out must empty what the browser kept for offline reading.
+
 ## Users and progress (asked for on 2026-12-23)
 
 Content (topics, questions, answers) is the same for everyone; progress belongs to the signed-in user. Progress,

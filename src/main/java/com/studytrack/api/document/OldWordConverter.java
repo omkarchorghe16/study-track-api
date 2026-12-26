@@ -1,21 +1,23 @@
 package com.studytrack.api.document;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.util.FileSystemUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 /** Turns a Word 97-2003 (.doc) file into .docx with LibreOffice, which the API's image carries. */
 @Component
 public class OldWordConverter {
+    private static final Logger log = LoggerFactory.getLogger(OldWordConverter.class);
     private static final int SECONDS_ALLOWED = 90;
 
     private final String command;
@@ -73,9 +75,13 @@ public class OldWordConverter {
                 "Could not convert this .doc file. Is it damaged or password protected?");
     }
 
-    private static void delete(Path folder) throws IOException {
-        try (Stream<Path> paths = Files.walk(folder)) {
-            paths.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+    /** A folder that stays behind is no reason to lose the converted document. */
+    private static void delete(Path folder) {
+        try {
+            FileSystemUtils.deleteRecursively(folder);
+        } catch (IOException exception) {
+            log.warn("Temporary folder of a .doc conversion was not deleted: exceptionType={}",
+                    exception.getClass().getSimpleName());
         }
     }
 }

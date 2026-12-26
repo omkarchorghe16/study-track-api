@@ -1,0 +1,174 @@
+# Architecture and decisions
+
+How the API is built and why. The Angular side is in `study-track-ui`, `docs/architecture.md`. Classes, tables and
+migrations are listed in [`code-map.md`](code-map.md), settings in [`configuration.md`](configuration.md).
+
+## The system
+
+```mermaid
+flowchart LR
+  browser([Browser]) --> ui[nginx and the Angular app]
+  ui -->|/api/v1| api[study-track-api<br/>Java 21, Spring Boot 4]
+  api --> db[(PostgreSQL<br/>one database: study_track)]
+  api --> media[/Media folder/]
+  api --> providers[Gemini, Groq,<br/>Anthropic, OpenAI, Ollama]
+  prometheus[Prometheus and Grafana<br/>optional] -->|/actuator/prometheus| api
+```
+
+| Where it runs | App | API | Data |
+|---|---|---|---|
+| Local | 4201 | 8084 | PostgreSQL on the Mac |
+| Docker (`compose.stack.yaml`) | 8088 | 8093 | the same database |
+| Kubernetes (`dev`, Docker Desktop) | 8091 | through the app | the same database |
+
+## Technologies
+
+| Area | Choice |
+|---|---|
+| Web and data | Spring Boot 4 (MVC, Data JPA, Validation, Actuator), Jackson 3 |
+| Database | PostgreSQL, Flyway; H2 in fast tests, Testcontainers for the migrations |
+| Cache and limits | Caffeine, Bucket4j |
+| Documents | mammoth (Word), PDFBox (PDF), LibreOffice (old `.doc`), jsoup (HTML cleaning) |
+| AI | Spring `RestClient` per provider, no vendor SDK |
+| API contract | springdoc OpenAPI with a committed snapshot |
+| Checks | JUnit, ArchUnit, JaCoCo (88% of lines), SpotBugs with FindSecBugs, Trivy |
+
+## A request
+
+```mermaid
+flowchart LR
+  request([Request]) --> log[RequestLoggingFilter<br/>X-Request-ID, one log line]
+  log --> limit[RateLimitFilter<br/>AI calls and imports only]
+  limit --> controller[Controller<br/>HTTP, validation]
+  controller --> service[Service<br/>rules, transaction]
+  service --> repository[Repository]
+  repository --> db[(PostgreSQL)]
+  service --> client[Provider client]
+  limit -.->|429| problem[Problem JSON<br/>RFC 9457]
+  controller -.->|error| problem
+```
+
+Services take the user from `CurrentUser`, which always answers user 1 until there is a login. A record of another user
+is a 404. The AI is called outside any transaction.
+
+## Features and what they use
+
+One package per feature. An arrow means "uses"; arrows that follow from others are left out, and so are `config`, `user`
+and `content`, which many features use. There are no cycles, and `ArchitectureTest` keeps it that way.
+
+```mermaid
+flowchart TD
+  document --> catalog
+  explanation --> catalog
+  catalog --> importer
+  importer --> item
+  importer --> llm
+  importer --> ai
+  discussion --> item
+  discussion --> llm
+  discussion --> ai
+  grading --> practice
+  grading --> llm
+  grading --> ai
+  practice --> item
+  stats --> progress
+  progress --> item
+  search --> item
+  report --> item
+  item --> subtopic
+  item --> media
+  subtopic --> topic
+```
+
+`note`, `goal` and `status` stand alone.
+
+## Data
+
+```mermaid
+erDiagram
+  CATALOG_TRACKS ||--o{ CATALOG_TOPICS : "role has"
+  CATALOG_TOPICS ||--o{ CATALOG_SUBTOPICS : has
+  CATALOG_SUBTOPICS ||--o{ CATALOG_QUESTIONS : has
+  CATALOG_TOPICS |o--o{ TOPICS : "copied to"
+  USERS ||--o{ TOPICS : owns
+  TOPICS ||--o{ SUBTOPICS : has
+  SUBTOPICS ||--o{ QUESTIONS : has
+  QUESTIONS ||--o{ QUESTION_PROGRESS : "status, next review"
+  QUESTIONS ||--o{ QUESTION_ANSWERS : "every answer"
+  QUESTIONS ||--o{ FLASHCARD_REVIEWS : reviews
+  TOPICS ||--o{ PRACTICE_ATTEMPTS : tested
+  PRACTICE_ATTEMPTS ||--o{ PRACTICE_ANSWERS : has
+  USERS ||--o{ DOCUMENTS : uploads
+  USERS ||--o{ USER_NOTES : writes
+```
+
+The main tables only. The catalog is shared; everything else has a `user_id`, directly or through its parent. A role is
+a row in `catalog_tracks`, and each role has its own topics even when names repeat. Explanations (`shared_explanations`)
+are found by topic name and question text, so all copies of a question share one.
+
+## How content reaches a learner
+
+```mermaid
+flowchart LR
+  ai[AI writes roles, topics,<br/>subtopics, questions] --> waiting
+  doc[Questions read from<br/>a Word or PDF file] --> waiting
+  waiting[Waiting<br/>hidden, DRAFT] --> admin{Admin}
+  admin -->|approve| live
+  admin -->|delete| gone[Removed]
+  csv[Admin imports CSV,<br/>Excel, JSON, pasted notes] --> live
+  hand[Admin adds a topic,<br/>types a question] --> live
+  live[Shared catalog<br/>visible, PUBLISHED] -->|learner presses +| copy[Learner's own copy]
+```
+
+Roles and topics wait by being hidden (`visible`), subtopics by a pending mark, questions by the status `DRAFT`.
+
+## An AI call
+
+```mermaid
+flowchart TD
+  ask[A feature needs the AI] --> on{Feature and topic<br/>switched on?}
+  on -->|no| e409[409, with a message]
+  on -->|yes| left{Calls left today?}
+  left -->|no| e429[429, with a message]
+  left -->|yes| next[Next provider: Gemini, Groq,<br/>Anthropic, OpenAI]
+  next --> usable{Has a key, switched on,<br/>not paused today?}
+  usable -->|no| more{Another one left?}
+  usable -->|yes| asked[Ask it]
+  asked -->|answer| save[Check and save]
+  asked -->|failed| more
+  more -->|yes| next
+  more -->|no| e424[Error, with a safe message]
+```
+
+`AiGuard` does the first two checks and counts the call; `FallbackLlmClient` goes through the providers. A provider that
+fails or reaches its limit is paused for the day, in memory, so a restart tries it again. A bad answer to one prompt does
+not pause it.
+
+## Metrics of our own
+
+Read at `/actuator/prometheus` and drawn on the Grafana dashboard. No tag holds a prompt, an answer or a name.
+
+| Metric | Tags | Says |
+|---|---|---|
+| `ai.calls` (timer) | `provider`, `result`: success or the reason it failed | Calls, failures, fallbacks and time per provider |
+| `ai.provider.paused` (gauge) | `provider` | 1 while the provider is paused for the day |
+| `study.jobs` (timer) | `kind`: import, role_writing, explanation_prefill; `result`: completed, failed, stopped | Background jobs and how long they take |
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| One database for every way of running | Data is in one place and can be checked in pgAdmin |
+| Adding a topic copies it | The learner's progress and edits are safe from catalog changes; the cost is that corrections do not reach copies |
+| Every role has its own topics | Someone preparing for one role finds everything under it |
+| AI content waits for approval | It can be wrong |
+| Explanations are written once, on demand | The owner uses free AI keys |
+| Providers behind one `LlmClient` interface | Falling back needs no change in the features |
+| One API replica | The media volume, provider pauses and running jobs belong to one process |
+| No login yet | One person uses it on one machine; see [`ROADMAP.md`](ROADMAP.md) before that changes |
+
+## Before more than one user or replica
+
+- Login and roles; everyone is an admin today.
+- Media in shared storage, and jobs, pauses, caches and rate limits outside one process's memory.
+- An alert when every AI provider is paused; the dashboard shows it, nobody is told.

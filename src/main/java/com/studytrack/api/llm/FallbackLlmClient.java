@@ -19,11 +19,13 @@ class FallbackLlmClient implements LlmClient {
     private final List<LlmConnectionSettings> chain;
     private final LlmClientFactory factory;
     private final LlmProviderPauses pauses;
+    private final LlmMetrics llmMetrics;
     private LlmConnectionSettings answered;
 
     FallbackLlmClient(List<LlmConnectionSettings> chain, LlmClientFactory factory,
-                      LlmProviderPauses pauses) {
+                      LlmProviderPauses pauses, LlmMetrics llmMetrics) {
         this.pauses = pauses;
+        this.llmMetrics = llmMetrics;
         this.chain = List.copyOf(chain);
         this.factory = factory;
     }
@@ -35,13 +37,16 @@ class FallbackLlmClient implements LlmClient {
             if (pauses.isPaused(connection.provider())) {
                 continue;
             }
+            long startedAt = System.nanoTime();
             try {
                 LlmExtractionResult result = factory.createClient(connection).extract(request);
+                llmMetrics.recordSuccess(connection.provider(), startedAt);
                 answered = connection;
                 return result;
             } catch (LlmException exception) {
                 log.warn("AI provider failed, trying the next one: provider={} reason={}",
                         connection.provider(), exception.getReason());
+                llmMetrics.recordFailure(connection.provider(), exception.getReason(), startedAt);
                 pauses.record(connection.provider(), exception.getReason());
                 if (failure == null || failure.getReason() == LlmException.Reason.CONFIGURATION) {
                     failure = exception;

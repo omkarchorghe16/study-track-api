@@ -1,5 +1,6 @@
 package com.studytrack.api.importer;
 
+import com.studytrack.api.config.JobMetrics;
 import com.studytrack.api.content.CsvFormatException;
 import com.studytrack.api.importer.DocumentChunker.DocumentChunk;
 import com.studytrack.api.importer.DocumentParser.DocumentParseException;
@@ -48,13 +49,15 @@ public class ImportProcessingService {
     private final LlmProperties llmProperties;
     private final TransactionTemplate transactionTemplate;
     private final ApplicationEventPublisher eventPublisher;
+    private final JobMetrics jobMetrics;
 
     public ImportProcessingService(ImportJobRepository importJobRepository,
                                    ImportCandidateRepository importCandidateRepository, MediaService mediaService,
                                    DocumentParser documentParser, DocumentChunker documentChunker,
                                    CandidateContentBuilder candidateContentBuilder,
                                    CsvQuestionReader csvQuestionReader, LlmSettingsService llmSettingsService, LlmProperties llmProperties,
-                                   TransactionTemplate transactionTemplate, ApplicationEventPublisher eventPublisher) {
+                                   TransactionTemplate transactionTemplate, ApplicationEventPublisher eventPublisher,
+                                   JobMetrics jobMetrics) {
         this.importJobRepository = importJobRepository;
         this.importCandidateRepository = importCandidateRepository;
         this.mediaService = mediaService;
@@ -66,6 +69,7 @@ public class ImportProcessingService {
         this.llmProperties = llmProperties;
         this.transactionTemplate = transactionTemplate;
         this.eventPublisher = eventPublisher;
+        this.jobMetrics = jobMetrics;
     }
 
     /** A reason to stop the whole job; the message is shown to the user. */
@@ -85,8 +89,11 @@ public class ImportProcessingService {
         if (job == null || job.getStatus() != ImportJobStatus.UPLOADED) {
             return;
         }
+        long startedAt = System.nanoTime();
+        JobMetrics.Result result = JobMetrics.Result.FAILED;
         try {
             runImport(job);
+            result = JobMetrics.Result.COMPLETED;
         } catch (ImportFailure failure) {
             failJob(job, failure.getMessage());
         } catch (CsvFormatException exception) {
@@ -98,6 +105,8 @@ public class ImportProcessingService {
         } catch (RuntimeException exception) {
             log.error("Import failed unexpectedly: jobId={}", jobId, exception);
             failJob(job, "The import failed unexpectedly; try again, or check the server log");
+        } finally {
+            jobMetrics.recordJob(JobMetrics.Job.IMPORT, result, startedAt);
         }
     }
 

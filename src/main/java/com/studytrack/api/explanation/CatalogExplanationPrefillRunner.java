@@ -1,6 +1,7 @@
 package com.studytrack.api.explanation;
 
 import com.studytrack.api.catalog.CatalogService.CatalogQuestionRef;
+import com.studytrack.api.config.JobMetrics;
 import com.studytrack.api.explanation.ExplanationPrompt.QuestionContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,11 +20,13 @@ public class CatalogExplanationPrefillRunner {
 
     private final ExplanationService explanationService;
     private final ExplanationProperties explanationProperties;
+    private final JobMetrics jobMetrics;
 
     public CatalogExplanationPrefillRunner(ExplanationService explanationService,
-                                           ExplanationProperties explanationProperties) {
+                                           ExplanationProperties explanationProperties, JobMetrics jobMetrics) {
         this.explanationService = explanationService;
         this.explanationProperties = explanationProperties;
+        this.jobMetrics = jobMetrics;
     }
 
     /**
@@ -33,6 +36,7 @@ public class CatalogExplanationPrefillRunner {
      */
     @Async(ExplanationConfiguration.EXPLANATION_EXECUTOR)
     public void runPrefill(List<CatalogQuestionRef> questions, PrefillProgress progress) {
+        long startedAt = System.nanoTime();
         int failuresInARow = 0;
         try {
             for (CatalogQuestionRef question : questions) {
@@ -63,6 +67,9 @@ public class CatalogExplanationPrefillRunner {
         } catch (RuntimeException exception) {
             progress.stopWith("The run stopped unexpectedly");
             log.error("Catalog pre-fill crashed", exception);
+        } finally {
+            jobMetrics.recordJob(JobMetrics.Job.EXPLANATION_PREFILL, progress.getState() == PrefillProgress.State.COMPLETED
+                    ? JobMetrics.Result.COMPLETED : JobMetrics.Result.FAILED, startedAt);
         }
     }
 

@@ -3,6 +3,7 @@ package com.studytrack.api.catalog;
 import com.studytrack.api.catalog.CatalogWritingDtos.RoleState;
 import com.studytrack.api.catalog.CatalogWritingDtos.SubtopicState;
 import com.studytrack.api.catalog.CatalogWritingDtos.TopicState;
+import com.studytrack.api.config.JobMetrics;
 import com.studytrack.api.user.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -39,6 +41,7 @@ public class CatalogWritingService {
     private final CatalogRoleTopicWriter topicWriter;
     private final CurrentUser currentUser;
     private final TaskExecutor executor;
+    private final JobMetrics jobMetrics;
 
     private final Map<Target, Job> jobs = new ConcurrentHashMap<>();
     private final Set<Long> writing = ConcurrentHashMap.newKeySet();
@@ -49,7 +52,7 @@ public class CatalogWritingService {
                                  CatalogSubtopicRepository catalogSubtopicRepository,
                                  CatalogQuestionRepository catalogQuestionRepository,
                                  CatalogDraftService catalogDraftService, CatalogRoleTopicWriter topicWriter,
-                                 CurrentUser currentUser,
+                                 CurrentUser currentUser, JobMetrics jobMetrics,
                                  @Qualifier(CatalogRoleConfiguration.WRITING_EXECUTOR) TaskExecutor executor) {
         this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
@@ -59,6 +62,7 @@ public class CatalogWritingService {
         this.topicWriter = topicWriter;
         this.currentUser = currentUser;
         this.executor = executor;
+        this.jobMetrics = jobMetrics;
     }
 
     /** A null topic is the whole role. */
@@ -121,25 +125,37 @@ public class CatalogWritingService {
     }
 
     private void run(Target target, Job job, boolean topicsOnly) {
+        long startedAt = System.nanoTime();
+        JobMetrics.Result result = JobMetrics.Result.FAILED;
         try {
-            // Topics only, for a role that is not waiting for its first ones: add what it is missing.
-            if (!job.stopping && topicsOnly && target.topicId() == null
-                    && catalogTrackRepository.findById(target.trackId()).orElseThrow().getTopicsStatus() == null) {
-                topicWriter.addMissing(target.trackId()).ifPresent(why -> messages.put(target.trackId(), why));
-                return;
-            }
-            if (!job.stopping && target.topicId() == null && !writeTopics(target.trackId())) {
-                return;
-            }
-            if (!topicsOnly) {
-                writeQuestions(target, job);
+            boolean completed = write(target, job, topicsOnly);
+            if (job.stopping) {
+                result = JobMetrics.Result.STOPPED;
+            } else if (completed) {
+                result = JobMetrics.Result.COMPLETED;
             }
         } catch (RuntimeException exception) {
             log.error("Writing for a role failed: trackId={}", target.trackId(), exception);
             messages.put(target.trackId(), "Stopped by an unexpected error");
         } finally {
             jobs.remove(target);
+            jobMetrics.recordJob(JobMetrics.Job.ROLE_WRITING, result, startedAt);
         }
+    }
+
+    /** False when it gave up; the reason is in {@code messages}. */
+    private boolean write(Target target, Job job, boolean topicsOnly) {
+        // Topics only, for a role that is not waiting for its first ones: add what it is missing.
+        if (!job.stopping && topicsOnly && target.topicId() == null
+                && catalogTrackRepository.findById(target.trackId()).orElseThrow().getTopicsStatus() == null) {
+            Optional<String> problem = topicWriter.addMissing(target.trackId());
+            problem.ifPresent(why -> messages.put(target.trackId(), why));
+            return problem.isEmpty();
+        }
+        if (!job.stopping && target.topicId() == null && !writeTopics(target.trackId())) {
+            return false;
+        }
+        return topicsOnly || writeQuestions(target, job);
     }
 
     /** False when the role still has no topics to write questions for. */
@@ -151,7 +167,8 @@ public class CatalogWritingService {
         return catalogTrackRepository.findById(trackId).map(track -> track.getTopicsStatus() == null).orElse(false);
     }
 
-    private void writeQuestions(Target target, Job job) {
+    /** False when it gave up after failures. */
+    private boolean writeQuestions(Target target, Job job) {
         List<Long> topicIds = target.topicId() != null ? List.of(target.topicId())
                 : catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(target.trackId()).stream()
                 .map(CatalogTopicEntity::getId).toList();
@@ -160,7 +177,7 @@ public class CatalogWritingService {
             for (CatalogSubtopicEntity leaf : leaves(catalogSubtopicRepository
                     .findByCatalogTopicIdOrderBySortOrderAscIdAsc(topicId))) {
                 if (job.stopping) {
-                    return;
+                    return true;
                 }
                 // Claimed, so that a role job and a topic job never ask about the same subtopic.
                 if (!writing.add(leaf.getId())) {
@@ -179,13 +196,14 @@ public class CatalogWritingService {
                     if (exception.getStatusCode() == HttpStatus.CONFLICT
                             || exception.getStatusCode() == HttpStatus.TOO_MANY_REQUESTS
                             || failuresInARow >= MAX_FAILURES_IN_A_ROW) {
-                        return;
+                        return false;
                     }
                 } finally {
                     writing.remove(leaf.getId());
                 }
             }
         }
+        return true;
     }
 
     private static List<CatalogSubtopicEntity> leaves(List<CatalogSubtopicEntity> subtopics) {

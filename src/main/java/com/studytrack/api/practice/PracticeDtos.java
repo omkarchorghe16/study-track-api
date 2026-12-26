@@ -21,7 +21,7 @@ public final class PracticeDtos {
             @Min(1) @Max(180) Integer minutes) {
     }
 
-    public record AnswerRequest(@NotNull PracticeResult result) {
+    public record PracticeAnswerRequest(@NotNull PracticeResult result) {
     }
 
     public record PracticeQuestionResponse(Long itemId, String title, Difficulty difficulty, String subtopicName,

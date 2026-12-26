@@ -14,6 +14,10 @@ Documentation is split so a person or an AI assistant reads one small file, not 
 - `docs/code-map.md` maps each screen (UI) or controller (service) to its files, services, endpoints or tables, and each
   schema migration to its purpose. A new or moved route, service, endpoint, controller, table or migration changes it in
   the same commit.
+- `docs/architecture.md` is for someone new to the system: a system diagram, the technologies, the layers or feature
+  dependencies, the main flows, and the decisions with their reasons. Diagrams are Mermaid blocks, which GitHub draws and
+  a pull request can compare; no image files. Draw what the code does today, and keep plans in the roadmap. A changed
+  layer, technology or main flow changes it in the same commit.
 - One topic per file under `docs/` (screens, endpoints, configuration, running and deploying, logging, architecture and
   decisions). Keep a file under about 400 lines; split it when it grows.
 - `scripts/check-docs.sh` (run by the pipeline first) fails when the code map misses a route, service, controller or

@@ -223,6 +223,126 @@
           "expr": "process_cpu_usage"
         }
       ]
+    },
+    {
+      "id": 9,
+      "title": "AI calls by provider and result (1 h)",
+      "description": "Which provider answers, and which fails and why? A fallback counts once per provider asked.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (provider, result) (increase(ai_calls_seconds_count[1h]))",
+          "legendFormat": "{{provider}} {{result}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Average AI call time",
+      "description": "Is a provider slow?",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (provider) (rate(ai_calls_seconds_sum[15m])) / sum by (provider) (rate(ai_calls_seconds_count[15m]))",
+          "legendFormat": "{{provider}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "AI providers paused today",
+      "description": "1 while a provider is skipped because it failed or used up its limit.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (environment, provider) (ai_provider_paused)",
+          "legendFormat": "{{environment}} {{provider}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Background jobs by result (1 h)",
+      "description": "Do imports, role writing and the explanation run finish?",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (kind, result) (increase(study_jobs_seconds_count[1h]))",
+          "legendFormat": "{{kind}} {{result}}"
+        }
+      ]
     }
   ]
 }

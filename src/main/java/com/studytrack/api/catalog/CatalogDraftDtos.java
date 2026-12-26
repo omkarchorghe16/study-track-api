@@ -30,6 +30,6 @@ public final class CatalogDraftDtos {
     }
 
     /** @param addedToMyTopics copies added to the admin's own topic, when they added it from the catalog */
-    public record ApproveResponse(int approved, int addedToMyTopics) {
+    public record ApproveDraftsResponse(int approved, int addedToMyTopics) {
     }
 }

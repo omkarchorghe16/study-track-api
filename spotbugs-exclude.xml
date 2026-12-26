@@ -48,4 +48,28 @@
         <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
         <Class name="com.studytrack.api.config.RequestLoggingFilter"/>
     </Match>
+
+    <!-- Text sent to an AI provider uses \n on every platform. -->
+    <Match>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+        <Class name="com.studytrack.api.catalog.DocumentPreviewPrompt"/>
+    </Match>
+
+    <!-- The code lines are escaped with Entities.escape, and the finished HTML goes through HtmlSanitizer. -->
+    <Match>
+        <Bug pattern="POTENTIAL_XML_INJECTION"/>
+        <Class name="com.studytrack.api.catalog.DocumentPreviewService"/>
+    </Match>
+
+    <!-- The pattern is anchored at the start and repeats no group, so a failed match costs time in line with the text's length. -->
+    <Match>
+        <Bug pattern="REDOS"/>
+        <Class name="com.studytrack.api.catalog.QuestionNumbers"/>
+    </Match>
+
+    <!-- The command is server configuration; its arguments are fixed names in a folder created here, never the uploaded file's name. -->
+    <Match>
+        <Bug pattern="COMMAND_INJECTION"/>
+        <Class name="com.studytrack.api.document.OldWordConverter"/>
+    </Match>
 </FindBugsFilter>

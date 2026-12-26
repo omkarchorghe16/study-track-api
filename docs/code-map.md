@@ -11,17 +11,17 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `NoteController` | `note` | `/notes` | user_notes |
 | `DocumentController` | `document` | `/documents` | documents, document_contents, document_topics |
 | `CatalogAdminController` | `catalog` | `/admin/catalog/import`, `/documents/preview`, `/visibility`, `/tracks/{id}`, `/topics/{id}`, `/tracks/approve`, `/topics/approve` | catalog_* |
-| `StudyGoalController` | `goal` | `/study-goal` |
-| `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` |
-| `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` |
+| `StudyGoalController` | `goal` | `/study-goal` | study_goals |
+| `CatalogDraftController` | `catalog` | `/admin/catalog/.../drafts`, `/coverage` | catalog_questions, catalog_subtopics |
+| `QuestionBankController` | `catalog` | `/admin/catalog/questions/import`, `/admin/catalog/topics/{id}/import-prompt` | catalog_questions |
 | `CatalogRoleController` | `catalog` | `/admin/catalog/roles` | catalog_* |
 | `CatalogWritingController` | `catalog` | `/admin/catalog/writing` | catalog_* |
-| `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/pending`, `/drafts/approve-all`, `/catalog/sync` |
-| `AiControlController` | `ai` | `/admin/ai` |
-| `GradingController` | `grading` | `/items/{id}/grade` |
-| `ReportController` | `report` | `/items/{id}/reports`, `/admin/reports` |
-| `PracticeController` | `practice` | `/practice`, `/practice/{id}`, `/answers/{itemId}`, `/finish` |
-| `DiscussionController` | `discussion` | `/discussions`, `/discussions/messages/{id}/notes` |
+| `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/pending`, `/drafts/approve-all`, `/catalog/sync` | catalog_* |
+| `AiControlController` | `ai` | `/admin/ai` | app_settings, ai_usage, topics |
+| `GradingController` | `grading` | `/items/{id}/grade` | none |
+| `ReportController` | `report` | `/items/{id}/reports`, `/admin/reports` | question_reports |
+| `PracticeController` | `practice` | `/practice`, `/practice/{id}`, `/answers/{itemId}`, `/finish` | practice_attempts, practice_answers |
+| `DiscussionController` | `discussion` | `/discussions`, `/discussions/messages/{id}/notes` | discussion_messages |
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |
 | `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |

@@ -32,10 +32,13 @@ public class LlmSettingsService {
 
     private final LlmProviderSwitchRepository switchRepository;
     private final LlmProviderPauses pauses;
+    private final LlmMetrics llmMetrics;
 
     public LlmSettingsService(LlmSettingsRepository llmSettingsRepository, LlmProperties llmProperties,
                               LlmClientFactory llmClientFactory, CurrentUser currentUser,
-                              LlmProviderSwitchRepository switchRepository, LlmProviderPauses pauses) {
+                              LlmProviderSwitchRepository switchRepository, LlmProviderPauses pauses,
+                              LlmMetrics llmMetrics) {
+        this.llmMetrics = llmMetrics;
         this.pauses = pauses;
         this.switchRepository = switchRepository;
         this.llmSettingsRepository = llmSettingsRepository;
@@ -139,7 +142,7 @@ public class LlmSettingsService {
         if (chain.size() == 1 && chain.getFirst().equals(connection)) {
             llmClientFactory.createClient(connection);
         }
-        return new FallbackLlmClient(chain, llmClientFactory, pauses);
+        return new FallbackLlmClient(chain, llmClientFactory, pauses, llmMetrics);
     }
 
     /** Largest document chunk that every provider in the chain accepts. */

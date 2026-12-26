@@ -1,6 +1,6 @@
 package com.studytrack.api.practice;
 
-import com.studytrack.api.practice.PracticeDtos.AnswerRequest;
+import com.studytrack.api.practice.PracticeDtos.PracticeAnswerRequest;
 import com.studytrack.api.practice.PracticeDtos.AttemptResponse;
 import com.studytrack.api.practice.PracticeDtos.StartPracticeRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,7 +50,7 @@ public class PracticeController {
     @PutMapping("/{attemptId}/answers/{itemId}")
     @Operation(summary = "Mark an answer", description = "409 once the test is finished or its time is up.")
     public AttemptResponse markAnswer(@PathVariable Long attemptId, @PathVariable Long itemId,
-                                      @Valid @RequestBody AnswerRequest request) {
+                                      @Valid @RequestBody PracticeAnswerRequest request) {
         return practiceService.markAnswer(attemptId, itemId, request.result());
     }
 

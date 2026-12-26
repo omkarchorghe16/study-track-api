@@ -6,7 +6,7 @@ applyTo: "**/*.java"
 
 # Spring Boot standards
 
-- Use the existing Java 21, Spring Boot 3.x and Maven dependency-management setup. Use existing
+- Use the repository's Java 21, Spring Boot (the version in its `pom.xml`) and Maven dependency-management setup. Use existing
   dependencies unless a requirement cannot be met otherwise.
 - Use the narrowest Spring stereotype (`@RestController`, `@Service`, `@Component`, `@Repository`)
   and constructor injection.

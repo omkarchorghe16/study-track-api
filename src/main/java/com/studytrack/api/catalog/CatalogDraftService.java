@@ -5,7 +5,7 @@ import com.studytrack.api.ai.AiGuard;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
+import com.studytrack.api.catalog.CatalogDraftDtos.ApproveDraftsResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.catalog.CatalogDraftDtos.SubtopicCoverage;
@@ -207,12 +207,12 @@ public class CatalogDraftService {
         transaction.executeWithoutResult(status -> catalogQuestionRepository.delete(findDraft(id)));
     }
 
-    public ApproveResponse approve(List<Long> ids) {
+    public ApproveDraftsResponse approve(List<Long> ids) {
         currentUser.requireAdmin();
         return transaction.execute(status -> {
             List<CatalogQuestionEntity> drafts = ids.stream().distinct().map(this::findDraft).toList();
             drafts.forEach(CatalogQuestionEntity::publish);
-            return new ApproveResponse(drafts.size(), catalogPublisher.addToOwnTopics(drafts));
+            return new ApproveDraftsResponse(drafts.size(), catalogPublisher.addToOwnTopics(drafts));
         });
     }
 

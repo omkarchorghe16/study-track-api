@@ -6,7 +6,7 @@ import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.SubtopicRow;
-import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
+import com.studytrack.api.catalog.CatalogDraftDtos.ApproveDraftsResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.config.CacheConfig;
 import com.studytrack.api.user.CurrentUser;
@@ -209,11 +209,11 @@ public class CatalogContentService {
 
     /** Publishes every draft of every topic. */
     @Transactional
-    public ApproveResponse approveAll() {
+    public ApproveDraftsResponse approveAll() {
         currentUser.requireAdmin();
         List<CatalogQuestionEntity> drafts = catalogQuestionRepository.findByStatusOrderByIdAsc(QuestionStatus.DRAFT);
         drafts.forEach(CatalogQuestionEntity::publish);
-        return new ApproveResponse(drafts.size(), catalogPublisher.addToOwnTopics(drafts));
+        return new ApproveDraftsResponse(drafts.size(), catalogPublisher.addToOwnTopics(drafts));
     }
 
     private CatalogSubtopicEntity findSubtopic(Long id) {

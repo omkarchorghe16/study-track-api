@@ -34,6 +34,7 @@ Start at [`docs/INDEX.md`](docs/INDEX.md).
 
 | File | What is in it |
 |---|---|
+| [`docs/architecture.md`](docs/architecture.md) | Diagrams, technologies, data, main flows and decisions |
 | [`docs/code-map.md`](docs/code-map.md) | Controllers, endpoints, tables and migrations |
 | [`docs/API_ENDPOINTS.md`](docs/API_ENDPOINTS.md) | API reference ([imports and AI](docs/API_ENDPOINTS_IMPORTS_AND_AI.md)) |
 | [`docs/configuration.md`](docs/configuration.md) | Environment variables |
@@ -46,8 +47,10 @@ Start at [`docs/INDEX.md`](docs/INDEX.md).
 Build plan phases 1 to 6 are done. Phase 7 (accounts and deployment) is deferred, apart from Docker and local Kubernetes.
 
 - There is no login. Every request acts as user `1`, an admin. Do not expose this API publicly.
-- CI (`.github/workflows/ci.yml`) runs the tests and the docs check; there is no coverage gate.
-- The catalog's answers are written by AI and published without review. Report or correct wrong ones.
+- CI (`.github/workflows/ci.yml`) runs the docs check, the tests with an 88% line coverage gate, SpotBugs, and a
+  dependency and image scan.
+- Many catalog answers were written by AI and published without review before 2026-12-24. New AI-written questions wait
+  for an admin's approval. Report or correct wrong ones.
 - PDF imports read text only, not images.
 
 ## Word `.doc` uploads

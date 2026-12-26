@@ -195,7 +195,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/practice` | List the latest 20 tests |  |  | 200 |
 | POST | `/api/v1/practice` | Start a test |  | StartPracticeRequest | 201 |
 | GET | `/api/v1/practice/{attemptId}` | Get a test | attemptId* (path) |  | 200 |
-| PUT | `/api/v1/practice/{attemptId}/answers/{itemId}` | Mark an answer | attemptId* (path), itemId* (path) | AnswerRequest | 200 |
+| PUT | `/api/v1/practice/{attemptId}/answers/{itemId}` | Mark an answer | attemptId* (path), itemId* (path) | PracticeAnswerRequest | 200 |
 | POST | `/api/v1/practice/{attemptId}/finish` | Finish a test | attemptId* (path) |  | 200 |
 
 ## Progress

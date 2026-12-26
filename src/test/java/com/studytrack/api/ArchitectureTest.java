@@ -5,11 +5,19 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * The structure rules of .github/instructions (architecture, coding standards, spring boot) as tests. A feature package
@@ -68,4 +76,16 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule featurePackagesHaveNoCycles = slices().matching("com.studytrack.api.(*)..")
             .should().beFreeOfCycles();
+
+    /** The OpenAPI document names a schema by the record's simple name, so of two alike only one would be described. */
+    @ArchTest
+    static void dtoNamesAreUnique(JavaClasses classes) {
+        Map<String, List<String>> ownersByName = classes.stream()
+                .filter(each -> each.getEnclosingClass().map(outer -> outer.getSimpleName().endsWith("Dtos")).orElse(false))
+                .collect(Collectors.groupingBy(JavaClass::getSimpleName, TreeMap::new,
+                        Collectors.mapping(JavaClass::getName, Collectors.toList())));
+        ownersByName.values().removeIf(owners -> owners.size() == 1);
+
+        assertThat(ownersByName).isEmpty();
+    }
 }

@@ -8,7 +8,7 @@ import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
 import com.studytrack.api.catalog.CatalogContentDtos.FoundQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.SyncResponse;
-import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
+import com.studytrack.api.catalog.CatalogDraftDtos.ApproveDraftsResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.catalog.CatalogDtos.VisibilityRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -126,7 +126,7 @@ public class CatalogContentController {
 
     @PostMapping("/admin/catalog/drafts/approve-all")
     @Operation(summary = "Publish every draft")
-    public ApproveResponse approveAll() {
+    public ApproveDraftsResponse approveAll() {
         return contentService.approveAll();
     }
 

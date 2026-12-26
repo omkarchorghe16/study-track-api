@@ -48,7 +48,7 @@ Caching: catalog tracks and subtopic trees are kept in memory (Caffeine) for 10 
 
 Rate limit: AI calls and file imports are limited to `APP_RATE_LIMIT_PER_MINUTE` (default 60) per client address; 0 switches it off. Past the limit the answer is 429 with `Retry-After`.
 
-Errors are RFC 9457 `application/problem+json` with `message`, `details` and `timestamp`. Every response carries `X-Request-ID`, which also appears in the log lines. Metrics: `/actuator/prometheus`.
+Errors are RFC 9457 `application/problem+json` with `message`, `details` and `timestamp`. Every response carries `X-Request-ID`, which also appears in the log lines. Metrics: `/actuator/prometheus` (our own are listed in [`architecture.md`](architecture.md)).
 
 Quality gates in `mvn verify`: tests (the PostgreSQL migration test needs Docker and is skipped without it), 88% line coverage, SpotBugs with FindSecBugs (`spotbugs-exclude.xml`), architecture rules and the API contract snapshot.
 

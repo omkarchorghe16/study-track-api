@@ -1,7 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.catalog.CatalogDraftDtos.ApproveRequest;
-import com.studytrack.api.catalog.CatalogDraftDtos.ApproveResponse;
+import com.studytrack.api.catalog.CatalogDraftDtos.ApproveDraftsResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftResponse;
 import com.studytrack.api.catalog.CatalogDraftDtos.DraftUpdateRequest;
 import com.studytrack.api.catalog.CatalogDraftDtos.SubtopicCoverage;
@@ -74,7 +74,7 @@ public class CatalogDraftController {
 
     @PostMapping("/drafts/approve")
     @Operation(summary = "Publish drafts")
-    public ApproveResponse approve(@Valid @RequestBody ApproveRequest request) {
+    public ApproveDraftsResponse approve(@Valid @RequestBody ApproveRequest request) {
         return catalogDraftService.approve(request.ids());
     }
 }

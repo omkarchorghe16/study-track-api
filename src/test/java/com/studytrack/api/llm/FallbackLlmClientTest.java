@@ -2,6 +2,7 @@ package com.studytrack.api.llm;
 
 import com.studytrack.api.llm.LlmDtos.LlmConnectionSettings;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +26,9 @@ class FallbackLlmClientTest {
     private final FakeLlmClientFactory fake = new FakeLlmClientFactory();
     private final MutableClock clock = new MutableClock();
     private final LlmProviderPauses pauses = new LlmProviderPauses(true, clock);
-    private final FallbackLlmClient client = new FallbackLlmClient(List.of(GEMINI, GROQ), fake, pauses);
+    private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+    private final FallbackLlmClient client = new FallbackLlmClient(List.of(GEMINI, GROQ), fake, pauses,
+            new LlmMetrics(meterRegistry, pauses));
 
     @BeforeEach
     void reset() {
@@ -101,6 +104,23 @@ class FallbackLlmClientTest {
         assertThrows(LlmException.class, () -> client.extract(REQUEST));
 
         assertEquals(List.of(GEMINI, GROQ, GEMINI, GROQ), fake.getCreatedFor());
+    }
+
+    @Test
+    void everyProviderAskedIsMeasuredAndAPausedOneShows() {
+        fake.answerWith(request -> {
+            if (fake.getCreatedFor().size() == 1) {
+                throw new LlmException(LlmException.Reason.UNAVAILABLE, "quota used up");
+            }
+            return "answer";
+        });
+
+        client.extract(REQUEST);
+
+        assertEquals(1, meterRegistry.get("ai.calls").tags("provider", "gemini", "result", "unavailable").timer().count());
+        assertEquals(1, meterRegistry.get("ai.calls").tags("provider", "groq", "result", "success").timer().count());
+        assertEquals(1, meterRegistry.get("ai.provider.paused").tag("provider", "gemini").gauge().value());
+        assertEquals(0, meterRegistry.get("ai.provider.paused").tag("provider", "groq").gauge().value());
     }
 
     private static final class MutableClock extends Clock {
