@@ -49,3 +49,9 @@ Build plan phases 1 to 6 are done. Phase 7 (accounts and deployment) is deferred
 - CI (`.github/workflows/ci.yml`) runs the tests and the docs check; there is no coverage gate.
 - The catalog's answers are written by AI and published without review. Report or correct wrong ones.
 - PDF imports read text only, not images.
+
+## Word `.doc` uploads
+
+Old Word files are converted to `.docx` with LibreOffice before they are kept. The Docker image includes it. When the API
+runs straight on a machine (`mvn spring-boot:run`), install LibreOffice and put `soffice` on the `PATH`, or set
+`APP_DOCUMENTS_OFFICE_COMMAND` to it; without it, a `.doc` upload is refused with a message.

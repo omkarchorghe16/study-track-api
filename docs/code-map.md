@@ -78,3 +78,5 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V32__create_question_answers.sql` | Every answer a user submits, right or wrong |
 | `V33__create_documents.sql` | The user's own files and their topics |
 | `V34__create_user_notes.sql` | The user's own short notes and to-dos |
+| `V35__add_document_group.sql` | The role and topic a document is filed under by Rearrange |
+| `V36__create_study_time.sql` | Seconds studied per user and day |

@@ -58,12 +58,14 @@ public class DocumentService {
     private final TopicService topicService;
     private final CurrentUser currentUser;
     private final PreferredRoleService preferredRoleService;
+    private final OldWordConverter oldWordConverter;
 
     public DocumentService(DocumentRepository documentRepository, DocumentContentRepository contentRepository,
                            DocumentParser documentParser,
                            CatalogTopicIndexService catalogTopicIndexService, TopicService topicService,
                            CurrentUser currentUser,
-                           PreferredRoleService preferredRoleService) {
+                           PreferredRoleService preferredRoleService, OldWordConverter oldWordConverter) {
+        this.oldWordConverter = oldWordConverter;
         this.preferredRoleService = preferredRoleService;
         this.documentRepository = documentRepository;
         this.contentRepository = contentRepository;
@@ -75,17 +77,22 @@ public class DocumentService {
 
     @Transactional
     public DocumentResponse upload(MultipartFile file) {
-        byte[] content = readBytes(file);
-        String name = cleanName(file.getOriginalFilename());
-        ImportFileType type = ImportFileType.detectFileType(name, content)
-                .filter(detected -> detected != ImportFileType.CSV)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                        "Only .docx, .pdf, .md and .txt files can be kept"));
+        byte[] original = readBytes(file);
+        String originalName = cleanName(file.getOriginalFilename());
         long userId = currentUser.getUserId();
-        String hash = hash(content);
+        // Of the file as uploaded: converting the same .doc twice gives different bytes.
+        String hash = hash(original);
         if (documentRepository.existsByUserIdAndContentHash(userId, hash)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This file is already in your documents");
         }
+        boolean oldWord = originalName.toLowerCase(Locale.ROOT).endsWith(".doc");
+        // A .doc is kept as .docx. Some files named .doc are .docx already, and only need the name.
+        String name = oldWord ? originalName + "x" : originalName;
+        byte[] content = oldWord && isOldWordContent(original) ? oldWordConverter.toDocx(original) : original;
+        ImportFileType type = ImportFileType.detectFileType(name, content)
+                .filter(detected -> detected != ImportFileType.CSV)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "Only .doc, .docx, .pdf, .md and .txt files can be kept"));
         List<IndexedTopic> catalog = catalogTopicIndexService.listTopics();
         List<String> topics = DocumentTopicMatcher.findTopics(name, readHeadings(type, content), knownTopics(catalog));
         byte[] zipped = zip(content);
@@ -144,6 +151,16 @@ public class DocumentService {
         DocumentEntity document = findOwned(id);
         contentRepository.deleteById(id);
         documentRepository.delete(document);
+    }
+
+    /** Word 97-2003's container, or RTF, which some programs save under .doc. */
+    private static boolean isOldWordContent(byte[] content) {
+        return startsWith(content, new byte[]{(byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0})
+                || startsWith(content, "{\\rtf".getBytes(StandardCharsets.US_ASCII));
+    }
+
+    private static boolean startsWith(byte[] content, byte[] start) {
+        return content.length >= start.length && Arrays.equals(content, 0, start.length, start, 0, start.length);
     }
 
     private DocumentEntity findOwned(Long id) {

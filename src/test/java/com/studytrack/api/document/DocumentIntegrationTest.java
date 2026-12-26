@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
@@ -14,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -22,7 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+// Its own database: replacing a bean starts a second application context.
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:documents;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class DocumentIntegrationTest {
@@ -31,6 +34,9 @@ class DocumentIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private OldWordConverter oldWordConverter;
 
     @Test
     void keepsAFileCompressedReturnsItUnchangedOnceAndDeletesIt() throws Exception {
@@ -62,6 +68,23 @@ class DocumentIntegrationTest {
 
         mvc.perform(get(url)).andExpect(jsonPath("$.fileType").value("DOCX"));
         mvc.perform(get(url + "/file")).andExpect(content().bytes(word));
+    }
+
+    @Test
+    void keepsAnOldWordFileAsDocxAndKnowsItAgain() throws Exception {
+        byte[] doc = {(byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, 1, 2, 3};
+        byte[] converted = TestDocuments.docxWithImage("Old heading", "Old words", TestDocuments.pngBytes(4, 4));
+        when(oldWordConverter.toDocx(doc)).thenReturn(converted);
+        MockMultipartFile file = new MockMultipartFile("file", "old.doc", "application/msword", doc);
+
+        String body = mvc.perform(multipart("/api/v1/documents").file(file))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fileName").value("old.docx"))
+                .andExpect(jsonPath("$.fileType").value("DOCX"))
+                .andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/v1/documents/" + objectMapper.readTree(body).get("id").asLong() + "/file"))
+                .andExpect(content().bytes(converted));
+        mvc.perform(multipart("/api/v1/documents").file(file)).andExpect(status().isConflict());
     }
 
     @Test

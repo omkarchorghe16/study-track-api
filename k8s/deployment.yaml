@@ -44,7 +44,7 @@ spec:
             - name: FRONTEND_ORIGIN
               value: http://localhost:8091
             - name: JAVA_TOOL_OPTIONS
-              value: "-XX:MaxRAMPercentage=70"
+              value: "-XX:MaxRAMPercentage=50"
           envFrom:
             - secretRef:
                 name: study-track-secrets
@@ -53,7 +53,8 @@ spec:
               cpu: 100m
               memory: 512Mi
             limits:
-              memory: 1Gi
+              # Room beside the Java heap for LibreOffice while it converts a .doc file.
+              memory: 1536Mi
           volumeMounts:
             - name: media
               mountPath: /app/data/media

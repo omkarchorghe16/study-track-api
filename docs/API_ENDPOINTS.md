@@ -25,7 +25,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |
 | GET, POST | `/api/v1/notes` | My notes and to-dos; add one |
 | PUT, DELETE | `/api/v1/notes/{id}` | Change (title, body, done) or delete a note |
-| GET, POST | `/api/v1/documents` | My files with their topics; upload one (.docx, .pdf, .md, .txt) |
+| GET, POST | `/api/v1/documents` | My files with their topics; upload one (.docx, .pdf, .md, .txt, or .doc, which is converted to .docx by LibreOffice) |
 | GET, DELETE | `/api/v1/documents/{id}` | Read or delete a file |
 | GET | `/api/v1/documents/{id}/file` | The original file |
 | POST | `/api/v1/stats/study-time` | Add `seconds` (1 to 300) of study to today |
