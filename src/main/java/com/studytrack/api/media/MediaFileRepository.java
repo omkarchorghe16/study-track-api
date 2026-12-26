@@ -20,6 +20,9 @@ public interface MediaFileRepository extends JpaRepository<MediaFileEntity, Long
     @Query("""
             update MediaFileEntity m set m.itemId = :itemId
             where m.userId = :userId and m.id in :mediaIds and (m.itemId is null or m.itemId = :itemId)
+              and not exists (select q.id from CatalogQuestionEntity q
+                              where q.questionHtml like concat('%/api/v1/media/', cast(m.id as string), '"%')
+                                 or q.answerHtml like concat('%/api/v1/media/', cast(m.id as string), '"%'))
             """)
     int linkToItem(Long itemId, Long userId, Collection<Long> mediaIds);
 
@@ -42,6 +45,9 @@ public interface MediaFileRepository extends JpaRepository<MediaFileEntity, Long
                               where i.question_html like concat('%/api/v1/media/', m.id, '"%')
                                  or i.answer_html like concat('%/api/v1/media/', m.id, '"%')
                                  or i.notes_html like concat('%/api/v1/media/', m.id, '"%'))
+              and not exists (select 1 from study_track.catalog_questions q
+                              where q.question_html like concat('%/api/v1/media/', m.id, '"%')
+                                 or q.answer_html like concat('%/api/v1/media/', m.id, '"%'))
               and not exists (select 1 from study_track.subtopics t where t.description_html like concat('%/api/v1/media/', m.id, '"%'))
               and not exists (select 1 from study_track.import_drafts c
                               where c.status in ('PENDING', 'EDITED')

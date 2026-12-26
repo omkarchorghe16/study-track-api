@@ -51,6 +51,7 @@ public class PreviewedDocumentService {
         currentUser.requireAdmin();
         long userId = currentUser.getUserId();
         List<String> questions = file.questions().stream()
+                .map(HtmlText::of)
                 .map(each -> each.length() > LONGEST_QUESTION ? each.substring(0, LONGEST_QUESTION) : each)
                 .toList();
         List<Duplicate> duplicates = findDuplicates(userId, file.hash(), questions);
@@ -90,13 +91,13 @@ public class PreviewedDocumentService {
                 continue;
             }
             if (!thisFile.addIfNew(question)) {
-                found.add(new Duplicate(index, "earlier in this file"));
+                found.add(new Duplicate(index, "earlier in this file", true));
             } else if (catalog.repeats(question)) {
-                found.add(new Duplicate(index, "the catalog"));
+                found.add(new Duplicate(index, "the catalog", true));
             } else {
                 int at = index;
                 files.entrySet().stream().filter(each -> each.getValue().repeats(question)).findFirst()
-                        .ifPresent(each -> found.add(new Duplicate(at, each.getKey())));
+                        .ifPresent(each -> found.add(new Duplicate(at, each.getKey(), false)));
             }
         }
         return found;

@@ -81,3 +81,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V35__add_document_group.sql` | The role and topic a document is filed under by Rearrange |
 | `V36__create_study_time.sql` | Seconds studied per user and day |
 | `V37__create_previewed_documents.sql` | Question files an admin had read, and their questions, to spot repeats |
+| `V38__add_catalog_question_html.sql` | Formatted question and answer HTML for questions imported from a document |

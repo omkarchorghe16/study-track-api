@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 141 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 142 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -34,6 +34,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/admin/catalog/documents/preview` | Read one part of a Word or PDF document with AI and show its questions by topic | part (query) | object | 403, 409, 415, 424 |
 | POST | `/api/v1/admin/catalog/documents/preview/check` | Say whether this question file was read before |  | object | 200 |
 | POST | `/api/v1/admin/catalog/documents/previewed` | Record a question file that was read, and say which of its questions are known already |  | PreviewedFile | 200 |
+| POST | `/api/v1/admin/catalog/documents/questions` | Save questions read from a document, to await approval |  | SaveRequest | 200 |
 | POST | `/api/v1/admin/catalog/import` | Import tracks, topics and subtopics from a CSV |  | object | 400, 403 |
 | POST | `/api/v1/admin/catalog/topics/approve` | Approve several topics at once |  | ApproveIdsRequest | 204 |
 | PUT | `/api/v1/admin/catalog/topics/{catalogTopicId}` | Rename a catalog topic, and your copy of it | catalogTopicId* (path) | RenameTopicRequest | 204, 409 |

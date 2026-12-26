@@ -10,7 +10,7 @@ public final class CatalogContentDtos {
     }
 
     public record ContentQuestion(Long id, String question, String answer, String explanation, String codeExample,
-                                  Difficulty difficulty, QuestionType type, boolean draft, boolean visible) {
+                                  Difficulty difficulty, QuestionType type, boolean draft, boolean visible, String questionHtml, String answerHtml) {
     }
 
     public record ContentSubtopic(Long catalogSubtopicId, String path, boolean visible, boolean pending,
@@ -24,7 +24,7 @@ public final class CatalogContentDtos {
 
     /** One question found by a search, with where it sits. */
     public record FoundQuestion(Long id, String role, String topic, String path, String question, String answer,
-                                boolean draft) {
+                                boolean draft, String questionHtml, String answerHtml) {
     }
 
     /** @param totalItems how many questions match, over all pages */

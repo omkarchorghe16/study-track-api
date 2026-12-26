@@ -53,8 +53,11 @@ final class CatalogQuestionContent {
         }
         List<String> tags = question.getType() == QuestionType.THEORY ? List.of()
                 : List.of(question.getType().name().toLowerCase(Locale.ROOT).replace('_', '-'));
-        return new CatalogQuestionTemplate(title, CatalogAnswerFormatter.formatToHtml(text),
-                CatalogAnswerFormatter.formatToHtml(String.join("\n\n", answer)),
+        String questionHtml = question.getQuestionHtml() != null ? question.getQuestionHtml()
+                : CatalogAnswerFormatter.formatToHtml(text);
+        String answerHtml = question.getAnswerHtml() != null ? question.getAnswerHtml()
+                : CatalogAnswerFormatter.formatToHtml(String.join("\n\n", answer));
+        return new CatalogQuestionTemplate(title, questionHtml, answerHtml,
                 CatalogAnswerFormatter.formatToHtml(String.join("\n\n", more)), options,
                 options.isEmpty() ? null : question.getCorrectOption(), question.getDifficulty(), tags);
     }

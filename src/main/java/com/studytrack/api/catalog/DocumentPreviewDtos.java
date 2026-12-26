@@ -1,5 +1,6 @@
 package com.studytrack.api.catalog;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -17,24 +18,38 @@ public final class DocumentPreviewDtos {
      * {@code roles} are the roles that already have the topic; a topic or subtopic the catalog lacks is marked new.
      */
     public record PreviewItem(String topic, String subtopic, boolean newTopic, boolean newSubtopic, List<String> roles,
-                              String questionHtml, String answerHtml) {
+                              String questionHtml, String answerHtml, String suggestedRole) {
     }
 
     /** Whether the same file was read before; {@code hash} goes back when its questions are recorded. */
     public record FileCheck(String hash, String previewedAs, LocalDateTime previewedAt) {
     }
 
-    /** The questions found in a whole file, in the order they were shown, as plain text. */
+    /** The questions found in a whole file, in the order they were shown, as their HTML without pictures. */
     public record PreviewedFile(@NotBlank @Size(max = 255) String fileName,
                                 @NotBlank @Pattern(regexp = "[0-9a-f]{64}") String hash,
                                 @NotNull @Size(max = 3000) List<@NotNull String> questions) {
     }
 
-    /** {@code index} of a question already known, and where: the catalog, another file, or earlier in this one. */
-    public record Duplicate(int index, String source) {
+    /**
+     * {@code index} of a question seen before, and where. {@code blocked} ones are in the catalog or repeat within the
+     * file, and are not saved; one seen only in another file that was read can still be saved.
+     */
+    public record Duplicate(int index, String source, boolean blocked) {
     }
 
     public record DuplicateReport(List<Duplicate> duplicates) {
+    }
+
+    /** One question to save under a role's topic; a missing subtopic or topic is added to await approval. */
+    public record ImportedQuestion(@NotBlank @Size(max = 200) String role, @NotBlank @Size(max = 200) String topic,
+                                   @Size(max = 200) String subtopic, @NotBlank String questionHtml, String answerHtml) {
+    }
+
+    public record SaveRequest(@NotNull @Size(min = 1, max = 100) List<@NotNull @Valid ImportedQuestion> questions) {
+    }
+
+    public record SaveResult(int saved, int duplicates, List<String> rejected) {
     }
 
     /** The items of one part; {@code parts} says how many there are in all. */

@@ -55,6 +55,12 @@ public class CatalogQuestionEntity {
     @Column
     private String answer;
 
+    @Column(name = "question_html")
+    private String questionHtml;
+
+    @Column(name = "answer_html")
+    private String answerHtml;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Difficulty difficulty;
@@ -153,10 +159,31 @@ public class CatalogQuestionEntity {
 
     void revise(Difficulty difficulty, String question, String answer, String explanation, String codeExample) {
         this.difficulty = difficulty;
+        // Formatting belongs to the text it came with; changed text is shown as typed.
+        if (!question.equals(this.question)) {
+            this.questionHtml = null;
+        }
+        if (!answer.equals(this.answer)) {
+            this.answerHtml = null;
+        }
         this.question = question;
         this.answer = answer;
         this.explanation = explanation;
         this.codeExample = codeExample;
+    }
+
+    public String getQuestionHtml() {
+        return questionHtml;
+    }
+
+    public String getAnswerHtml() {
+        return answerHtml;
+    }
+
+    /** The document's own formatting, kept beside the plain text. */
+    void keepFormatting(String questionHtml, String answerHtml) {
+        this.questionHtml = questionHtml;
+        this.answerHtml = answerHtml;
     }
 
     /** Hidden from learners until an admin approves it. */

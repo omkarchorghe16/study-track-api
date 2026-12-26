@@ -58,12 +58,15 @@ public class DocumentPreviewService {
     private final CurrentUser currentUser;
     private final ObjectMapper objectMapper;
     private final AiGuard aiGuard;
+    private final PreferredRoleService preferredRoleService;
 
     public DocumentPreviewService(CatalogTrackRepository catalogTrackRepository,
                                   CatalogTopicRepository catalogTopicRepository,
                                   CatalogSubtopicRepository catalogSubtopicRepository, DocumentParser documentParser,
                                   HtmlSanitizer htmlSanitizer, LlmSettingsService llmSettingsService,
-                                  CurrentUser currentUser, ObjectMapper objectMapper, AiGuard aiGuard) {
+                                  CurrentUser currentUser, ObjectMapper objectMapper, AiGuard aiGuard,
+                                  PreferredRoleService preferredRoleService) {
+        this.preferredRoleService = preferredRoleService;
         this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
@@ -137,7 +140,7 @@ public class DocumentPreviewService {
         }
         String unplaced = buildHtml(left, Set.of(), blocks, pictures, pdf);
         if (unplaced != null) {
-            items.add(new PreviewItem(null, null, false, false, List.of(), null, unplaced));
+            items.add(new PreviewItem(null, null, false, false, List.of(), null, unplaced, null));
         }
         return new DocumentPreviewResponse(parts.size(), items);
     }
@@ -166,7 +169,16 @@ public class DocumentPreviewService {
                 .findByCatalogTopicIdOrderBySortOrderAscIdAsc(match.getId()).stream()
                 .anyMatch(each -> each.getName().equalsIgnoreCase(subtopic)));
         return new PreviewItem(matches.isEmpty() ? topic : matches.getFirst().getName(), subtopic, matches.isEmpty(),
-                newSubtopic, roles, question, answer);
+                newSubtopic, roles, question, answer, suggestRole(roles));
+    }
+
+    /** The first of the admin's own roles that has the topic; else any that has it; else the admin's first role. */
+    private String suggestRole(List<String> roles) {
+        Set<String> mine = preferredRoleService.listPreferredRoleNames();
+        return roles.stream().filter(mine::contains).findFirst()
+                .or(() -> roles.stream().findFirst())
+                .or(() -> mine.stream().sorted().findFirst())
+                .orElse(null);
     }
 
     private static List<Integer> orEmpty(List<Integer> numbers) {

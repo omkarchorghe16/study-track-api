@@ -229,7 +229,7 @@ public class CatalogContentService {
     private static ContentQuestion toResponse(CatalogQuestionEntity each) {
         return new ContentQuestion(each.getId(), each.getQuestion(), each.getAnswer(), each.getExplanation(),
                 each.getCodeExample(), each.getDifficulty(), each.getType(), each.getStatus() == QuestionStatus.DRAFT,
-                !each.isHidden());
+                !each.isHidden(), each.getQuestionHtml(), each.getAnswerHtml());
     }
 
     private static String blankToNull(String text) {

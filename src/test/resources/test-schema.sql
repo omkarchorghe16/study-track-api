@@ -147,3 +147,6 @@ CREATE TABLE study_track.previewed_questions (
 );
 
 CREATE INDEX idx_previewed_questions_document ON study_track.previewed_questions (document_id);
+
+ALTER TABLE study_track.catalog_questions ADD COLUMN question_html VARCHAR(1000000);
+ALTER TABLE study_track.catalog_questions ADD COLUMN answer_html VARCHAR(1000000);

@@ -38,10 +38,13 @@ public class CatalogAdminController {
     private final CatalogAdminService catalogAdminService;
     private final DocumentPreviewService documentPreviewService;
     private final PreviewedDocumentService previewedDocumentService;
+    private final DocumentQuestionSaveService documentQuestionSaveService;
 
     public CatalogAdminController(CatalogAdminService catalogAdminService,
                                   DocumentPreviewService documentPreviewService,
-                                  PreviewedDocumentService previewedDocumentService) {
+                                  PreviewedDocumentService previewedDocumentService,
+                                  DocumentQuestionSaveService documentQuestionSaveService) {
+        this.documentQuestionSaveService = documentQuestionSaveService;
         this.catalogAdminService = catalogAdminService;
         this.documentPreviewService = documentPreviewService;
         this.previewedDocumentService = previewedDocumentService;
@@ -82,6 +85,14 @@ public class CatalogAdminController {
             description = "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question.")
     public DocumentPreviewDtos.DuplicateReport recordDocument(@Valid @RequestBody DocumentPreviewDtos.PreviewedFile file) {
         return previewedDocumentService.record(file);
+    }
+
+    @PostMapping("/documents/questions")
+    @Operation(summary = "Save questions read from a document, to await approval",
+            description = "At most 100 a call. Keeps formatting; data-URI pictures become media files. Questions the "
+                    + "catalog has already are left out. A topic or subtopic the role lacks is added, to await approval.")
+    public DocumentPreviewDtos.SaveResult saveDocumentQuestions(@Valid @RequestBody DocumentPreviewDtos.SaveRequest request) {
+        return documentQuestionSaveService.save(request.questions());
     }
 
     @GetMapping("/visibility")

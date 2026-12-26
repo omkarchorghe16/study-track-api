@@ -689,6 +689,9 @@
           "answer" : {
             "type" : "string"
           },
+          "answerHtml" : {
+            "type" : "string"
+          },
           "codeExample" : {
             "type" : "string"
           },
@@ -707,6 +710,9 @@
             "type" : "integer"
           },
           "question" : {
+            "type" : "string"
+          },
+          "questionHtml" : {
             "type" : "string"
           },
           "type" : {
@@ -1139,6 +1145,9 @@
       },
       "Duplicate" : {
         "properties" : {
+          "blocked" : {
+            "type" : "boolean"
+          },
           "index" : {
             "format" : "int32",
             "type" : "integer"
@@ -1337,6 +1346,9 @@
           "answer" : {
             "type" : "string"
           },
+          "answerHtml" : {
+            "type" : "string"
+          },
           "draft" : {
             "type" : "boolean"
           },
@@ -1348,6 +1360,9 @@
             "type" : "string"
           },
           "question" : {
+            "type" : "string"
+          },
+          "questionHtml" : {
             "type" : "string"
           },
           "role" : {
@@ -1476,6 +1491,34 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "ImportedQuestion" : {
+        "properties" : {
+          "answerHtml" : {
+            "type" : "string"
+          },
+          "questionHtml" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "role" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subtopic" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "topic" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "questionHtml", "role", "topic" ],
         "type" : "object"
       },
       "ItemPageResponse" : {
@@ -2130,6 +2173,9 @@
           "subtopic" : {
             "type" : "string"
           },
+          "suggestedRole" : {
+            "type" : "string"
+          },
           "topic" : {
             "type" : "string"
           }
@@ -2354,6 +2400,39 @@
           },
           "trackId" : {
             "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SaveRequest" : {
+        "properties" : {
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ImportedQuestion"
+            },
+            "maxItems" : 100,
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "questions" ],
+        "type" : "object"
+      },
+      "SaveResult" : {
+        "properties" : {
+          "duplicates" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejected" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "saved" : {
+            "format" : "int32",
             "type" : "integer"
           }
         },
@@ -3410,6 +3489,36 @@
           }
         },
         "summary" : "Record a question file that was read, and say which of its questions are known already",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/documents/questions" : {
+      "post" : {
+        "description" : "At most 100 a call. Keeps formatting; data-URI pictures become media files. Questions the catalog has already are left out. A topic or subtopic the role lacks is added, to await approval.",
+        "operationId" : "saveDocumentQuestions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SaveResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save questions read from a document, to await approval",
         "tags" : [ "Catalog admin" ]
       }
     },

@@ -58,7 +58,8 @@ public class CatalogQuestionSearchService {
         List<FoundQuestion> items = found.stream().map(question -> {
             SubtopicRow where = subtopics.get(question.getCatalogSubtopicId());
             return new FoundQuestion(question.getId(), where.role(), where.topic(), where.path(),
-                    question.getQuestion(), question.getAnswer(), question.getStatus() == QuestionStatus.DRAFT);
+                    question.getQuestion(), question.getAnswer(), question.getStatus() == QuestionStatus.DRAFT,
+                    question.getQuestionHtml(), question.getAnswerHtml());
         }).toList();
         return new FoundQuestions(items, found.getTotalElements());
     }

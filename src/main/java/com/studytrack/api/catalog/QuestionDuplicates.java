@@ -52,7 +52,7 @@ final class QuestionDuplicates {
     }
 
     private static String textOf(String question) {
-        return question.toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ").strip();
+        return question.toLowerCase(java.util.Locale.ROOT).replace("```", " ").replaceAll("\\s+", " ").strip();
     }
 
     private static Set<String> wordsOf(String text) {
