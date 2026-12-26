@@ -124,7 +124,8 @@ public class DocumentPreviewService {
             Set<Integer> code = new HashSet<>(orEmpty(item.code()));
             String question = buildHtml(claim(item.question(), from, to, used), code, blocks, pictures, pdf);
             String answer = buildHtml(claim(item.answer(), from, to, used), code, blocks, pictures, pdf);
-            if (question != null) {
+            question = question == null ? null : QuestionNumbers.strip(question);
+            if (question != null && !question.isBlank()) {
                 items.add(describeItem(item, question, answer, topics));
             }
         }
@@ -194,8 +195,10 @@ public class DocumentPreviewService {
             html.append(block);
         }
         appendCode(html, codeLines);
+        // List items were split into blocks of their own: join them again, or each would be numbered 1.
+        String lists = html.toString().replace("</ol><ol>", "").replace("</ul><ul>", "");
         // A PDF has no paragraphs, only printed lines; lines that follow each other are one paragraph.
-        String joined = pdf ? html.toString().replace("</p><p>", "<br>") : html.toString();
+        String joined = pdf ? lists.replace("</p><p>", "<br>") : lists;
         String clean = htmlSanitizer.sanitizeHtml(joined);
         if (clean == null) {
             return null;

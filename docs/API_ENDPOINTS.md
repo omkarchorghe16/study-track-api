@@ -34,6 +34,8 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/admin/catalog/subtopics` | Admin only: every subtopic with role, topic, path and question count |
 | POST | `/api/v1/admin/catalog/import` | Admin only: add tracks, topics, subtopics and starter questions from a CSV, approved at once |
 | POST | `/api/v1/admin/catalog/documents/preview?part=0` | Admin only: show a Word or PDF file's questions by suggested topic (AI, saves nothing) |
+| POST | `/api/v1/admin/catalog/documents/preview/check` | Admin only: was this file read before (no AI) |
+| POST | `/api/v1/admin/catalog/documents/previewed` | Admin only: record a file that was read and get its repeated questions; adds no question |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
@@ -128,6 +130,7 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `question_progress` | A user's progress on a question (no row = `NOT_STARTED`) | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `status` (`NOT_STARTED`/`LEARNING`/`DONE`), `confidence` 1–5 or null, `review_count`, `last_reviewed_at`, `next_review_at`, `bookmarked`, `updated_at`; UNIQUE(`user_id`,`question_id`) | `ItemProgressEntity` |
 | `subtopic_progress` | Old manual "mark complete"; no longer read (completion follows the done questions) | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | — |
 | `user_notes` | A user's own notes and to-dos (V34) | `user_id`, `title` ≤200, `body` ≤20000, `done` | `NoteEntity` |
+| `previewed_documents`, `previewed_questions` | Question files an admin had read and their questions (V37) | `user_id`, `file_name`, `content_hash` UNIQUE per user | `PreviewedDocumentService` |
 | `documents`, `document_contents`, `document_topics` | A user's own files, their bytes (gzip when it saves a tenth) and topics (V33) | `user_id`, `file_name`, `file_type`, `size_bytes`, `stored_bytes`, `content_hash` UNIQUE per user | `DocumentEntity`, `DocumentContentEntity` |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
 | `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |

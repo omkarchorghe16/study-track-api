@@ -26,14 +26,19 @@ final class QuestionDuplicates {
 
     /** Keeps the question and returns true, unless it repeats one kept before. */
     boolean addIfNew(String question) {
-        String text = textOf(question);
-        // In code, one character can change the answer, so code questions must match exactly.
-        Set<String> own = hasCode(question) ? Set.of() : wordsOf(text);
-        if (texts.contains(text) || words.stream().anyMatch(other -> similar(own, other))) {
+        if (repeats(question)) {
             return false;
         }
         remember(question);
         return true;
+    }
+
+    /** Whether the question repeats one kept; keeps nothing. */
+    boolean repeats(String question) {
+        String text = textOf(question);
+        // In code, one character can change the answer, so code questions must match exactly.
+        Set<String> own = hasCode(question) ? Set.of() : wordsOf(text);
+        return texts.contains(text) || words.stream().anyMatch(other -> similar(own, other));
     }
 
     private void remember(String question) {

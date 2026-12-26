@@ -1137,6 +1137,18 @@
         },
         "type" : "object"
       },
+      "Duplicate" : {
+        "properties" : {
+          "index" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "DuplicateCheckRequest" : {
         "properties" : {
           "itemId" : {
@@ -1176,6 +1188,17 @@
           },
           "title" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DuplicateReport" : {
+        "properties" : {
+          "duplicates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Duplicate"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -1289,6 +1312,21 @@
             "type" : "string"
           },
           "label" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FileCheck" : {
+        "properties" : {
+          "hash" : {
+            "type" : "string"
+          },
+          "previewedAs" : {
+            "type" : "string"
+          },
+          "previewedAt" : {
+            "format" : "date-time",
             "type" : "string"
           }
         },
@@ -2108,6 +2146,30 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "PreviewedFile" : {
+        "properties" : {
+          "fileName" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hash" : {
+            "minLength" : 1,
+            "pattern" : "[0-9a-f]{64}",
+            "type" : "string"
+          },
+          "questions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 3000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "fileName", "hash", "questions" ],
         "type" : "object"
       },
       "RealWorldExample" : {
@@ -3282,6 +3344,72 @@
           }
         },
         "summary" : "Read one part of a Word or PDF document with AI and show its questions by topic",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/documents/preview/check" : {
+      "post" : {
+        "description" : "No AI call.",
+        "operationId" : "checkDocument",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FileCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say whether this question file was read before",
+        "tags" : [ "Catalog admin" ]
+      }
+    },
+    "/api/v1/admin/catalog/documents/previewed" : {
+      "post" : {
+        "description" : "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question.",
+        "operationId" : "recordDocument",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PreviewedFile"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DuplicateReport"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record a question file that was read, and say which of its questions are known already",
         "tags" : [ "Catalog admin" ]
       }
     },

@@ -37,11 +37,14 @@ import java.io.IOException;
 public class CatalogAdminController {
     private final CatalogAdminService catalogAdminService;
     private final DocumentPreviewService documentPreviewService;
+    private final PreviewedDocumentService previewedDocumentService;
 
     public CatalogAdminController(CatalogAdminService catalogAdminService,
-                                  DocumentPreviewService documentPreviewService) {
+                                  DocumentPreviewService documentPreviewService,
+                                  PreviewedDocumentService previewedDocumentService) {
         this.catalogAdminService = catalogAdminService;
         this.documentPreviewService = documentPreviewService;
+        this.previewedDocumentService = previewedDocumentService;
     }
 
     @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -66,6 +69,19 @@ public class CatalogAdminController {
     public DocumentPreviewDtos.DocumentPreviewResponse previewDocument(@RequestPart("file") MultipartFile file,
             @RequestParam(defaultValue = "0") int part) {
         return documentPreviewService.preview(file, part);
+    }
+
+    @PostMapping(path = "/documents/preview/check", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Say whether this question file was read before", description = "No AI call.")
+    public DocumentPreviewDtos.FileCheck checkDocument(@RequestPart("file") MultipartFile file) {
+        return previewedDocumentService.check(file);
+    }
+
+    @PostMapping("/documents/previewed")
+    @Operation(summary = "Record a question file that was read, and say which of its questions are known already",
+            description = "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question.")
+    public DocumentPreviewDtos.DuplicateReport recordDocument(@Valid @RequestBody DocumentPreviewDtos.PreviewedFile file) {
+        return previewedDocumentService.record(file);
     }
 
     @GetMapping("/visibility")
