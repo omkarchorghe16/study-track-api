@@ -48,6 +48,12 @@ class PreviewedDocumentIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         String hash = objectMapper.readTree(checked).get("hash").asString();
 
+        mvc.perform(post("/api/v1/admin/catalog/documents/previewed?keep=false").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fileName\":\"java.docx\",\"hash\":\"" + hash + "\",\"questions\":[\"A?\",\"A?\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.duplicates.length()").value(1));
+        assertEquals(0, id("SELECT COUNT(*) FROM study_track.previewed_documents"));
+
         record("java.docx", hash, "[\"What is a HashMap?\",\"What is a HashMap?\"]")
                 .andExpect(jsonPath("$.duplicates[0].index").value(1))
                 .andExpect(jsonPath("$.duplicates[0].source").value("earlier in this file"));
@@ -80,6 +86,15 @@ class PreviewedDocumentIntegrationTest {
                 .andExpect(jsonPath("$[0].questions[0].answerHtml", containsString("/api/v1/media/")));
         mvc.perform(post("/api/v1/admin/catalog/documents/questions").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(jsonPath("$.saved").value(0));
+        // Read again, the document's own wording differs from the saved one, but the clearer wording gives it away.
+        String again = "{\"fileName\":\"a.docx\",\"hash\":\"" + "1".repeat(64) + "\",\"questions\":[\"linked map??\"],";
+        mvc.perform(post("/api/v1/admin/catalog/documents/previewed?keep=false").contentType(MediaType.APPLICATION_JSON)
+                        .content(again + "\"clearer\":[\"<p>What is a LinkedHashMap?</p>\"]}"))
+                .andExpect(jsonPath("$.duplicates[0].source").value("the catalog"))
+                .andExpect(jsonPath("$.duplicates[0].blocked").value(true));
+        mvc.perform(post("/api/v1/admin/catalog/documents/previewed?keep=false").contentType(MediaType.APPLICATION_JSON)
+                        .content(again + "\"clearer\":[]}"))
+                .andExpect(status().isBadRequest());
 
         // A learner's copy shows the picture but does not own it, so deleting the copy leaves the catalog's.
         mvc.perform(post("/api/v1/admin/catalog/subtopics/approve").contentType(MediaType.APPLICATION_JSON)

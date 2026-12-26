@@ -36,8 +36,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Shows an admin what a Word or PDF document holds: its questions and answers with their formatting, and the topic and
- * subtopic the AI suggests for each. One AI call per part. Saves nothing, so Word pictures travel inside the answer;
+ * Shows an admin what a Word or PDF document holds: its questions and answers with their formatting, each
+ * question in a clearer wording by the AI, and the topic and subtopic it suggests. One AI call per part. Saves nothing, so Word pictures travel inside the answer;
  * a PDF gives its text only.
  * Admin only.
  */
@@ -81,8 +81,8 @@ public class DocumentPreviewService {
     private record Found(List<FoundItem> items) {
     }
 
-    private record FoundItem(List<Integer> question, List<Integer> answer, List<Integer> code, String topic,
-                             String subtopic) {
+    private record FoundItem(List<Integer> question, List<Integer> answer, List<Integer> code, String clear,
+                             String topic, String subtopic) {
     }
 
     /** {@code html} is one top-level piece of the document; pictures are {@code [[IMG:n]]} placeholders. */
@@ -125,11 +125,17 @@ public class DocumentPreviewService {
         Set<Integer> used = new HashSet<>();
         for (FoundItem item : found.items() == null ? List.<FoundItem>of() : found.items()) {
             Set<Integer> code = new HashSet<>(orEmpty(item.code()));
-            String question = buildHtml(claim(item.question(), from, to, used), code, blocks, pictures, pdf);
+            List<Integer> asked = claim(item.question(), from, to, used);
+            String question = buildHtml(asked, code, blocks, pictures, pdf);
             String answer = buildHtml(claim(item.answer(), from, to, used), code, blocks, pictures, pdf);
             question = question == null ? null : QuestionNumbers.strip(question);
             if (question != null && !question.isBlank()) {
-                items.add(describeItem(item, question, answer, topics));
+                // The AI saw a long block cut short, so its wording could miss a part of the question.
+                boolean seenWhole = asked.stream()
+                        .allMatch(number -> blocks.get(number).text().length() <= BLOCK_CHARACTERS);
+                String clearer = seenWhole ? QuestionWording.reword(question, item.clear()) : null;
+                items.add(describeItem(item, clearer == null ? question : clearer, clearer == null ? null : question,
+                        answer, topics));
             }
         }
         List<Integer> left = new ArrayList<>();
@@ -140,7 +146,7 @@ public class DocumentPreviewService {
         }
         String unplaced = buildHtml(left, Set.of(), blocks, pictures, pdf);
         if (unplaced != null) {
-            items.add(new PreviewItem(null, null, false, false, List.of(), null, unplaced, null));
+            items.add(new PreviewItem(null, null, false, false, List.of(), null, null, unplaced, null));
         }
         return new DocumentPreviewResponse(parts.size(), items);
     }
@@ -158,7 +164,8 @@ public class DocumentPreviewService {
         }
     }
 
-    private PreviewItem describeItem(FoundItem item, String question, String answer, List<CatalogTopicEntity> topics) {
+    private PreviewItem describeItem(FoundItem item, String question, String original, String answer,
+                                     List<CatalogTopicEntity> topics) {
         String topic = item.topic() == null || item.topic().isBlank() ? "Unknown topic" : item.topic().strip();
         String subtopic = item.subtopic() == null || item.subtopic().isBlank() ? null : item.subtopic().strip();
         List<CatalogTopicEntity> matches = topics.stream().filter(each -> each.getName().equalsIgnoreCase(topic)).toList();
@@ -169,7 +176,7 @@ public class DocumentPreviewService {
                 .findByCatalogTopicIdOrderBySortOrderAscIdAsc(match.getId()).stream()
                 .anyMatch(each -> each.getName().equalsIgnoreCase(subtopic)));
         return new PreviewItem(matches.isEmpty() ? topic : matches.getFirst().getName(), subtopic, matches.isEmpty(),
-                newSubtopic, roles, question, answer, suggestRole(roles));
+                newSubtopic, roles, question, original, answer, suggestRole(roles));
     }
 
     /** The first of the admin's own roles that has the topic; else any that has it; else the admin's first role. */

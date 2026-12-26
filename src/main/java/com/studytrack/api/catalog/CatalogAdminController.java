@@ -64,6 +64,7 @@ public class CatalogAdminController {
     @PostMapping(path = "/documents/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Read one part of a Word or PDF document with AI and show its questions by topic",
             description = "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. "
+                    + "Questions come in a clearer wording by the AI, with the document's own beside it. "
                     + "Word pictures are inside the HTML as data URIs; a PDF gives its text only.")
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")
     @ApiResponse(responseCode = "409", description = "AI is off or not set up")
@@ -82,9 +83,11 @@ public class CatalogAdminController {
 
     @PostMapping("/documents/previewed")
     @Operation(summary = "Record a question file that was read, and say which of its questions are known already",
-            description = "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question.")
-    public DocumentPreviewDtos.DuplicateReport recordDocument(@Valid @RequestBody DocumentPreviewDtos.PreviewedFile file) {
-        return previewedDocumentService.record(file);
+            description = "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question. "
+                    + "With keep=false nothing at all is stored.")
+    public DocumentPreviewDtos.DuplicateReport recordDocument(@Valid @RequestBody DocumentPreviewDtos.PreviewedFile file,
+            @RequestParam(defaultValue = "true") boolean keep) {
+        return previewedDocumentService.record(file, keep);
     }
 
     @PostMapping("/documents/questions")

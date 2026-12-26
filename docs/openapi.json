@@ -2187,6 +2187,9 @@
           "newTopic" : {
             "type" : "boolean"
           },
+          "originalQuestionHtml" : {
+            "type" : "string"
+          },
           "questionHtml" : {
             "type" : "string"
           },
@@ -2222,6 +2225,14 @@
       },
       "PreviewedFile" : {
         "properties" : {
+          "clearer" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 3000,
+            "minItems" : 0,
+            "type" : "array"
+          },
           "fileName" : {
             "maxLength" : 255,
             "minLength" : 0,
@@ -3378,7 +3389,7 @@
     },
     "/api/v1/admin/catalog/documents/preview" : {
       "post" : {
-        "description" : "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. Word pictures are inside the HTML as data URIs; a PDF gives its text only.",
+        "description" : "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. Questions come in a clearer wording by the AI, with the document's own beside it. Word pictures are inside the HTML as data URIs; a PDF gives its text only.",
         "operationId" : "previewDocument",
         "parameters" : [ {
           "in" : "query",
@@ -3490,8 +3501,17 @@
     },
     "/api/v1/admin/catalog/documents/previewed" : {
       "post" : {
-        "description" : "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question.",
+        "description" : "Known means in the catalog, in a file read earlier, or twice in this one. Adds no question. With keep=false nothing at all is stored.",
         "operationId" : "recordDocument",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "keep",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {

@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * Asks the AI where each question in a document starts and ends and which topic it belongs to. It answers with block
- * numbers only, so the text that is shown is the document's own.
+ * numbers, so answers are the document's own text, and with a clearer wording of each question.
  */
 final class DocumentPreviewPrompt {
     private static final String SYSTEM_PROMPT = """
@@ -19,6 +19,11 @@ final class DocumentPreviewPrompt {
             - question: the numbers of the blocks that hold the question.
             - answer: the numbers of the blocks that hold its answer, in order; empty when there is none.
             - code: those of the numbers above whose block is program code, a command or configuration.
+            - clear: the question reworded so that it is clear on its own: one complete, grammatical question in \
+            the document's language, without its number, "Q" or bullet. Keep its meaning, every part it asks and \
+            all technical names. Turn a bare title into the question it stands for. Do not answer it or add \
+            anything the document does not ask. When the question is about code, a table or a picture in its \
+            blocks, refer to it ("this code") and do not repeat it.
             - topic: the study topic the question belongs to (for example "Core Java"). Use a name from the \
             existing topics when one fits, spelled the same way; otherwise a short new name.
             - subtopic: the part of the topic it belongs to (for example "Collections"), a short name.
@@ -40,10 +45,11 @@ final class DocumentPreviewPrompt {
                       "question": {"type": "array", "items": {"type": "integer"}},
                       "answer": {"type": "array", "items": {"type": "integer"}},
                       "code": {"type": "array", "items": {"type": "integer"}},
+                      "clear": {"type": "string"},
                       "topic": {"type": "string"},
                       "subtopic": {"type": "string"}
                     },
-                    "required": ["question", "answer", "code", "topic", "subtopic"],
+                    "required": ["question", "answer", "code", "clear", "topic", "subtopic"],
                     "additionalProperties": false
                   }
                 }

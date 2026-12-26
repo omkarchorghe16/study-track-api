@@ -45,16 +45,20 @@ public class PreviewedDocumentService {
                 currentUser.getUserId(), hash).stream().findFirst().orElseGet(() -> new FileCheck(hash, null, null));
     }
 
-    /** Says which questions are known already, then keeps the file's entry. */
+    /** Says which questions are known already; with {@code keep}, then stores the file's entry. */
     @Transactional
-    public DuplicateReport record(PreviewedFile file) {
+    public DuplicateReport record(PreviewedFile file, boolean keep) {
         currentUser.requireAdmin();
         long userId = currentUser.getUserId();
-        List<String> questions = file.questions().stream()
-                .map(HtmlText::of)
-                .map(each -> each.length() > LONGEST_QUESTION ? each.substring(0, LONGEST_QUESTION) : each)
-                .toList();
-        List<Duplicate> duplicates = findDuplicates(userId, file.hash(), questions);
+        List<String> questions = toTexts(file.questions());
+        List<String> clearer = file.clearer() == null ? questions : toTexts(file.clearer());
+        if (clearer.size() != questions.size()) {
+            throw new IllegalArgumentException("Send one clearer wording for each question");
+        }
+        List<Duplicate> duplicates = findDuplicates(userId, file.hash(), questions, clearer);
+        if (!keep) {
+            return new DuplicateReport(duplicates);
+        }
         jdbcTemplate.update("DELETE FROM study_track.previewed_documents WHERE user_id = ? AND content_hash = ?",
                 userId, file.hash());
         jdbcTemplate.update("""
@@ -69,7 +73,15 @@ public class PreviewedDocumentService {
         return new DuplicateReport(duplicates);
     }
 
-    private List<Duplicate> findDuplicates(long userId, String hash, List<String> questions) {
+    private static List<String> toTexts(List<String> html) {
+        return html.stream()
+                .map(HtmlText::of)
+                .map(each -> each.length() > LONGEST_QUESTION ? each.substring(0, LONGEST_QUESTION) : each)
+                .toList();
+    }
+
+    /** Looks for both wordings: the catalog holds the clearer one of questions saved from a document. */
+    private List<Duplicate> findDuplicates(long userId, String hash, List<String> questions, List<String> clearer) {
         QuestionDuplicates catalog = new QuestionDuplicates(
                 jdbcTemplate.queryForList("SELECT question FROM study_track.catalog_questions", String.class));
         // The same file read again is told apart by its hash, so it is left out here.
@@ -90,9 +102,13 @@ public class PreviewedDocumentService {
             if (question.isBlank()) {
                 continue;
             }
-            if (!thisFile.addIfNew(question)) {
+            String clear = clearer.get(index);
+            boolean repeated = thisFile.repeats(question) || thisFile.repeats(clear);
+            thisFile.addIfNew(question);
+            thisFile.addIfNew(clear);
+            if (repeated) {
                 found.add(new Duplicate(index, "earlier in this file", true));
-            } else if (catalog.repeats(question)) {
+            } else if (catalog.repeats(question) || catalog.repeats(clear)) {
                 found.add(new Duplicate(index, "the catalog", true));
             } else {
                 int at = index;

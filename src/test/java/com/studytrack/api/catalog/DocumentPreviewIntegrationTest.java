@@ -53,6 +53,32 @@ class DocumentPreviewIntegrationTest {
     }
 
     @Test
+    void showsTheClearerWordingWithTheDocumentsOwnBesideIt() throws Exception {
+        llm.answerWith(request -> """
+                {"items":[{"question":[1],"answer":[2],"code":[],"clear":"Q1. What is a Map in Java?",
+                "topic":"Preview topic","subtopic":"Maps"}]}""");
+
+        mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(document()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].questionHtml").value("<p>What is a Map in Java?</p>"))
+                .andExpect(jsonPath("$.items[0].originalQuestionHtml").value("<p><strong>What is a map?</strong></p>"));
+    }
+
+    @Test
+    void keepsALongQuestionThatTheAiSawCutShort() throws Exception {
+        llm.answerWith(request -> """
+                {"items":[{"question":[1],"answer":[],"code":[],"clear":"Short?","topic":"T","subtopic":"S"}]}""");
+        String question = "What is a map? " + "It has keys. ".repeat(50);
+        MockMultipartFile file = new MockMultipartFile("file", "notes.docx", "application/octet-stream",
+                TestDocuments.docxWithImage("Collections", question, TestDocuments.pngBytes(4, 4)));
+
+        mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].questionHtml", org.hamcrest.Matchers.containsString("It has keys.")))
+                .andExpect(jsonPath("$.items[0].originalQuestionHtml").doesNotExist());
+    }
+
+    @Test
     void putsCodeInACodeBoxAndKeepsTextTheAiLeftOut() throws Exception {
         llm.answerWith(request -> """
                 {"items":[{"question":[1],"answer":[],"code":[1],"topic":"Preview topic","subtopic":""}]}""");

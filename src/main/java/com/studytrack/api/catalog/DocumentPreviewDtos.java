@@ -15,20 +15,26 @@ public final class DocumentPreviewDtos {
 
     /**
      * One question found in the document, or (with a null {@code topic}) text the AI did not recognise as one.
-     * {@code roles} are the roles that already have the topic; a topic or subtopic the catalog lacks is marked new.
+     * {@code questionHtml} is the AI's clearer wording; {@code originalQuestionHtml} is the document's own, null when it
+     * was kept. {@code roles} are the roles that already have the topic; a topic or subtopic the catalog lacks is marked new.
      */
     public record PreviewItem(String topic, String subtopic, boolean newTopic, boolean newSubtopic, List<String> roles,
-                              String questionHtml, String answerHtml, String suggestedRole) {
+                              String questionHtml, String originalQuestionHtml, String answerHtml,
+                              String suggestedRole) {
     }
 
     /** Whether the same file was read before; {@code hash} goes back when its questions are recorded. */
     public record FileCheck(String hash, String previewedAs, LocalDateTime previewedAt) {
     }
 
-    /** The questions found in a whole file, in the order they were shown, as their HTML without pictures. */
+    /**
+     * The questions found in a whole file, in the order they were shown, as their HTML without pictures.
+     * {@code questions} are in the document's wording; {@code clearer}, when sent, holds the AI's wording of each.
+     */
     public record PreviewedFile(@NotBlank @Size(max = 255) String fileName,
                                 @NotBlank @Pattern(regexp = "[0-9a-f]{64}") String hash,
-                                @NotNull @Size(max = 3000) List<@NotNull String> questions) {
+                                @NotNull @Size(max = 3000) List<@NotNull String> questions,
+                                @Size(max = 3000) List<@NotNull String> clearer) {
     }
 
     /**

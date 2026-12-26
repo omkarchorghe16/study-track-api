@@ -12,11 +12,21 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Takes the number a document gave a question off its front: "12.", "3)", "Q4:", "Question 5 -" or a list's own. */
+/**
+ * Takes the number and marks a document gave a question off its front: "12.", "3)", "Q4:", "*Q29).", "Q.",
+ * "Question 5 -", a bullet or star, or a list's own number.
+ */
 final class QuestionNumbers {
-    // A space must follow "1." and "1)", so that "3.14" and "2-3 ways" stay.
-    private static final Pattern NUMBER = Pattern.compile(
-            "(?i)^[\\s\\u00a0]*(?:(?:question|ques|q)[\\s.#]*\\d{1,4}[\\s\\u00a0]*[.):\\-–]*|\\(?\\d{1,4}[\\s\\u00a0]*(?:[.):](?=\\s|\\u00a0|$)|\\s[-–](?=\\s)))[\\s\\u00a0]*");
+    private static final String SPACE = "[\\s\\u00a0]*";
+    /** A star before a small letter stays, as in "*args". */
+    private static final String MARKS = "(?:[•▪●○◦‣➢]|\\*+(?=[\\s\\u00a0\\p{Lu}\\d(]))";
+    private static final String LABELLED = "(?i:question|ques|q)(?:[\\s\\u00a0.#]*\\d{1,4}" + SPACE
+            + "[.):\\-–]*(?:[\\s\\u00a0]+[-–](?=\\s))?|" + SPACE + "[.):]+)";
+    /** A space or a capitalised word must follow "1." and "1)", so that "3.14" and "2-3 ways" stay. */
+    private static final String PLAIN = "\\(?\\d{1,4}(?:\\.\\d{1,3})*" + SPACE
+            + "(?:[.):]+(?=\\s|\\u00a0|$|\\p{Lu}\\p{Ll})|\\s[-–](?=\\s))";
+    private static final Pattern NUMBER = Pattern.compile("^" + SPACE + "(?:" + MARKS + SPACE + ")*(?:"
+            + LABELLED + "|" + PLAIN + ")?" + SPACE);
 
     private QuestionNumbers() {
     }
