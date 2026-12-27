@@ -22,10 +22,12 @@ class FallbackLlmClient implements LlmClient {
     private final LlmClientFactory factory;
     private final LlmProviderPauses pauses;
     private final LlmMetrics llmMetrics;
+    private final LlmUsage llmUsage;
     private LlmConnectionSettings answered;
 
     FallbackLlmClient(List<LlmConnectionSettings> chain, LlmClientFactory factory,
-                      LlmProviderPauses pauses, LlmMetrics llmMetrics) {
+                      LlmProviderPauses pauses, LlmMetrics llmMetrics, LlmUsage llmUsage) {
+        this.llmUsage = llmUsage;
         this.pauses = pauses;
         this.llmMetrics = llmMetrics;
         this.chain = List.copyOf(chain);
@@ -45,6 +47,7 @@ class FallbackLlmClient implements LlmClient {
             try {
                 LlmExtractionResult result = factory.createClient(connection).extract(request);
                 llmMetrics.recordSuccess(connection.provider(), startedAt);
+                llmUsage.recordTokens(connection.provider(), result.inputTokens() + result.outputTokens());
                 answered = connection;
                 return result;
             } catch (LlmException exception) {

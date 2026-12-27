@@ -54,6 +54,15 @@ class LlmProviderSwitchIntegrationTest {
     }
 
     @Test
+    void everyProvidersUseIsListed() throws Exception {
+        mvc.perform(get("/api/v1/settings/llm/usage"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(LlmProvider.values().length))
+                .andExpect(jsonPath("$[0].requests").value(0))
+                .andExpect(jsonPath("$[0].dailyLimit").doesNotExist());
+    }
+
+    @Test
     void withEveryProviderOffNoClientIsBuilt() throws Exception {
         mvc.perform(put("/api/v1/settings/llm/providers").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"enabled\":[]}")).andExpect(status().isOk());

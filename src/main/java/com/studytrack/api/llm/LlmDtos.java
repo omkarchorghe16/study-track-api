@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -92,5 +93,20 @@ public final class LlmDtos {
     }
 
     public record LlmConnectionTestResponse(boolean ok, String message, LlmProvider provider, String model) {
+    }
+
+    /**
+     * What one provider was asked today by every running copy of the API together.
+     * {@code dailyLimit} and {@code remaining} are requests as the provider told at {@code toldAt}; null when it has not.
+     */
+    public record LlmUsageResponse(
+            LlmProvider provider,
+            int requests,
+            int failedRequests,
+            long tokens,
+            Integer dailyLimit,
+            Integer remaining,
+            Instant toldAt,
+            Instant pausedUntil) {
     }
 }

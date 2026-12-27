@@ -28,7 +28,7 @@ class FallbackLlmClientTest {
     private final LlmProviderPauses pauses = new LlmProviderPauses(true, clock);
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private final FallbackLlmClient client = new FallbackLlmClient(List.of(GEMINI, GROQ), fake, pauses,
-            new LlmMetrics(meterRegistry, pauses));
+            new LlmMetrics(meterRegistry, pauses), org.mockito.Mockito.mock(LlmUsage.class));
 
     @BeforeEach
     void reset() {

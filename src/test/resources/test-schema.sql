@@ -152,3 +152,16 @@ ALTER TABLE study_track.catalog_questions ADD COLUMN question_html VARCHAR(10000
 ALTER TABLE study_track.catalog_questions ADD COLUMN answer_html VARCHAR(1000000);
 
 ALTER TABLE study_track.catalog_questions ADD COLUMN source_question VARCHAR(1000000);
+
+CREATE TABLE study_track.ai_provider_usage (
+    provider VARCHAR(20) PRIMARY KEY,
+    usage_date DATE NOT NULL,
+    requests INT NOT NULL DEFAULT 0,
+    failed_requests INT NOT NULL DEFAULT 0,
+    tokens BIGINT NOT NULL DEFAULT 0,
+    daily_limit INT,
+    remaining INT,
+    told_at TIMESTAMP WITH TIME ZONE,
+    refilled_at TIMESTAMP WITH TIME ZONE
+);
+

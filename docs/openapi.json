@@ -1915,6 +1915,43 @@
         },
         "type" : "object"
       },
+      "LlmUsageResponse" : {
+        "properties" : {
+          "dailyLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "failedRequests" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pausedUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          },
+          "remaining" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "requests" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tokens" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "toldAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MediaResponse" : {
         "properties" : {
           "altText" : {
@@ -6926,6 +6963,29 @@
           }
         },
         "summary" : "Test the LLM connection",
+        "tags" : [ "LLM settings" ]
+      }
+    },
+    "/api/v1/settings/llm/usage" : {
+      "get" : {
+        "description" : "Counted by this app; each day replaces the one before. The daily limit and what is left are only known where the provider tells: Groq with every answer, Gemini once its limit is reached.",
+        "operationId" : "listUsage",
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LlmUsageResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          }
+        },
+        "summary" : "Today's use of each AI provider (admin)",
         "tags" : [ "LLM settings" ]
       }
     },

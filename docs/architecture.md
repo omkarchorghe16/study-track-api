@@ -146,6 +146,9 @@ in memory, so a restart tries it again. A bad answer to one prompt does not paus
 happened with each. Reading a document sends smaller pieces when Groq is next, and halves a piece whose answer was cut
 off or unusable (at most three times).
 
+`LlmUsage` counts what each provider was asked today for the Settings page, in one database row per provider that each new day overwrites. Groq sends its daily request limit
+and what is left with every answer; Gemini names its limit only in the answer that says it is reached.
+
 ## Metrics of our own
 
 Read at `/actuator/prometheus` and drawn on the Grafana dashboard. No tag holds a prompt, an answer or a name.

@@ -87,6 +87,7 @@ Tables: `import_jobs`, `import_drafts`, `media_files`; saving writes `subtopics`
 |---|---|---|---|
 | GET | `/api/v1/settings/llm` | | `200` `LlmSettingsResponse` |
 | PUT | `/api/v1/settings/llm` | `LlmSettingsRequest` | `200` `LlmSettingsResponse` |
+| GET | `/api/v1/settings/llm/usage` | | `200` `LlmUsageResponse[]`; admin only. From `ai_provider_usage`, one row per provider, overwritten each day |
 | POST | `/api/v1/settings/llm/test` | `LlmSettingsRequest` (optional) | `200` `LlmConnectionTestResponse` |
 
 - `LlmSettingsRequest`: `provider` (`ANTHROPIC`/`OPENAI`/`GROQ`/`OLLAMA`) and `model` (≤100) required, `baseUrl`

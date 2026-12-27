@@ -6,6 +6,7 @@ import com.studytrack.api.llm.LlmDtos.LlmConnectionTestResponse;
 import com.studytrack.api.llm.LlmDtos.LlmProviderResponse;
 import com.studytrack.api.llm.LlmDtos.LlmSettingsRequest;
 import com.studytrack.api.llm.LlmDtos.LlmSettingsResponse;
+import com.studytrack.api.llm.LlmDtos.LlmUsageResponse;
 import com.studytrack.api.user.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,11 +34,13 @@ public class LlmSettingsService {
     private final LlmProviderSwitchRepository switchRepository;
     private final LlmProviderPauses pauses;
     private final LlmMetrics llmMetrics;
+    private final LlmUsage llmUsage;
 
     public LlmSettingsService(LlmSettingsRepository llmSettingsRepository, LlmProperties llmProperties,
                               LlmClientFactory llmClientFactory, CurrentUser currentUser,
                               LlmProviderSwitchRepository switchRepository, LlmProviderPauses pauses,
-                              LlmMetrics llmMetrics) {
+                              LlmMetrics llmMetrics, LlmUsage llmUsage) {
+        this.llmUsage = llmUsage;
         this.llmMetrics = llmMetrics;
         this.pauses = pauses;
         this.switchRepository = switchRepository;
@@ -59,6 +62,17 @@ public class LlmSettingsService {
         return new LlmSettingsResponse(shown.provider(), shown.model(), shown.baseUrl(), settings.enabled(),
                 saved.isPresent(), listProviders(),
                 listChain(settings.connection()).stream().map(LlmConnectionSettings::provider).toList());
+    }
+
+    /** Admin only: what each provider was asked today, and its daily limit where the provider tells it. */
+    public List<LlmUsageResponse> listUsage() {
+        currentUser.requireAdmin("see the AI usage");
+        return Arrays.stream(LlmProvider.values()).map(provider -> {
+            LlmUsage.Snapshot today = llmUsage.find(provider);
+            return new LlmUsageResponse(provider, today.requests(), today.failedRequests(), today.tokens(),
+                    today.dailyLimit(), today.remaining(), today.toldAt(),
+                    pauses.findPausedUntil(provider));
+        }).toList();
     }
 
     /** Admin only: switches on exactly these providers and every other one off. */
@@ -142,7 +156,7 @@ public class LlmSettingsService {
         if (chain.size() == 1 && chain.getFirst().equals(connection)) {
             llmClientFactory.createClient(connection);
         }
-        return new FallbackLlmClient(chain, llmClientFactory, pauses, llmMetrics);
+        return new FallbackLlmClient(chain, llmClientFactory, pauses, llmMetrics, llmUsage);
     }
 
     /** Largest document chunk that every provider in the chain accepts. */

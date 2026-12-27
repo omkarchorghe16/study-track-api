@@ -40,8 +40,13 @@ class LlmProviderPauses {
     }
 
     boolean isPaused(LlmProvider provider) {
+        return findPausedUntil(provider) != null;
+    }
+
+    /** When the provider is asked again, or null when it is not paused. */
+    Instant findPausedUntil(LlmProvider provider) {
         Instant until = pausedUntil.get(provider);
-        return until != null && clock.instant().isBefore(until);
+        return until != null && clock.instant().isBefore(until) ? until : null;
     }
 
     /** Failures that concern only one prompt or request leave the provider in use. */

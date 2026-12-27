@@ -101,6 +101,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/catalog/preferred-roles` | Ids of the roles I am preparing for |
 | PUT, DELETE | `/api/v1/catalog/preferred-roles/{trackId}` | Pick or drop a role; topics of picked roles are listed first |
 | PUT | `/api/v1/settings/llm/providers` | Admin only: switch AI providers on or off for the whole app |
+| GET | `/api/v1/settings/llm/usage` | Admin only: today's requests, failures and tokens per AI provider, and its daily limit where the provider tells it |
 | POST | `/api/v1/settings/llm/test` | Check the connection without generating text |
 | GET | `/actuator/health` (`/liveness`, `/readiness`) | Health probes |
 | GET | `/swagger-ui.html`, `/v3/api-docs` | Swagger UI and OpenAPI JSON |
@@ -132,6 +133,7 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `subtopic_progress` | Old manual "mark complete"; no longer read (completion follows the done questions) | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | — |
 | `user_notes` | A user's own notes and to-dos (V34) | `user_id`, `title` ≤200, `body` ≤20000, `done` | `NoteEntity` |
 | `previewed_documents`, `previewed_questions` | Question files an admin had read and their questions (V37) | `user_id`, `file_name`, `content_hash` UNIQUE per user | `PreviewedDocumentService` |
+| `ai_provider_usage` | Today's requests, failures and tokens per AI provider and its daily limit (V40); overwritten each day | `provider` PK, `usage_date` | `LlmUsage` |
 | `documents`, `document_contents`, `document_topics` | A user's own files, their bytes (gzip when it saves a tenth) and topics (V33) | `user_id`, `file_name`, `file_type`, `size_bytes`, `stored_bytes`, `content_hash` UNIQUE per user | `DocumentEntity`, `DocumentContentEntity` |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
 | `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |

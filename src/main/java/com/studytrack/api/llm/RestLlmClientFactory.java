@@ -22,8 +22,10 @@ public class RestLlmClientFactory implements LlmClientFactory {
 
     private final RestClient.Builder restClientBuilder;
     private final LlmProperties llmProperties;
+    private final LlmUsage llmUsage;
 
-    public RestLlmClientFactory(RestClient.Builder restClientBuilder, LlmProperties llmProperties) {
+    RestLlmClientFactory(RestClient.Builder restClientBuilder, LlmProperties llmProperties, LlmUsage llmUsage) {
+        this.llmUsage = llmUsage;
         this.restClientBuilder = restClientBuilder;
         this.llmProperties = llmProperties;
     }
@@ -38,7 +40,8 @@ public class RestLlmClientFactory implements LlmClientFactory {
         }
         RestClient.Builder builder = restClientBuilder.clone()
                 .baseUrl(settings.baseUrl())
-                .requestFactory(createRequestFactory());
+                .requestFactory(createRequestFactory())
+                .requestInterceptor(new LlmUsageInterceptor(provider, llmUsage));
         return switch (provider) {
             case ANTHROPIC -> new AnthropicLlmClient(builder.defaultHeader("x-api-key", apiKey).build(),
                     settings.model(), llmProperties.anthropic().effort(), llmProperties.maxOutputTokens());

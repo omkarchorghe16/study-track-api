@@ -4,7 +4,9 @@ import com.studytrack.api.llm.LlmDtos.LlmConnectionTestResponse;
 import com.studytrack.api.llm.LlmDtos.LlmProviderSwitchesRequest;
 import com.studytrack.api.llm.LlmDtos.LlmSettingsRequest;
 import com.studytrack.api.llm.LlmDtos.LlmSettingsResponse;
+import com.studytrack.api.llm.LlmDtos.LlmUsageResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/settings/llm")
@@ -42,6 +46,15 @@ public class LlmSettingsController {
             description = "Applies to the whole app. A switched-off provider is never called, not even as a fallback.")
     public LlmSettingsResponse replaceProviderSwitches(@Valid @RequestBody LlmProviderSwitchesRequest request) {
         return llmSettingsService.replaceProviderSwitches(request.enabled());
+    }
+
+    @GetMapping("/usage")
+    @Operation(summary = "Today's use of each AI provider (admin)",
+            description = "Counted by this app; each day replaces the one before. The daily limit and what is left "
+                    + "are only known where the provider tells: Groq with every answer, Gemini once its limit is reached.")
+    @ApiResponse(responseCode = "403", description = "The current user is not an admin")
+    public List<LlmUsageResponse> listUsage() {
+        return llmSettingsService.listUsage();
     }
 
     @PostMapping("/test")

@@ -27,7 +27,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
 | `ImportController` | `importer` | `/imports/*` | import_jobs, import_drafts, media_files |
 | `ItemController` | `item` | `/items`, `/subtopics/{id}/items`, `/topics/{id}/items` | questions, tags, question_tags |
-| `LlmSettingsController` | `llm` | `/settings/llm`, `/settings/llm/providers` | llm_settings, llm_provider_switches |
+| `LlmSettingsController` | `llm` | `/settings/llm`, `/settings/llm/providers`, `/settings/llm/usage` | llm_settings, llm_provider_switches, ai_provider_usage |
 | `MediaController` | `media` | `/media` | media_files |
 | `ProgressController` | `progress` | `/items/{id}/progress`, `/reviews`, `/sessions` | question_progress, question_answers, flashcard_reviews, resume_points |
 | `SearchController` | `search` | `/items/search` | questions |
@@ -83,3 +83,4 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V37__create_previewed_documents.sql` | Question files an admin had read, and their questions, to spot repeats |
 | `V38__add_catalog_question_html.sql` | Formatted question and answer HTML for questions imported from a document |
 | `V39__add_catalog_question_source.sql` | The document's wording of a question saved in a clearer one, to spot repeats |
+| `V40__create_ai_provider_usage.sql` | Today's use and daily limit of each AI provider, one row each |

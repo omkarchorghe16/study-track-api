@@ -11,10 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RestLlmClientFactoryTest {
+    private static final LlmUsage USAGE = org.mockito.Mockito.mock(LlmUsage.class);
 
     @Test
     void requiresTheProviderKeyButNotForOllama() {
-        RestLlmClientFactory factory = new RestLlmClientFactory(RestClient.builder(), properties(" "));
+        RestLlmClientFactory factory = new RestLlmClientFactory(RestClient.builder(), properties(" "), USAGE);
 
         LlmException missingKey = assertThrows(LlmException.class, () -> factory.createClient(
                 new LlmConnectionSettings(LlmProvider.ANTHROPIC, "claude-opus-5-5", "https://api.anthropic.com")));
@@ -23,7 +24,7 @@ class RestLlmClientFactoryTest {
 
         assertInstanceOf(OllamaLlmClient.class, factory.createClient(
                 new LlmConnectionSettings(LlmProvider.OLLAMA, "llama3.1", "http://localhost:11434")));
-        assertInstanceOf(AnthropicLlmClient.class, new RestLlmClientFactory(RestClient.builder(), properties("key"))
+        assertInstanceOf(AnthropicLlmClient.class, new RestLlmClientFactory(RestClient.builder(), properties("key"), USAGE)
                 .createClient(new LlmConnectionSettings(LlmProvider.ANTHROPIC, "claude-opus-5-5", "https://api.anthropic.com")));
     }
 
@@ -32,12 +33,12 @@ class RestLlmClientFactoryTest {
         LlmConnectionSettings groq = new LlmConnectionSettings(LlmProvider.GROQ, "openai/gpt-oss-120b",
                 "https://api.groq.com/openai");
         LlmException missingKey = assertThrows(LlmException.class, () ->
-                new RestLlmClientFactory(RestClient.builder(), properties("key")).createClient(groq));
+                new RestLlmClientFactory(RestClient.builder(), properties("key"), USAGE).createClient(groq));
         assertEquals("GROQ_API_KEY is not set on the server", missingKey.getMessage());
 
         LlmProperties withGroqKey = properties(null, "groq-key");
         assertInstanceOf(GroqLlmClient.class,
-                new RestLlmClientFactory(RestClient.builder(), withGroqKey).createClient(groq));
+                new RestLlmClientFactory(RestClient.builder(), withGroqKey, USAGE).createClient(groq));
         assertEquals(1500, withGroqKey.maxChunkTokens(LlmProvider.GROQ));
         assertEquals(6000, withGroqKey.maxChunkTokens(LlmProvider.ANTHROPIC));
         assertEquals(4000, withGroqKey.maxOutputTokens(LlmProvider.GROQ));
