@@ -27,8 +27,9 @@ class FallbackLlmClientTest {
     private final MutableClock clock = new MutableClock();
     private final LlmProviderPauses pauses = new LlmProviderPauses(true, clock);
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+    private final LlmUsage usage = org.mockito.Mockito.mock(LlmUsage.class);
     private final FallbackLlmClient client = new FallbackLlmClient(List.of(GEMINI, GROQ), fake, pauses,
-            new LlmMetrics(meterRegistry, pauses), org.mockito.Mockito.mock(LlmUsage.class));
+            new LlmMetrics(meterRegistry, pauses), usage);
 
     @BeforeEach
     void reset() {
@@ -47,6 +48,10 @@ class FallbackLlmClientTest {
         assertEquals("answer", client.extract(REQUEST).text());
         assertEquals(List.of(GEMINI, GROQ), fake.getCreatedFor());
         assertEquals(GROQ, client.answeredBy(GEMINI));
+        org.mockito.Mockito.verify(usage).recordFailure(org.mockito.ArgumentMatchers.eq(LlmProvider.GEMINI),
+                org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verify(usage).recordAnswer(org.mockito.ArgumentMatchers.eq(LlmProvider.GROQ),
+                org.mockito.ArgumentMatchers.anyLong());
     }
 
     @Test

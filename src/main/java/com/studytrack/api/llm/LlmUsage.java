@@ -63,8 +63,8 @@ class LlmUsage {
      * when it did.
      */
     record Snapshot(int requests, int failedRequests, long tokens, Integer dailyLimit, Integer remaining,
-                    Instant toldAt) {
-        private static final Snapshot NONE = new Snapshot(0, 0, 0, null, null, null);
+                    Instant toldAt, LlmProviderProblem lastFailure, Instant lastFailedAt) {
+        private static final Snapshot NONE = new Snapshot(0, 0, 0, null, null, null, null, null);
     }
 
     void recordRequest(LlmProvider provider, boolean failed) {
@@ -74,10 +74,22 @@ class LlmUsage {
                 failed ? 1 : 0, provider.name()));
     }
 
-    void recordTokens(LlmProvider provider, long tokens) {
-        change(provider, () -> jdbcTemplate.update(
-                "UPDATE study_track.ai_provider_usage SET tokens = tokens + ? WHERE provider = ?",
+    /** Adds the tokens of an answer, which also shows that an earlier problem has passed. */
+    void recordAnswer(LlmProvider provider, long tokens) {
+        change(provider, () -> jdbcTemplate.update("""
+                UPDATE study_track.ai_provider_usage
+                SET tokens = tokens + ?, last_failure = NULL, last_failed_at = NULL WHERE provider = ?""",
                 tokens, provider.name()));
+    }
+
+    /** Keeps why the provider could not answer; failures that concern one prompt only are left out. */
+    void recordFailure(LlmProvider provider, LlmException failure) {
+        LlmProviderProblem problem = LlmProviderProblem.of(failure);
+        if (problem != null) {
+            change(provider, () -> jdbcTemplate.update("""
+                    UPDATE study_track.ai_provider_usage SET last_failure = ?, last_failed_at = ? WHERE provider = ?""",
+                    problem.name(), clock.instant().atOffset(ZoneOffset.UTC), provider.name()));
+        }
     }
 
     /** Groq's request headers are about the day; other providers use the same names for other periods. */
@@ -101,20 +113,25 @@ class LlmUsage {
 
     Snapshot find(LlmProvider provider) {
         return jdbcTemplate.query("""
-                SELECT usage_date, requests, failed_requests, tokens, daily_limit, remaining, told_at, refilled_at
+                SELECT usage_date, requests, failed_requests, tokens, daily_limit, remaining, told_at, refilled_at,
+                       last_failure, last_failed_at
                 FROM study_track.ai_provider_usage WHERE provider = ?""", (row, number) -> {
             boolean current = !row.getObject("usage_date", LocalDate.class).isBefore(today(provider));
             Integer limit = row.getObject("daily_limit", Integer.class);
             OffsetDateTime refilledAt = row.getObject("refilled_at", OffsetDateTime.class);
             OffsetDateTime toldAt = row.getObject("told_at", OffsetDateTime.class);
             Integer remaining = row.getObject("remaining", Integer.class);
+            String failure = current ? row.getString("last_failure") : null;
+            OffsetDateTime failedAt = current ? row.getObject("last_failed_at", OffsetDateTime.class) : null;
             if (refilledAt != null && !clock.instant().isBefore(refilledAt.toInstant())) {
                 // Google does not say what is left on a new day, so from then on our own count is all there is.
                 remaining = provider == LlmProvider.GEMINI ? null : limit;
             }
             return new Snapshot(current ? row.getInt("requests") : 0, current ? row.getInt("failed_requests") : 0,
                     current ? row.getLong("tokens") : 0, limit, remaining,
-                    toldAt == null ? null : toldAt.toInstant());
+                    toldAt == null ? null : toldAt.toInstant(),
+                    failure == null ? null : LlmProviderProblem.valueOf(failure),
+                    failedAt == null ? null : failedAt.toInstant());
         }, provider.name()).stream().findFirst().orElse(Snapshot.NONE);
     }
 
@@ -134,7 +151,8 @@ class LlmUsage {
             ownTransaction.executeWithoutResult(status -> {
                 jdbcTemplate.update("""
                         UPDATE study_track.ai_provider_usage
-                        SET usage_date = ?, requests = 0, failed_requests = 0, tokens = 0
+                        SET usage_date = ?, requests = 0, failed_requests = 0, tokens = 0, last_failure = NULL,
+                            last_failed_at = NULL
                         WHERE provider = ? AND usage_date < ?""", day, provider.name(), day);
                 update.run();
             });

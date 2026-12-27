@@ -1925,6 +1925,14 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "lastFailedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastFailure" : {
+            "enum" : [ "DAY_LIMIT", "BUSY", "SETTINGS" ],
+            "type" : "string"
+          },
           "pausedUntil" : {
             "format" : "date-time",
             "type" : "string"
@@ -2071,6 +2079,10 @@
           "done" : {
             "type" : "boolean"
           },
+          "kind" : {
+            "enum" : [ "NOTE", "TODO" ],
+            "type" : "string"
+          },
           "title" : {
             "maxLength" : 200,
             "minLength" : 0,
@@ -2095,6 +2107,10 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "NOTE", "TODO" ],
+            "type" : "string"
           },
           "title" : {
             "type" : "string"
@@ -6465,7 +6481,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "My notes, newest first",
+        "summary" : "My notes and to-do lists, newest first",
         "tags" : [ "My notes" ]
       },
       "post" : {
@@ -6549,7 +6565,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Change a note's title, text or tick",
+        "summary" : "Change a note's kind, title, text or tick",
         "tags" : [ "My notes" ]
       }
     },
@@ -7387,6 +7403,16 @@
             "type" : "boolean"
           }
         }, {
+          "description" : "Only items with every one of these words in the question or its subtopics' names, in any order",
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -7654,6 +7680,16 @@
             "type" : "boolean"
           }
         }, {
+          "description" : "Only items with every one of these words in the question or its subtopics' names, in any order",
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -7732,6 +7768,72 @@
           }
         },
         "summary" : "The next question to study",
+        "tags" : [ "Items" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/items/subtopic-ids" : {
+      "get" : {
+        "description" : "Ids of the topic's subtopics that hold an item the topic's item list finds with the same search and filters.",
+        "operationId" : "findMatchingSubtopicIds",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EASY", "MEDIUM", "HARD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "NOT_STARTED", "LEARNING", "DONE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "multipleChoice",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "format" : "int64",
+                    "type" : "integer"
+                  },
+                  "type" : "array",
+                  "uniqueItems" : true
+                }
+              }
+            },
+            "description" : "No such topic for the current user"
+          }
+        },
+        "summary" : "Find the subtopics with matching items",
         "tags" : [ "Items" ]
       }
     },
@@ -7876,9 +7978,6 @@
     "description" : "Adding roles (admin only)",
     "name" : "Catalog roles"
   }, {
-    "description" : "The user's own short notes and to-dos",
-    "name" : "My notes"
-  }, {
     "description" : "Answers reported as wrong",
     "name" : "Reports"
   }, {
@@ -7905,6 +8004,9 @@
   }, {
     "description" : "The user the app acts as",
     "name" : "Users"
+  }, {
+    "description" : "The user's own short notes (kind NOTE) and to-do lists (kind TODO), one item per line; a finished line starts with [x]",
+    "name" : "My notes"
   }, {
     "description" : "Timed practice tests the user marks themself",
     "name" : "Practice"

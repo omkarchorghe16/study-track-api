@@ -47,14 +47,15 @@ class FallbackLlmClient implements LlmClient {
             try {
                 LlmExtractionResult result = factory.createClient(connection).extract(request);
                 llmMetrics.recordSuccess(connection.provider(), startedAt);
-                llmUsage.recordTokens(connection.provider(), result.inputTokens() + result.outputTokens());
+                llmUsage.recordAnswer(connection.provider(), result.inputTokens() + result.outputTokens());
                 answered = connection;
                 return result;
             } catch (LlmException exception) {
-                log.warn("AI provider failed, trying the next one: provider={} reason={}",
-                        connection.provider(), exception.getReason());
+                log.warn("AI provider failed, trying the next one: provider={} reason={} httpStatus={}",
+                        connection.provider(), exception.getReason(), LlmErrors.findHttpStatus(exception));
                 llmMetrics.recordFailure(connection.provider(), exception.getReason(), startedAt);
                 pauses.record(connection.provider(), exception);
+                llmUsage.recordFailure(connection.provider(), exception);
                 failures.add(exception);
             }
         }

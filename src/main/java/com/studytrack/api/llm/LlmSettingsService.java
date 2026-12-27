@@ -71,7 +71,7 @@ public class LlmSettingsService {
             LlmUsage.Snapshot today = llmUsage.find(provider);
             return new LlmUsageResponse(provider, today.requests(), today.failedRequests(), today.tokens(),
                     today.dailyLimit(), today.remaining(), today.toldAt(),
-                    pauses.findPausedUntil(provider));
+                    today.lastFailure(), today.lastFailedAt(), pauses.findPausedUntil(provider));
         }).toList();
     }
 

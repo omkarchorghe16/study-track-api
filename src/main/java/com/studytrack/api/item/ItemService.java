@@ -2,6 +2,7 @@ package com.studytrack.api.item;
 
 import org.springframework.data.domain.Pageable;
 import com.studytrack.api.item.ItemDtos.NextItemResponse;
+import java.util.Arrays;
 import java.util.ArrayList;
 import com.studytrack.api.content.HtmlSanitizer;
 import com.studytrack.api.item.ItemDtos.DuplicateCheckRequest;
@@ -22,6 +23,7 @@ import com.studytrack.api.user.CurrentUser;
 import java.util.Objects;
 import java.util.HashMap;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -67,25 +70,57 @@ public class ItemService {
      */
     @Transactional(readOnly = true)
     public ItemPageResponse listSubtopicItems(Long subtopicId, boolean includeSubtopics, Difficulty difficulty, String tag,
-                                          ItemStatus status, Boolean multipleChoice, int page, int size) {
+                                          ItemStatus status, Boolean multipleChoice, String search, int page, int size) {
         SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
         List<Long> subtopicIds = includeSubtopics ? subtopicService.findSubtreeSubtopicIds(subtopic.getId()) : List.of(subtopic.getId());
         String tagName = tag == null || tag.isBlank() ? null : normalizeTag(tag);
         long userId = currentUser.getUserId();
-        Page<StudyItemEntity> items = studyItemRepository.findSubtopicItems(subtopicIds, difficulty, tagName, status,
-                status == ItemStatus.NOT_STARTED, multipleChoice, userId, PageRequest.of(page, size));
-        return toPage(items, page, size);
+        Function<Pageable, Page<StudyItemEntity>> items = pageable -> studyItemRepository.findSubtopicItems(subtopicIds,
+                difficulty, tagName, status, status == ItemStatus.NOT_STARTED, multipleChoice, userId, pageable);
+        return toPage(findPage(items, subtopic.getTopicId(), search, PageRequest.of(page, size)), page, size);
     }
 
     /** One page of the items of all the topic's subtopics, ordered by subtopic, then item. */
     @Transactional(readOnly = true)
     public ItemPageResponse listTopicItems(Long topicId, Difficulty difficulty, String tag, ItemStatus status,
-                                            Boolean multipleChoice, int page, int size) {
+                                            Boolean multipleChoice, String search, int page, int size) {
         TopicEntity topic = topicService.findOwnedTopic(topicId);
         String tagName = tag == null || tag.isBlank() ? null : normalizeTag(tag);
-        Page<StudyItemEntity> items = studyItemRepository.findTopicItems(topic.getId(), difficulty, tagName, status,
-                status == ItemStatus.NOT_STARTED, multipleChoice, currentUser.getUserId(), PageRequest.of(page, size));
-        return toPage(items, page, size);
+        Function<Pageable, Page<StudyItemEntity>> items = pageable -> studyItemRepository.findTopicItems(topic.getId(),
+                difficulty, tagName, status, status == ItemStatus.NOT_STARTED, multipleChoice, currentUser.getUserId(), pageable);
+        return toPage(findPage(items, topic.getId(), search, PageRequest.of(page, size)), page, size);
+    }
+
+    /** The subtopics that hold a question {@link #listTopicItems} finds with the same filters. */
+    @Transactional(readOnly = true)
+    public Set<Long> findMatchingSubtopicIds(Long topicId, String search, Difficulty difficulty, ItemStatus status,
+                                             Boolean multipleChoice) {
+        TopicEntity topic = topicService.findOwnedTopic(topicId);
+        List<StudyItemEntity> items = studyItemRepository.findTopicItems(topic.getId(), difficulty, null, status,
+                status == ItemStatus.NOT_STARTED, multipleChoice, currentUser.getUserId(), Pageable.unpaged()).getContent();
+        return keepMatching(items, topic.getId(), search).stream().map(StudyItemEntity::getSubtopicId)
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    /** A page of the items, or with a search of those that match it. A topic is small enough to match in memory. */
+    private Page<StudyItemEntity> findPage(Function<Pageable, Page<StudyItemEntity>> items, Long topicId, String search,
+                                           Pageable pageable) {
+        if (search == null || search.isBlank()) {
+            return items.apply(pageable);
+        }
+        List<StudyItemEntity> matching = keepMatching(items.apply(Pageable.unpaged()).getContent(), topicId, search);
+        List<StudyItemEntity> shown = matching.stream().skip(pageable.getOffset()).limit(pageable.getPageSize()).toList();
+        return new PageImpl<>(shown, pageable, matching.size());
+    }
+
+    /** Those with every word of the search somewhere in the question or in the names of its subtopics, in any order. */
+    private List<StudyItemEntity> keepMatching(List<StudyItemEntity> items, Long topicId, String search) {
+        String[] words = search.strip().toLowerCase(Locale.ROOT).split("\\s+");
+        Map<Long, String> pathNames = subtopicService.findPathNames(topicId);
+        return items.stream().filter(item -> {
+            String text = (pathNames.getOrDefault(item.getSubtopicId(), "") + " " + item.getTitle()).toLowerCase(Locale.ROOT);
+            return Arrays.stream(words).allMatch(text::contains);
+        }).toList();
     }
 
     /** Where to carry on: in the topic, or in one of its subtopics with everything below it. */

@@ -2,6 +2,8 @@ package com.studytrack.api.note;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,6 +21,10 @@ public class NoteEntity {
 
     @Column(name = "user_id", nullable = false)
     private Long userId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private NoteKind kind = NoteKind.NOTE;
 
     @Column(nullable = false, length = 200)
     private String title;
@@ -50,12 +56,20 @@ public class NoteEntity {
         this.updatedAt = now();
     }
 
+    public void moveTo(NoteKind newKind) {
+        this.kind = newKind;
+    }
+
     private static LocalDateTime now() {
         return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
     }
 
     public Long getId() {
         return id;
+    }
+
+    public NoteKind getKind() {
+        return kind;
     }
 
     public String getTitle() {

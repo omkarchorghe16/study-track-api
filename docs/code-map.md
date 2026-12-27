@@ -84,3 +84,5 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V38__add_catalog_question_html.sql` | Formatted question and answer HTML for questions imported from a document |
 | `V39__add_catalog_question_source.sql` | The document's wording of a question saved in a clearer one, to spot repeats |
 | `V40__create_ai_provider_usage.sql` | Today's use and daily limit of each AI provider, one row each |
+| `V42__add_note_kind.sql` | A user's own notes are notes or to-do lists |
+| `V41__add_ai_provider_last_failure.sql` | Why each AI provider last failed today: daily limit, busy or settings |

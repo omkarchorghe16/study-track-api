@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 143 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 144 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -157,9 +157,10 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/items/{itemId}` | Get an item | itemId* (path) |  | 200 |
 | PUT | `/api/v1/items/{itemId}` | Replace an item | itemId* (path) | ItemRequest | 200 |
 | DELETE | `/api/v1/items/{itemId}` | Delete an item | itemId* (path) |  | 204 |
-| GET | `/api/v1/subtopics/{subtopicId}/items` | List a subtopic's items | subtopicId* (path), includeSubtopics (query), difficulty (query), tag (query), status (query), multipleChoice (query), page (query), size (query) |  | 404 |
-| GET | `/api/v1/topics/{topicId}/items` | List a topic's items | topicId* (path), difficulty (query), tag (query), status (query), multipleChoice (query), page (query), size (query) |  | 404 |
+| GET | `/api/v1/subtopics/{subtopicId}/items` | List a subtopic's items | subtopicId* (path), includeSubtopics (query), difficulty (query), tag (query), status (query), multipleChoice (query), search (query), page (query), size (query) |  | 404 |
+| GET | `/api/v1/topics/{topicId}/items` | List a topic's items | topicId* (path), difficulty (query), tag (query), status (query), multipleChoice (query), search (query), page (query), size (query) |  | 404 |
 | GET | `/api/v1/topics/{topicId}/items/next` | The next question to study | topicId* (path), subtopicId (query), multipleChoice (query) |  | 200 |
+| GET | `/api/v1/topics/{topicId}/items/subtopic-ids` | Find the subtopics with matching items | topicId* (path), search* (query), difficulty (query), status (query), multipleChoice (query) |  | 404 |
 
 ## LLM settings
 
@@ -184,9 +185,9 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/notes` | My notes, newest first |  |  | 200 |
+| GET | `/api/v1/notes` | My notes and to-do lists, newest first |  |  | 200 |
 | POST | `/api/v1/notes` | Add a note |  | NoteRequest | 201 |
-| PUT | `/api/v1/notes/{id}` | Change a note's title, text or tick | id* (path) | NoteRequest | 200 |
+| PUT | `/api/v1/notes/{id}` | Change a note's kind, title, text or tick | id* (path) | NoteRequest | 200 |
 | DELETE | `/api/v1/notes/{id}` | Delete a note | id* (path) |  | 204 |
 
 ## Practice

@@ -221,6 +221,20 @@ public class SubtopicService {
                 .orElseThrow(() -> new NoSuchElementException("Subtopic " + subtopicId + " not found"));
     }
 
+    /** Every subtopic of the topic with its name and those above it, such as "Collections Maps". */
+    public Map<Long, String> findPathNames(Long topicId) {
+        Map<Long, SubtopicEntity> subtopics = subtopicRepository.findByTopicIdOrderBySortOrderAscIdAsc(topicId).stream()
+                .collect(Collectors.toMap(SubtopicEntity::getId, Function.identity()));
+        return subtopics.values().stream().collect(Collectors.toMap(SubtopicEntity::getId, subtopic -> {
+            StringBuilder names = new StringBuilder(subtopic.getName());
+            for (SubtopicEntity above = subtopics.get(subtopic.getParentId()); above != null;
+                    above = subtopics.get(above.getParentId())) {
+                names.insert(0, above.getName() + " ");
+            }
+            return names.toString();
+        }));
+    }
+
     private void requireSubtopicInTopic(Long subtopicId, Long topicId) {
         SubtopicEntity parent = findOwnedSubtopic(subtopicId);
         if (!parent.getTopicId().equals(topicId)) {

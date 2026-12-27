@@ -65,15 +65,36 @@ class LlmUsageTest {
         LlmUsage otherCopy = new LlmUsage(jdbcTemplate, transactionManager, clock);
         usage.recordRequest(LlmProvider.GROQ, false);
         otherCopy.recordRequest(LlmProvider.GROQ, true);
-        usage.recordTokens(LlmProvider.GROQ, 300);
-        assertEquals(new LlmUsage.Snapshot(2, 1, 300, null, null, null), otherCopy.find(LlmProvider.GROQ));
+        usage.recordAnswer(LlmProvider.GROQ, 300);
+        assertEquals(new LlmUsage.Snapshot(2, 1, 300, null, null, null, null, null), otherCopy.find(LlmProvider.GROQ));
 
         now = now.plus(Duration.ofDays(1));
         assertEquals(0, usage.find(LlmProvider.GROQ).requests());
         usage.recordRequest(LlmProvider.GROQ, false);
 
-        assertEquals(new LlmUsage.Snapshot(1, 0, 0, null, null, null), usage.find(LlmProvider.GROQ));
+        assertEquals(new LlmUsage.Snapshot(1, 0, 0, null, null, null, null, null), usage.find(LlmProvider.GROQ));
         assertEquals(1, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM study_track.ai_provider_usage", Integer.class));
+    }
+
+    @Test
+    void theLastProblemIsKeptUntilTheProviderAnswersOrTheDayEnds() {
+        LlmException busy = new LlmException(LlmException.Reason.UNAVAILABLE, "high demand (HTTP 503)");
+        usage.recordFailure(LlmProvider.GEMINI, busy);
+        assertEquals(LlmProviderProblem.BUSY, usage.find(LlmProvider.GEMINI).lastFailure());
+        assertEquals(now, usage.find(LlmProvider.GEMINI).lastFailedAt());
+
+        usage.recordFailure(LlmProvider.GEMINI, LlmException.dayLimitReached("used up", null));
+        usage.recordFailure(LlmProvider.GEMINI, new LlmException(LlmException.Reason.REFUSED, "one prompt only"));
+        assertEquals(LlmProviderProblem.DAY_LIMIT, usage.find(LlmProvider.GEMINI).lastFailure());
+
+        usage.recordAnswer(LlmProvider.GEMINI, 5);
+        assertNull(usage.find(LlmProvider.GEMINI).lastFailure());
+
+        usage.recordFailure(LlmProvider.GEMINI, LlmException.dayLimitReached("used up", null));
+        now = now.plus(Duration.ofDays(1));
+        assertNull(usage.find(LlmProvider.GEMINI).lastFailure());
+        usage.recordRequest(LlmProvider.GEMINI, false);
+        assertNull(usage.find(LlmProvider.GEMINI).lastFailure());
     }
 
     @Test

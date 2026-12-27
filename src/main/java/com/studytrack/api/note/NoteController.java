@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/notes")
-@Tag(name = "My notes", description = "The user's own short notes and to-dos")
+@Tag(name = "My notes", description = "The user's own short notes (kind NOTE) and to-do lists (kind TODO), one item per line; a finished line starts with [x]")
 public class NoteController {
     private final NoteService noteService;
 
@@ -29,7 +29,7 @@ public class NoteController {
     }
 
     @GetMapping
-    @Operation(summary = "My notes, newest first")
+    @Operation(summary = "My notes and to-do lists, newest first")
     public List<NoteResponse> listNotes() {
         return noteService.listNotes();
     }
@@ -42,7 +42,7 @@ public class NoteController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Change a note's title, text or tick")
+    @Operation(summary = "Change a note's kind, title, text or tick")
     public NoteResponse updateNote(@PathVariable Long id, @Valid @RequestBody NoteRequest request) {
         return noteService.updateNote(id, request);
     }

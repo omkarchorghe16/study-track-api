@@ -98,6 +98,7 @@ public final class LlmDtos {
     /**
      * What one provider was asked today by every running copy of the API together.
      * {@code dailyLimit} and {@code remaining} are requests as the provider told at {@code toldAt}; null when it has not.
+     * {@code lastFailure} is why the provider could not answer, null once it answers again.
      */
     public record LlmUsageResponse(
             LlmProvider provider,
@@ -107,6 +108,8 @@ public final class LlmDtos {
             Integer dailyLimit,
             Integer remaining,
             Instant toldAt,
+            LlmProviderProblem lastFailure,
+            Instant lastFailedAt,
             Instant pausedUntil) {
     }
 }

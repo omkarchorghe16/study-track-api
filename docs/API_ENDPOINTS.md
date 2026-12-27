@@ -23,8 +23,8 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/topics`, `/catalog/topics/{id}/subtopics` | Browse the shared catalog: tracks, their topics, a topic's subtopic tree |
 | POST | `/api/v1/catalog/topics/{id}/enroll` | Copy a catalog topic, its subtopic tree and its starter questions into the user's own topics |
 | GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |
-| GET, POST | `/api/v1/notes` | My notes and to-dos; add one |
-| PUT, DELETE | `/api/v1/notes/{id}` | Change (title, body, done) or delete a note |
+| GET, POST | `/api/v1/notes` | My notes (`kind` `NOTE`) and to-do lists (`TODO`); add one. `body` has one item per line, a finished one starts with `[x] ` |
+| PUT, DELETE | `/api/v1/notes/{id}` | Change (kind, title, body, done) or delete a note |
 | GET, POST | `/api/v1/documents` | My files with their topics; upload one (.docx, .pdf, .md, .txt, or .doc, which is converted to .docx by LibreOffice) |
 | GET, DELETE | `/api/v1/documents/{id}` | Read or delete a file |
 | GET | `/api/v1/documents/{id}/file` | The original file |
@@ -66,6 +66,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/topics/{id}/remove`, `/restore` | Anyone: take their own topic out of their list and back; progress is kept |
 | POST | `/api/v1/items/{itemId}/answers` | `{correct}` or `{chosenOption}`; keeps the answer and marks the question done or learning |
 | GET | `/api/v1/topics/{topicId}/items/next?subtopicId=&multipleChoice=` | The next question not answered or done, with its position. Item lists come easy first, then medium and hard, and take `multipleChoice` too |
+| GET | `/api/v1/topics/{topicId}/items/subtopic-ids?search=&status=&difficulty=&multipleChoice=` | Subtopics holding a question the search finds. Every word must be in the question or its subtopics' names, in any order |
 | GET | `/api/v1/admin/catalog/subtopics/pending` | Every subtopic waiting for approval, with its role, topic and question count |
 | POST | `/api/v1/admin/catalog/subtopics/approve` | `{ids}`; approves them and releases their questions |
 | POST | `/api/v1/admin/catalog/questions/preview` | Same body as the import; says per entry `NEW`, `DUPLICATE` or `INVALID`, saves nothing |
@@ -81,7 +82,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/subtopics` | Create a subtopic (top level or under a parent) |
 | GET, PUT, DELETE | `/api/v1/subtopics/{id}` | Read, replace or delete a subtopic (delete cascades to subtopics and items) |
 | PATCH | `/api/v1/subtopics/{id}/move` | New parent and sort order |
-| GET | `/api/v1/subtopics/{id}/items?includeSubtopics=&status=&difficulty=&tag=&page=&size=` | One page of a subtopic's items (with `includeSubtopics=true` also all its subtopics') with the user's status |
+| GET | `/api/v1/subtopics/{id}/items?includeSubtopics=&status=&difficulty=&tag=&search=&page=&size=` | One page of a subtopic's items (with `includeSubtopics=true` also all its subtopics') with the user's status |
 | POST | `/api/v1/items` | Create an item |
 | POST | `/api/v1/items/duplicate-check` | Items of the topic with the same question (nothing is saved) |
 | GET | `/api/v1/items/search?q=&topicId=&page=&size=` | Full-text search (PostgreSQL `tsvector`, word prefixes) with highlighted snippets |
@@ -131,9 +132,9 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `question_tags` | Question ↔ tag links | PK(`question_id`,`tag_id`), both ON DELETE CASCADE | `StudyItemEntity.tags` |
 | `question_progress` | A user's progress on a question (no row = `NOT_STARTED`) | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `status` (`NOT_STARTED`/`LEARNING`/`DONE`), `confidence` 1–5 or null, `review_count`, `last_reviewed_at`, `next_review_at`, `bookmarked`, `updated_at`; UNIQUE(`user_id`,`question_id`) | `ItemProgressEntity` |
 | `subtopic_progress` | Old manual "mark complete"; no longer read (completion follows the done questions) | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | — |
-| `user_notes` | A user's own notes and to-dos (V34) | `user_id`, `title` ≤200, `body` ≤20000, `done` | `NoteEntity` |
+| `user_notes` | A user's own notes and to-do lists (V34, V42) | `user_id`, `kind` (`NOTE`, `TODO`), `title` ≤200, `body` ≤20000, `done` | `NoteEntity` |
 | `previewed_documents`, `previewed_questions` | Question files an admin had read and their questions (V37) | `user_id`, `file_name`, `content_hash` UNIQUE per user | `PreviewedDocumentService` |
-| `ai_provider_usage` | Today's requests, failures and tokens per AI provider and its daily limit (V40); overwritten each day | `provider` PK, `usage_date` | `LlmUsage` |
+| `ai_provider_usage` | Today's requests, failures and tokens per AI provider and its daily limit (V40), and why it last failed (V41); overwritten each day | `provider` PK, `usage_date` | `LlmUsage` |
 | `documents`, `document_contents`, `document_topics` | A user's own files, their bytes (gzip when it saves a tenth) and topics (V33) | `user_id`, `file_name`, `file_type`, `size_bytes`, `stored_bytes`, `content_hash` UNIQUE per user | `DocumentEntity`, `DocumentContentEntity` |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
 | `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |
@@ -252,7 +253,7 @@ Tables: `subtopics`; the tree is built from one query, one grouped count over `q
 | Method | Path | Body | Success |
 |---|---|---|---|
 | GET | `/api/v1/subtopics/{subtopicId}/items?includeSubtopics=false&status=&difficulty=&tag=&page=0&size=20` | | `200` `ItemPageResponse` |
-| GET | `/api/v1/topics/{topicId}/items?status=&difficulty=&tag=&page=0&size=20` | | `200` `ItemPageResponse`: the current user's questions of the topic (`questions.topic_id`, `user_id`), ordered by subtopic then item (each has `subtopicId`); `404` for another user's topic |
+| GET | `/api/v1/topics/{topicId}/items?status=&difficulty=&tag=&search=&page=0&size=20` | | `200` `ItemPageResponse`: the current user's questions of the topic (`questions.topic_id`, `user_id`), ordered by subtopic then item (each has `subtopicId`); `404` for another user's topic |
 | GET | `/api/v1/items/{itemId}` | | `200` `ItemResponse` |
 | POST | `/api/v1/items` | `ItemRequest` | `201` + `Location`, `ItemResponse` |
 | POST | `/api/v1/items/duplicate-check` | `DuplicateCheckRequest` | `200` list of `DuplicateItemResponse` (empty when none) |

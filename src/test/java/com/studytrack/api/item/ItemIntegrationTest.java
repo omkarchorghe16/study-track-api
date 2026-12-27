@@ -72,6 +72,32 @@ class ItemIntegrationTest {
     }
 
     @Test
+    void aSearchFindsQuestionsAndTheirSubtopicsByAnyWordsInAnyOrder() throws Exception {
+        long maps = api.createSubtopic(topicId, subtopicId, "Maps");
+        long threads = api.createSubtopic(topicId, null, "Threads");
+        api.createItem(maps, "How does HashMap resize?", "EASY", "[]");
+        api.createItem(maps, "What is a TreeMap?", "EASY", "[]");
+        api.createItem(threads, "Is HashMap safe to share?", "HARD", "[]");
+        String items = "/api/v1/topics/" + topicId + "/items";
+
+        mvc.perform(get(items).param("search", " RESIZE  hashmap ")).andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].title").value("How does HashMap resize?"));
+        // The names of the subtopics count too, also of those above.
+        mvc.perform(get(items).param("search", "treemap collections")).andExpect(jsonPath("$.totalItems").value(1));
+        mvc.perform(get(items).param("search", "hashmap").param("size", "1").param("page", "1"))
+                .andExpect(jsonPath("$.totalItems").value(2)).andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.items[0].title").value("Is HashMap safe to share?"));
+        mvc.perform(get("/api/v1/subtopics/" + subtopicId + "/items").param("includeSubtopics", "true")
+                .param("search", "hashmap")).andExpect(jsonPath("$.totalItems").value(1));
+
+        mvc.perform(get(items + "/subtopic-ids").param("search", "hashmap")).andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get(items + "/subtopic-ids").param("search", "hashmap").param("difficulty", "HARD"))
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0]").value(threads));
+        mvc.perform(get(items + "/subtopic-ids").param("search", "100%")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(items + "/subtopic-ids").param("search", " ")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void createsItemWithDerivedColumnsAndNormalisedTags() throws Exception {
         String body = mvc.perform(post("/api/v1/items").contentType(MediaType.APPLICATION_JSON).content("""
                         {"subtopicId":%d,"itemType":"QUESTION","title":"HashMap internals",

@@ -14,6 +14,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 
 /** Study item routes; a subtopic's or topic's items are listed under it, everything else under {@code /items}. */
 @RestController
@@ -51,9 +54,10 @@ public class ItemController {
             @Parameter(description = "Only items with this tag (case-insensitive)") @RequestParam(required = false) String tag,
             @Parameter(description = "Only items with this study status") @RequestParam(required = false) ItemStatus status,
             @Parameter(description = "true for only multiple choice questions, false for only the others") @RequestParam(required = false) Boolean multipleChoice,
+            @Parameter(description = "Only items with every one of these words in the question or its subtopics' names, in any order") @RequestParam(required = false) @Size(max = 200) String search,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listSubtopicItems(subtopicId, includeSubtopics, difficulty, tag, status, multipleChoice, page, size);
+        return itemService.listSubtopicItems(subtopicId, includeSubtopics, difficulty, tag, status, multipleChoice, search, page, size);
     }
 
     @GetMapping("/topics/{topicId}/items")
@@ -65,9 +69,22 @@ public class ItemController {
             @Parameter(description = "Only items with this tag (case-insensitive)") @RequestParam(required = false) String tag,
             @Parameter(description = "Only items with this study status") @RequestParam(required = false) ItemStatus status,
             @Parameter(description = "true for only multiple choice questions, false for only the others") @RequestParam(required = false) Boolean multipleChoice,
+            @Parameter(description = "Only items with every one of these words in the question or its subtopics' names, in any order") @RequestParam(required = false) @Size(max = 200) String search,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return itemService.listTopicItems(topicId, difficulty, tag, status, multipleChoice, page, size);
+        return itemService.listTopicItems(topicId, difficulty, tag, status, multipleChoice, search, page, size);
+    }
+
+    @GetMapping("/topics/{topicId}/items/subtopic-ids")
+    @Operation(summary = "Find the subtopics with matching items", description = "Ids of the topic's subtopics that hold an item the topic's item list finds with the same search and filters.")
+    @ApiResponse(responseCode = "404", description = "No such topic for the current user")
+    public Set<Long> findMatchingSubtopicIds(
+            @PathVariable Long topicId,
+            @RequestParam @NotBlank @Size(max = 200) String search,
+            @RequestParam(required = false) Difficulty difficulty,
+            @RequestParam(required = false) ItemStatus status,
+            @RequestParam(required = false) Boolean multipleChoice) {
+        return itemService.findMatchingSubtopicIds(topicId, search, difficulty, status, multipleChoice);
     }
 
     @GetMapping("/topics/{topicId}/items/next")

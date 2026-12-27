@@ -81,6 +81,12 @@ final class LlmErrors {
                 providerName + " rejected the request (HTTP " + status + ")" + suffix, exception);
     }
 
+    /** The provider's HTTP status, or null when it did not answer or the answer itself was the problem. */
+    static Integer findHttpStatus(LlmException failure) {
+        return failure.getCause() instanceof RestClientResponseException response
+                ? Integer.valueOf(response.getStatusCode().value()) : null;
+    }
+
     /** The provider's own error message, if its body has one of the known shapes. */
     static String readProviderMessage(String body) {
         if (body == null || body.isBlank()) {
