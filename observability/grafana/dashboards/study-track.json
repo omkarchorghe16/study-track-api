@@ -286,7 +286,7 @@
     },
     {
       "id": 11,
-      "title": "AI providers paused today",
+      "title": "AI providers paused",
       "description": "1 while a provider is skipped because it failed or used up its limit.",
       "type": "timeseries",
       "datasource": {

@@ -61,6 +61,9 @@ public class CatalogQuestionEntity {
     @Column(name = "answer_html")
     private String answerHtml;
 
+    @Column(name = "source_question")
+    private String sourceQuestion;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Difficulty difficulty;
@@ -184,6 +187,15 @@ public class CatalogQuestionEntity {
     void keepFormatting(String questionHtml, String answerHtml) {
         this.questionHtml = questionHtml;
         this.answerHtml = answerHtml;
+    }
+
+    public String getSourceQuestion() {
+        return sourceQuestion;
+    }
+
+    /** The document's wording, when the question was saved in a clearer one; the same document read again is a repeat. */
+    void keepSourceWording(String sourceQuestion) {
+        this.sourceQuestion = sourceQuestion;
     }
 
     /** Hidden from learners until an admin approves it. */

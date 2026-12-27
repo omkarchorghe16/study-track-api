@@ -63,7 +63,7 @@ public class CatalogAdminController {
 
     @PostMapping(path = "/documents/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Read one part of a Word or PDF document with AI and show its questions by topic",
-            description = "Saves nothing. Returns the number of parts; ask for each from 0. One AI call per part. "
+            description = "Saves nothing. Returns the number of parts; ask for each from 0. At least one AI call per part. "
                     + "Questions come in a clearer wording by the AI, with the document's own beside it. "
                     + "Word pictures are inside the HTML as data URIs; a PDF gives its text only.")
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")

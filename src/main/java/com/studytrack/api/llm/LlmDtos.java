@@ -16,16 +16,23 @@ public final class LlmDtos {
      * One extraction call. {@code outputSchema} is the JSON Schema the answer must match; providers that
      * support structured output enforce it. For the one retry after an invalid answer,
      * {@code previousAnswer} holds that answer and {@code correction} says what was wrong with it.
+     * {@code simple} asks for little thinking where the provider has a setting for it, which leaves room for the answer.
      */
     public record LlmExtractionRequest(
             String systemPrompt,
             String userPrompt,
             Map<String, Object> outputSchema,
             String previousAnswer,
-            String correction) {
+            String correction,
+            boolean simple) {
+
+        public LlmExtractionRequest(String systemPrompt, String userPrompt, Map<String, Object> outputSchema,
+                                    String previousAnswer, String correction) {
+            this(systemPrompt, userPrompt, outputSchema, previousAnswer, correction, false);
+        }
 
         public LlmExtractionRequest withCorrection(String answer, String correctionMessage) {
-            return new LlmExtractionRequest(systemPrompt, userPrompt, outputSchema, answer, correctionMessage);
+            return new LlmExtractionRequest(systemPrompt, userPrompt, outputSchema, answer, correctionMessage, simple);
         }
 
         public boolean isRetry() {

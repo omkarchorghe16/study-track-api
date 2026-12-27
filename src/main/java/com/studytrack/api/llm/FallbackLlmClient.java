@@ -7,11 +7,13 @@ import com.studytrack.api.llm.LlmDtos.LlmExtractionResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Asks the providers one after another and returns the first answer. Any {@link LlmException} moves on to the next
- * one, and a provider paused by {@link LlmProviderPauses} is not asked at all. When all fail, the error reported is the first that is not a settings problem, else the first one.
+ * one, and a provider paused by {@link LlmProviderPauses} is not asked at all. When all fail, the error names what happened with each.
  */
 class FallbackLlmClient implements LlmClient {
     private static final Logger log = LoggerFactory.getLogger(FallbackLlmClient.class);
@@ -32,9 +34,11 @@ class FallbackLlmClient implements LlmClient {
 
     @Override
     public LlmExtractionResult extract(LlmExtractionRequest request) {
-        LlmException failure = null;
+        List<LlmException> failures = new ArrayList<>();
+        List<LlmProvider> skipped = new ArrayList<>();
         for (LlmConnectionSettings connection : chain) {
             if (pauses.isPaused(connection.provider())) {
+                skipped.add(connection.provider());
                 continue;
             }
             long startedAt = System.nanoTime();
@@ -47,17 +51,35 @@ class FallbackLlmClient implements LlmClient {
                 log.warn("AI provider failed, trying the next one: provider={} reason={}",
                         connection.provider(), exception.getReason());
                 llmMetrics.recordFailure(connection.provider(), exception.getReason(), startedAt);
-                pauses.record(connection.provider(), exception.getReason());
-                if (failure == null || failure.getReason() == LlmException.Reason.CONFIGURATION) {
-                    failure = exception;
-                }
+                pauses.record(connection.provider(), exception);
+                failures.add(exception);
             }
         }
-        if (failure == null) {
-            throw new LlmException(LlmException.Reason.UNAVAILABLE, "Every AI provider has failed or reached its "
-                    + "limit today. They are tried again tomorrow, or after a restart.");
+        if (failures.isEmpty()) {
+            throw new LlmException(LlmException.Reason.UNAVAILABLE, "Every AI provider is busy or has reached its "
+                    + "limit. A busy one is tried again after a minute, one at its daily limit tomorrow.");
         }
-        throw failure;
+        throw summarize(failures, skipped);
+    }
+
+    /**
+     * Settings problems are left out unless there is nothing else. A failure that smaller pieces would solve decides
+     * the reason, as the caller can act on it whatever happened with the others.
+     */
+    private static LlmException summarize(List<LlmException> failures, List<LlmProvider> skipped) {
+        List<LlmException> told = failures.stream()
+                .filter(each -> each.getReason() != LlmException.Reason.CONFIGURATION).toList();
+        if (told.isEmpty()) {
+            told = failures;
+        }
+        LlmException main = told.stream().filter(LlmException::isSolvedBySplitting).findFirst().orElse(told.getFirst());
+        if (told.size() == 1 && skipped.isEmpty()) {
+            return main;
+        }
+        String message = told.stream().map(each -> each.getMessage().replaceAll("[.\\s]+$", "")).distinct().collect(Collectors.joining(". "));
+        String paused = skipped.isEmpty() ? "" : ". Not asked, as it failed or reached its limit earlier: "
+                + skipped.stream().map(LlmProvider::name).collect(Collectors.joining(", "));
+        return new LlmException(main.getReason(), message + paused, main);
     }
 
     @Override

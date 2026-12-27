@@ -72,7 +72,7 @@ class PreviewedDocumentIntegrationTest {
                 .andExpect(status().isOk());
         String picture = "data:image/png;base64," + Base64.getEncoder().encodeToString(TestDocuments.pngBytes(4, 4));
         Map<String, Object> first = Map.of("role", "Java", "topic", "Core Java", "subtopic", "Maps",
-                "questionHtml", "<p>What is a LinkedHashMap?</p>",
+                "questionHtml", "<p>What is a LinkedHashMap?</p>", "originalQuestionHtml", "<p>linkedhashmap order</p>",
                 "answerHtml", "<table><tbody><tr><td>ordered</td></tr></tbody></table><p><img src=\"" + picture + "\"></p>");
         String body = objectMapper.writeValueAsString(Map.of("questions", List.of(first, first)));
 
@@ -86,6 +86,13 @@ class PreviewedDocumentIntegrationTest {
                 .andExpect(jsonPath("$[0].questions[0].answerHtml", containsString("/api/v1/media/")));
         mvc.perform(post("/api/v1/admin/catalog/documents/questions").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(jsonPath("$.saved").value(0));
+        // The same document worded another way by the AI is still a repeat, by its own wording.
+        Map<String, Object> reworded = new java.util.HashMap<>(first);
+        reworded.put("questionHtml", "<p>In which order does a LinkedHashMap iterate over its entries?</p>");
+        mvc.perform(post("/api/v1/admin/catalog/documents/questions").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("questions", List.of(reworded)))))
+                .andExpect(jsonPath("$.saved").value(0))
+                .andExpect(jsonPath("$.duplicates").value(1));
         // Read again, the document's own wording differs from the saved one, but the clearer wording gives it away.
         String again = "{\"fileName\":\"a.docx\",\"hash\":\"" + "1".repeat(64) + "\",\"questions\":[\"linked map??\"],";
         mvc.perform(post("/api/v1/admin/catalog/documents/previewed?keep=false").contentType(MediaType.APPLICATION_JSON)

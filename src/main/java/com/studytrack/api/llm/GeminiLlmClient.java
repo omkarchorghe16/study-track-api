@@ -80,7 +80,7 @@ public class GeminiLlmClient implements LlmClient {
         }
         Candidate candidate = response.candidates().getFirst();
         if ("MAX_TOKENS".equals(candidate.finishReason())) {
-            throw new LlmException(LlmException.Reason.TRUNCATED, "The answer was cut off at the output token limit");
+            throw new LlmException(LlmException.Reason.TRUNCATED, NAME + "'s answer was cut off at its output token limit");
         }
         if (!"STOP".equals(candidate.finishReason()) || candidate.content() == null || candidate.content().parts() == null) {
             throw new LlmException(LlmException.Reason.REFUSED, "The model declined to answer");

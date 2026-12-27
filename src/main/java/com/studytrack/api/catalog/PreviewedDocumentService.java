@@ -82,8 +82,7 @@ public class PreviewedDocumentService {
 
     /** Looks for both wordings: the catalog holds the clearer one of questions saved from a document. */
     private List<Duplicate> findDuplicates(long userId, String hash, List<String> questions, List<String> clearer) {
-        QuestionDuplicates catalog = new QuestionDuplicates(
-                jdbcTemplate.queryForList("SELECT question FROM study_track.catalog_questions", String.class));
+        QuestionDuplicates catalog = QuestionDuplicates.ofCatalog(jdbcTemplate);
         // The same file read again is told apart by its hash, so it is left out here.
         Map<String, List<String>> byFile = new LinkedHashMap<>();
         jdbcTemplate.query("""
@@ -103,10 +102,7 @@ public class PreviewedDocumentService {
                 continue;
             }
             String clear = clearer.get(index);
-            boolean repeated = thisFile.repeats(question) || thisFile.repeats(clear);
-            thisFile.addIfNew(question);
-            thisFile.addIfNew(clear);
-            if (repeated) {
+            if (!thisFile.addIfNew(question, clear)) {
                 found.add(new Duplicate(index, "earlier in this file", true));
             } else if (catalog.repeats(question) || catalog.repeats(clear)) {
                 found.add(new Duplicate(index, "the catalog", true));

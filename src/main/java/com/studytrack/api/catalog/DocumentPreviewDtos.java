@@ -47,9 +47,13 @@ public final class DocumentPreviewDtos {
     public record DuplicateReport(List<Duplicate> duplicates) {
     }
 
-    /** One question to save under a role's topic; a missing subtopic or topic is added to await approval. */
+    /**
+     * One question to save under a role's topic; a missing subtopic or topic is added to await approval.
+     * {@code originalQuestionHtml} is the document's wording when {@code questionHtml} has a clearer one.
+     */
     public record ImportedQuestion(@NotBlank @Size(max = 200) String role, @NotBlank @Size(max = 200) String topic,
-                                   @Size(max = 200) String subtopic, @NotBlank String questionHtml, String answerHtml) {
+                                   @Size(max = 200) String subtopic, @NotBlank String questionHtml, String originalQuestionHtml,
+                                   String answerHtml) {
     }
 
     public record SaveRequest(@NotNull @Size(min = 1, max = 100) List<@NotNull @Valid ImportedQuestion> questions) {

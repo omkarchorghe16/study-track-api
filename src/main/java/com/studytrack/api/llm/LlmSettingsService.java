@@ -154,6 +154,14 @@ public class LlmSettingsService {
                 .orElseGet(() -> llmProperties.maxChunkTokens(provider));
     }
 
+    /** Largest chunk for the provider a call would ask first now, leaving out paused ones. */
+    public int nextMaxChunkTokens(LlmConnectionSettings connection) {
+        return listChain(connection).stream().map(LlmConnectionSettings::provider)
+                .filter(provider -> !pauses.isPaused(provider)).findFirst()
+                .map(llmProperties::maxChunkTokens)
+                .orElseGet(() -> llmProperties.maxChunkTokens(connection.provider()));
+    }
+
     /**
      * The configured order, without providers that are switched off or have no key, using {@code saved} for its own
      * provider. A saved provider outside the order comes last. With no usable provider it is {@code saved} alone, which

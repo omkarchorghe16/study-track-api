@@ -7,20 +7,24 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Providers that failed today (limit used up, unreachable, server or key error) and are not called again until
- * tomorrow. Kept in memory, so a restart tries them again, and so does saving the provider switches.
+ * Providers that failed and are not called for a while: until tomorrow when the day's limit is used up or the key or
+ * model is wrong, else (busy, unreachable) for a minute. Kept in memory, so a restart tries them again, and so
+ * does saving the provider switches.
  */
 @Component
 class LlmProviderPauses {
+    static final Duration SHORT_PAUSE = Duration.ofMinutes(1);
     private static final Logger log = LoggerFactory.getLogger(LlmProviderPauses.class);
 
-    private final Map<LlmProvider, LocalDate> pausedOn = new ConcurrentHashMap<>();
+    private final Map<LlmProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
     private final boolean on;
     private final Clock clock;
 
@@ -36,18 +40,24 @@ class LlmProviderPauses {
     }
 
     boolean isPaused(LlmProvider provider) {
-        return LocalDate.now(clock).equals(pausedOn.get(provider));
+        Instant until = pausedUntil.get(provider);
+        return until != null && clock.instant().isBefore(until);
     }
 
     /** Failures that concern only one prompt or request leave the provider in use. */
-    void record(LlmProvider provider, LlmException.Reason reason) {
-        if (on && (reason == LlmException.Reason.UNAVAILABLE || reason == LlmException.Reason.CONFIGURATION)) {
-            pausedOn.put(provider, LocalDate.now(clock));
-            log.warn("AI provider paused for the rest of the day: provider={}", provider);
+    void record(LlmProvider provider, LlmException failure) {
+        boolean configuration = failure.getReason() == LlmException.Reason.CONFIGURATION;
+        if (!on || !configuration && failure.getReason() != LlmException.Reason.UNAVAILABLE) {
+            return;
         }
+        Instant until = configuration || failure.isDayLimit()
+                ? LocalDate.now(clock).plusDays(1).atStartOfDay(clock.getZone()).toInstant()
+                : clock.instant().plus(SHORT_PAUSE);
+        pausedUntil.put(provider, until);
+        log.warn("AI provider paused: provider={} until={} dayLimit={}", provider, until, failure.isDayLimit());
     }
 
     void clear() {
-        pausedOn.clear();
+        pausedUntil.clear();
     }
 }

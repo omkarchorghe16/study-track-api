@@ -59,31 +59,31 @@ public class DocumentQuestionSaveService {
     @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
     public SaveResult save(List<ImportedQuestion> questions) {
         currentUser.requireAdmin();
-        QuestionDuplicates known = new QuestionDuplicates(
-                jdbcTemplate.queryForList("SELECT question FROM study_track.catalog_questions", String.class));
+        QuestionDuplicates known = QuestionDuplicates.ofCatalog(jdbcTemplate);
         List<CatalogTrackEntity> tracks = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc();
         List<String> rejected = new ArrayList<>();
         int saved = 0;
         int duplicates = 0;
         for (ImportedQuestion each : questions) {
             String text = HtmlText.of(each.questionHtml());
+            String original = HtmlText.of(each.originalQuestionHtml());
             Optional<CatalogTrackEntity> track = tracks.stream()
                     .filter(candidate -> candidate.getName().equalsIgnoreCase(each.role().strip())).findFirst();
             if (text.isBlank() || text.length() > LONGEST_QUESTION) {
                 rejected.add((text.isBlank() ? "A question with no text" : "Too long: " + text.substring(0, 80) + "…"));
             } else if (track.isEmpty()) {
                 rejected.add("No such role: " + each.role());
-            } else if (!known.addIfNew(text)) {
+            } else if (!known.addIfNew(text, original.isBlank() ? text : original)) {
                 duplicates++;
             } else {
-                save(track.get().getId(), each, text);
+                save(track.get().getId(), each, text, original.isBlank() ? null : original);
                 saved++;
             }
         }
         return new SaveResult(saved, duplicates, rejected);
     }
 
-    private void save(Long trackId, ImportedQuestion each, String text) {
+    private void save(Long trackId, ImportedQuestion each, String text, String original) {
         Long subtopicId = findOrAddSubtopic(findOrAddTopic(trackId, each.topic().strip()), each.subtopic());
         String questionHtml = store(each.questionHtml());
         String answerHtml = store(each.answerHtml());
@@ -93,6 +93,7 @@ public class DocumentQuestionSaveService {
                 answer.length() > LONGEST_ANSWER ? answer.substring(0, LONGEST_ANSWER) : answer, Difficulty.MEDIUM, order);
         question.describeDraft(QuestionType.THEORY, null, null, null, null, SOURCE);
         question.keepFormatting(questionHtml, answerHtml);
+        question.keepSourceWording(original);
         catalogQuestionRepository.save(question);
     }
 

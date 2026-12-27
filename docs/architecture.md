@@ -131,7 +131,7 @@ flowchart TD
   on -->|yes| left{Calls left today?}
   left -->|no| e429[429, with a message]
   left -->|yes| next[Next provider: Gemini, Groq,<br/>Anthropic, OpenAI]
-  next --> usable{Has a key, switched on,<br/>not paused today?}
+  next --> usable{Has a key, switched on,<br/>not paused?}
   usable -->|no| more{Another one left?}
   usable -->|yes| asked[Ask it]
   asked -->|answer| save[Check and save]
@@ -140,9 +140,11 @@ flowchart TD
   more -->|no| e424[Error, with a safe message]
 ```
 
-`AiGuard` does the first two checks and counts the call; `FallbackLlmClient` goes through the providers. A provider that
-fails or reaches its limit is paused for the day, in memory, so a restart tries it again. A bad answer to one prompt does
-not pause it.
+`AiGuard` does the first two checks and counts the call; `FallbackLlmClient` goes through the providers. A busy or
+unreachable provider is paused for a minute; one at its daily limit, or with a wrong key or model, for the day. This is
+in memory, so a restart tries it again. A bad answer to one prompt does not pause it. When all fail, the error says what
+happened with each. Reading a document sends smaller pieces when Groq is next, and halves a piece whose answer was cut
+off or unusable (at most three times).
 
 ## Metrics of our own
 
@@ -151,7 +153,7 @@ Read at `/actuator/prometheus` and drawn on the Grafana dashboard. No tag holds 
 | Metric | Tags | Says |
 |---|---|---|
 | `ai.calls` (timer) | `provider`, `result`: success or the reason it failed | Calls, failures, fallbacks and time per provider |
-| `ai.provider.paused` (gauge) | `provider` | 1 while the provider is paused for the day |
+| `ai.provider.paused` (gauge) | `provider` | 1 while the provider is paused |
 | `study.jobs` (timer) | `kind`: import, role_writing, explanation_prefill; `result`: completed, failed, stopped | Background jobs and how long they take |
 
 ## Decisions

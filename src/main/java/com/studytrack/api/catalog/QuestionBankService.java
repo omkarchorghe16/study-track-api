@@ -17,7 +17,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Takes questions written outside the app. Admin only. They are published at once, only under subtopics that exist (a
@@ -124,7 +126,8 @@ public class QuestionBankService {
                     .map(CatalogSubtopicEntity::getId).toList();
             return new QuestionDuplicates(catalogQuestionRepository
                     .findByCatalogSubtopicIdInOrderBySortOrderAscIdAsc(ids).stream()
-                    .map(CatalogQuestionEntity::getQuestion).toList());
+                    .flatMap(each -> Stream.of(each.getQuestion(), each.getSourceQuestion()))
+                    .filter(Objects::nonNull).toList());
         }
     }
 

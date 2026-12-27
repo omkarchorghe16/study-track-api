@@ -5,6 +5,7 @@ import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -78,6 +79,39 @@ class GroqLlmClientTest {
         assertTrue(failure.getMessage().startsWith("Groq is busy or failing (HTTP 429)"));
         assertEquals(GroqLlmClient.MAX_RATE_LIMIT_WAITS, waits.size());
         assertEquals(Duration.ofSeconds(30), waits.getFirst());
+    }
+
+    @Test
+    void aDayLimitAndATooLargeRequestAreToldApart() {
+        RestClient.Builder builder = groqBuilder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo(CHAT_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, "600").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"error\":{\"message\":\"Rate limit reached on tokens per day (TPD)\"}}"));
+        server.expect(requestTo(CHAT_URL)).andRespond(withStatus(HttpStatusCode.valueOf(413)));
+        GroqLlmClient client = new GroqLlmClient(builder.build(), MODEL, 4000, wait -> { });
+
+        LlmException dayLimit = assertThrows(LlmException.class, () -> client.extract(request));
+        LlmException tooLarge = assertThrows(LlmException.class, () -> client.extract(request));
+
+        assertTrue(dayLimit.isDayLimit());
+        assertFalse(dayLimit.isRetryable());
+        assertTrue(tooLarge.isSolvedBySplitting());
+    }
+
+    @Test
+    void onlyASimpleRequestAsksForLittleThinking() {
+        RestClient.Builder builder = groqBuilder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(jsonPath("$.reasoning_effort").value("low"))
+                .andRespond(withSuccess(ANSWER, MediaType.APPLICATION_JSON));
+        server.expect(jsonPath("$.reasoning_effort").doesNotExist())
+                .andRespond(withSuccess(ANSWER, MediaType.APPLICATION_JSON));
+        GroqLlmClient client = new GroqLlmClient(builder.build(), MODEL, 4000, wait -> { });
+
+        client.extract(new LlmExtractionRequest("s", "u", request.outputSchema(), null, null, true));
+        client.extract(request);
+        server.verify();
     }
 
     @Test

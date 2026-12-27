@@ -28,7 +28,14 @@ final class QuestionNumbers {
     private static final Pattern NUMBER = Pattern.compile("^" + SPACE + "(?:" + MARKS + SPACE + ")*(?:"
             + LABELLED + "|" + PLAIN + ")?" + SPACE);
 
+    private static final Pattern LABEL = Pattern.compile("^" + SPACE + "(?:" + MARKS + SPACE + ")*" + LABELLED);
+
     private QuestionNumbers() {
+    }
+
+    /** Whether the text starts like a question of a list: "Q12.", "*Q3)", "Question 5". */
+    static boolean isLabelled(String text) {
+        return LABEL.matcher(text).find();
     }
 
     static String strip(String html) {

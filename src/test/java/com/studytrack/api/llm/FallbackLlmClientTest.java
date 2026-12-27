@@ -63,21 +63,56 @@ class FallbackLlmClientTest {
     }
 
     @Test
-    void aProviderThatFailedIsNotCalledAgainUntilTheNextDay() {
+    void aProviderAtItsDayLimitIsNotCalledAgainUntilTheNextDay() {
         fake.answerWith(request -> {
             if (fake.getCreatedFor().getLast().equals(GEMINI)) {
-                throw new LlmException(LlmException.Reason.UNAVAILABLE, "quota used up");
+                throw LlmException.dayLimitReached("quota used up", null);
             }
             return "answer";
         });
 
         client.extract(REQUEST);
+        clock.now = clock.now.plus(Duration.ofHours(1));
         client.extract(REQUEST);
         assertEquals(List.of(GEMINI, GROQ, GROQ), fake.getCreatedFor());
 
         clock.now = clock.now.plus(Duration.ofDays(1));
         client.extract(REQUEST);
         assertEquals(List.of(GEMINI, GROQ, GROQ, GEMINI, GROQ), fake.getCreatedFor());
+    }
+
+    @Test
+    void aBusyProviderIsAskedAgainAfterAFewMinutes() {
+        fake.answerWith(request -> {
+            if (fake.getCreatedFor().size() == 1) {
+                throw new LlmException(LlmException.Reason.UNAVAILABLE, "busy");
+            }
+            return "answer";
+        });
+
+        client.extract(REQUEST);
+        client.extract(REQUEST);
+        clock.now = clock.now.plus(LlmProviderPauses.SHORT_PAUSE);
+        client.extract(REQUEST);
+
+        assertEquals(List.of(GEMINI, GROQ, GROQ, GEMINI), fake.getCreatedFor());
+    }
+
+    @Test
+    void theErrorSaysWhatHappenedWithEachAndThatSmallerPiecesCanHelp() {
+        fake.answerWith(request -> {
+            throw fake.getCreatedFor().getLast().equals(GEMINI)
+                    ? LlmException.dayLimitReached("Gemini has reached its limit for today", null)
+                    : new LlmException(LlmException.Reason.TRUNCATED, "Groq's answer was cut off");
+        });
+
+        LlmException both = assertThrows(LlmException.class, () -> client.extract(REQUEST));
+        LlmException groqOnly = assertThrows(LlmException.class, () -> client.extract(REQUEST));
+
+        assertEquals("Gemini has reached its limit for today. Groq's answer was cut off", both.getMessage());
+        assertTrue(both.isSolvedBySplitting());
+        assertEquals("Groq's answer was cut off. Not asked, as it failed or reached its limit earlier: GEMINI",
+                groqOnly.getMessage());
     }
 
     @Test

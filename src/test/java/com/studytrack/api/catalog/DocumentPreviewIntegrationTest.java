@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.llm.FakeLlmClientFactory;
+import com.studytrack.api.llm.LlmException;
 import com.studytrack.api.support.TestDocuments;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,14 +80,66 @@ class DocumentPreviewIntegrationTest {
     }
 
     @Test
-    void putsCodeInACodeBoxAndKeepsTextTheAiLeftOut() throws Exception {
+    void asksAgainInHalvesWhenTheAnswerIsCutOff() throws Exception {
+        List<String> lines = new java.util.ArrayList<>();
+        for (int number = 0; number < 8; number++) {
+            lines.add("What is part " + number + "?");
+        }
+        llm.answerWith(request -> {
+            List<Integer> shown = java.util.regex.Pattern.compile("(?m)^\\[(\\d+)]").matcher(request.userPrompt())
+                    .results().map(found -> Integer.valueOf(found.group(1))).toList();
+            if (shown.size() > 4) {
+                throw new LlmException(LlmException.Reason.TRUNCATED, "cut off");
+            }
+            return "{\"items\":[" + shown.stream().map(number -> "{\"question\":[" + number
+                            + "],\"answer\":[],\"code\":[],\"topic\":\"T\",\"subtopic\":\"S\"}")
+                    .collect(java.util.stream.Collectors.joining(",")) + "]}";
+        });
+        MockMultipartFile pdf = new MockMultipartFile("file", "notes.pdf", "application/pdf", TestDocuments.pdfWithPages(lines));
+
+        mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(pdf))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts").value(1))
+                .andExpect(jsonPath("$.items.length()").value(8))
+                .andExpect(jsonPath("$.items[7].questionHtml").value("<p>What is part 7?</p>"));
+    }
+
+    @Test
+    void givesUpWhenEvenSmallPiecesAreCutOff() throws Exception {
+        llm.answerWith(request -> {
+            throw new LlmException(LlmException.Reason.TRUNCATED, "Groq's answer was cut off");
+        });
+
+        mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(document()))
+                .andExpect(status().isFailedDependency());
+        assertTrue(llm.getRequests().size() <= 4, "calls: " + llm.getRequests().size());
+    }
+
+    @Test
+    void takesTheTextBelowAQuestionAsTheAnswerTheAiLeftOut() throws Exception {
+        llm.answerWith(request -> """
+                {"items":[{"question":[0],"answer":[],"code":[],"topic":"T","subtopic":"S"},
+                {"question":[3],"answer":[4],"code":[],"topic":"T","subtopic":"S"}]}""");
+        MockMultipartFile pdf = new MockMultipartFile("file", "notes.pdf", "application/pdf", TestDocuments.pdfWithPages(
+                List.of("What is a map?", "It stores keys.", "Is this lost?", "What is a set?", "Unique values.")));
+
+        mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(pdf))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].answerHtml").value("<p>It stores keys.</p>"))
+                .andExpect(jsonPath("$.items[1].answerHtml").value("<p>Unique values.</p>"))
+                .andExpect(jsonPath("$.items[2].topic").doesNotExist())
+                .andExpect(jsonPath("$.items[2].answerHtml").value("<p>Is this lost?</p>"));
+    }
+
+    @Test
+    void putsCodeInACodeBoxAndThePictureBelowInTheAnswer() throws Exception {
         llm.answerWith(request -> """
                 {"items":[{"question":[1],"answer":[],"code":[1],"topic":"Preview topic","subtopic":""}]}""");
 
         String body = mvc.perform(multipart("/api/v1/admin/catalog/documents/preview").file(document()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(2))
-                .andExpect(jsonPath("$.items[1].topic").doesNotExist())
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].answerHtml", org.hamcrest.Matchers.containsString("data:image/png")))
                 .andReturn().getResponse().getContentAsString();
 
         assertTrue(body.contains("<pre><code>What is a map?</code></pre>"), body);

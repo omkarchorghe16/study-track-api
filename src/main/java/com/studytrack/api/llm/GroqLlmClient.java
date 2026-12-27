@@ -2,6 +2,7 @@ package com.studytrack.api.llm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.studytrack.api.llm.LlmDtos.LlmConnectionCheck;
+import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -54,6 +55,12 @@ public class GroqLlmClient extends OpenAiLlmClient {
     GroqLlmClient(RestClient restClient, String model, int maxOutputTokens, RateLimitPause rateLimitPause) {
         super(restClient, "Groq", model, maxOutputTokens);
         this.rateLimitPause = rateLimitPause;
+    }
+
+    /** Only the gpt-oss models take the setting. */
+    @Override
+    protected String reasoningEffort(LlmExtractionRequest request) {
+        return request.simple() && getModel().startsWith("openai/gpt-oss") ? "low" : null;
     }
 
     @Override

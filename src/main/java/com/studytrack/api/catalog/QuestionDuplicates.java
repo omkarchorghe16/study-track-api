@@ -1,5 +1,7 @@
 package com.studytrack.api.catalog;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -22,6 +24,23 @@ final class QuestionDuplicates {
 
     QuestionDuplicates(List<String> existing) {
         existing.forEach(this::remember);
+    }
+
+    /** Every question of the catalog, in its own wording and in that of the document it was read from. */
+    static QuestionDuplicates ofCatalog(JdbcTemplate jdbcTemplate) {
+        return new QuestionDuplicates(jdbcTemplate.queryForList("""
+                SELECT question FROM study_track.catalog_questions
+                UNION ALL
+                SELECT source_question FROM study_track.catalog_questions WHERE source_question IS NOT NULL""",
+                String.class));
+    }
+
+    /** Keeps both wordings of one question; false when either repeats a question kept before. */
+    boolean addIfNew(String question, String otherWording) {
+        boolean repeated = repeats(question) || repeats(otherWording);
+        remember(question);
+        remember(otherWording);
+        return !repeated;
     }
 
     /** Keeps the question and returns true, unless it repeats one kept before. */

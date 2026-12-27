@@ -8,7 +8,7 @@ import java.time.Duration;
 import java.util.Locale;
 
 /**
- * Calls to each AI provider with their result and duration, and which providers are paused for the day. A call that
+ * Calls to each AI provider with their result and duration, and which providers are paused. A call that
  * falls back counts once for every provider asked.
  */
 @Component

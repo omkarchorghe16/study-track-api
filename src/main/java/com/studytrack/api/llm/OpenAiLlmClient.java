@@ -1,6 +1,7 @@
 package com.studytrack.api.llm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.studytrack.api.llm.LlmDtos.LlmConnectionCheck;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
@@ -36,11 +37,13 @@ public class OpenAiLlmClient implements LlmClient {
         this.maxOutputTokens = maxOutputTokens;
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     record ChatRequest(
             String model,
             List<ChatMessage> messages,
             @JsonProperty("max_completion_tokens") int maxCompletionTokens,
-            @JsonProperty("response_format") ResponseFormat responseFormat) {
+            @JsonProperty("response_format") ResponseFormat responseFormat,
+            @JsonProperty("reasoning_effort") String reasoningEffort) {
     }
 
     record ChatMessage(String role, String content) {
@@ -79,7 +82,7 @@ public class OpenAiLlmClient implements LlmClient {
             messages.add(new ChatMessage("user", request.correction()));
         }
         ChatRequest body = new ChatRequest(model, messages, maxOutputTokens,
-                new ResponseFormat("json_schema", new JsonSchema("study_items", true, request.outputSchema())));
+                new ResponseFormat("json_schema", new JsonSchema("study_items", true, request.outputSchema())), reasoningEffort(request));
         ChatResponse response;
         try {
             response = sendChatRequest(body);
@@ -96,12 +99,17 @@ public class OpenAiLlmClient implements LlmClient {
         }
         if ("length".equals(choice.finishReason())) {
             throw new LlmException(LlmException.Reason.TRUNCATED,
-                    "The answer for this part was cut off at the output token limit");
+                    providerName + "'s answer was cut off at its output token limit");
         }
         long inputTokens = response.usage() == null ? 0 : response.usage().promptTokens();
         long outputTokens = response.usage() == null ? 0 : response.usage().completionTokens();
         String text = choice.message().content() == null ? "" : choice.message().content();
         return new LlmExtractionResult(text, inputTokens, outputTokens);
+    }
+
+    /** How much the model should think, or null to leave it to the model. Thinking uses up output tokens. */
+    protected String reasoningEffort(LlmExtractionRequest request) {
+        return null;
     }
 
     /** One Chat Completions call; HTTP failures surface as {@link RestClientException}. */

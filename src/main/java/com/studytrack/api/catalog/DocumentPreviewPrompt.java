@@ -69,7 +69,7 @@ final class DocumentPreviewPrompt {
                 <document>
                 %s
                 </document>""".formatted(existingTopics, numberedBlocks);
-        return new LlmExtractionRequest(SYSTEM_PROMPT, userPrompt, OUTPUT_SCHEMA, null, null);
+        return new LlmExtractionRequest(SYSTEM_PROMPT, userPrompt, OUTPUT_SCHEMA, null, null, true);
     }
 
     private static Map<String, Object> readSchema() {
