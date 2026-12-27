@@ -7,7 +7,7 @@ This document describes, for every endpoint, its request/response contract, erro
 database tables it reads or writes. Endpoints from later phases are listed in `docs/BUILD_PLAN.md`
 section 4 and move here as they are built.
 
-Imports, LLM settings, the catalog and explanations (sections 11–14) are in
+Imports, LLM settings, the catalog and explanations (sections 11–15) are in
 [`API_ENDPOINTS_IMPORTS_AND_AI.md`](API_ENDPOINTS_IMPORTS_AND_AI.md).
 
 Only an admin may edit, move or delete topics, subtopics and questions (`403` otherwise); a note stays its owner's to change.
@@ -38,6 +38,8 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/admin/catalog/documents/previewed` | Admin only: record a file that was read and get its repeated questions; adds no question. Repeats are looked for in the document's wording and in `clearer`, the AI's. `?keep=false` stores nothing |
 | POST | `/api/v1/admin/catalog/documents/questions` | Admin only: save questions read from a document, to await approval, leaving out catalog duplicates |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
+| GET, POST | `/api/v1/topics/{id}/lesson?subtopicId=` | The AI explanation of a subtopic, or without `subtopicId` of the topic (GET never calls the AI); POST writes it when none is saved, and with `rewrite=true` (admin) again |
+| GET, PUT | `/api/v1/admin/ai/prompts`, `.../{key}` | Admin only: the prompts kept in the database, and changing one (`{content}`, 20 to 8000 characters) |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
 | PUT, DELETE | `/api/v1/admin/catalog/topics/{id}` | Admin only: rename (`{name}`, your copy too) or delete a catalog topic (`409` name taken); copies people have are kept |
@@ -141,6 +143,8 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `catalog_subtopics` | Shared subtopic tree of a catalog topic | `id`, `catalog_topic_id` → `catalog_topics` ON DELETE CASCADE, `parent_id` → `catalog_subtopics` ON DELETE CASCADE, `name` ≤200, `sort_order` | `CatalogSubtopicEntity` |
 | `catalog_questions` | Starter questions and answers under a catalog subtopic (V15), plain text | `id`, `catalog_subtopic_id` → `catalog_subtopics` ON DELETE CASCADE, `question` ≤1000, `answer`, `difficulty` (`EASY`/`MEDIUM`/`HARD`), `sort_order` | `CatalogQuestionEntity` |
 | `shared_explanations` | AI-written detailed explanation of a question, shared by all users (V17; replaces V16's per-user `question_explanations`) | `id`, `explanation_key` (SHA-256 of topic name + question text) UNIQUE, `content` (JSON text), `llm_provider`, `llm_model`, `created_at`, `updated_at` | `SharedExplanationEntity` |
+| `shared_lessons` | AI-written explanation of a topic or subtopic, shared by all users (V43) | `id`, `lesson_key` (SHA-256 of topic and subtopic names) UNIQUE, `content` (JSON text), `llm_provider`, `llm_model`, `created_at`, `updated_at` | `SharedLessonEntity` |
+| `ai_prompts` | Prompts an admin can change, one row per use, added by migrations (V43) | `prompt_key` (primary key), `name`, `description`, `content` ≤8000, `updated_at` | plain SQL (`AiPromptRepository`) |
 | `flashcard_reviews` | One row per flashcard rating | `id`, `user_id`, `question_id` → `questions` ON DELETE CASCADE, `result` (`AGAIN`/`HARD`/`GOOD`/`EASY`), `reviewed_at` | `ReviewLogEntity` |
 | `resume_points` | "Continue where you left off", per topic | `id`, `user_id`, `topic_id` → `topics` ON DELETE CASCADE, `last_subtopic_id` → `subtopics` ON DELETE SET NULL, `last_question_id` → `questions` ON DELETE SET NULL, `updated_at`; UNIQUE(`user_id`,`topic_id`) | `StudySessionEntity` |
 | `media_files` | Uploaded images and import documents | `id`, `user_id` → `users`, `question_id` → `questions` ON DELETE SET NULL (null = not used by a question yet, or a document), `original_name` ≤255, `content_type`, `size_bytes` >0, `storage_key` UNIQUE (`yyyy/MM/<uuid>.<ext>` under `app.media.storage-dir`), `width`, `height`, `alt_text` ≤500, `created_at` | `MediaFileEntity` |

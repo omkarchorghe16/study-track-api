@@ -126,6 +126,38 @@
         },
         "type" : "object"
       },
+      "AiPromptRequest" : {
+        "properties" : {
+          "content" : {
+            "maxLength" : 8000,
+            "minLength" : 20,
+            "type" : "string"
+          }
+        },
+        "required" : [ "content" ],
+        "type" : "object"
+      },
+      "AiPromptResponse" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AnswerRequest" : {
         "properties" : {
           "chosenOption" : {
@@ -1333,7 +1365,7 @@
             "type" : "boolean"
           },
           "feature" : {
-            "enum" : [ "EXPLANATIONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT", "ROLES" ],
+            "enum" : [ "EXPLANATIONS", "LESSONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT", "ROLES" ],
             "type" : "string"
           },
           "label" : {
@@ -1797,6 +1829,106 @@
           },
           "updatedAt" : {
             "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LessonArrow" : {
+        "properties" : {
+          "from" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LessonContent" : {
+        "properties" : {
+          "sections" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LessonSection"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "LessonResponse" : {
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/LessonContent"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "topicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LessonSection" : {
+        "properties" : {
+          "arrows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LessonArrow"
+            },
+            "type" : "array"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "headers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "items" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "kind" : {
+            "enum" : [ "TEXT", "LIST", "STEPS", "TABLE", "CODE", "DIAGRAM" ],
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "rows" : {
+            "items" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "array"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "title" : {
             "type" : "string"
           }
         },
@@ -3389,7 +3521,7 @@
           "name" : "feature",
           "required" : true,
           "schema" : {
-            "enum" : [ "EXPLANATIONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT", "ROLES" ],
+            "enum" : [ "EXPLANATIONS", "LESSONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT", "ROLES" ],
             "type" : "string"
           }
         } ],
@@ -3410,6 +3542,76 @@
         },
         "summary" : "Switch an AI feature on or off",
         "tags" : [ "AI controls" ]
+      }
+    },
+    "/api/v1/admin/ai/prompts" : {
+      "get" : {
+        "operationId" : "listPrompts",
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AiPromptResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          }
+        },
+        "summary" : "Every prompt an admin can change",
+        "tags" : [ "AI prompts" ]
+      }
+    },
+    "/api/v1/admin/ai/prompts/{key}" : {
+      "put" : {
+        "description" : "Used from the next AI call on. Answers saved earlier stay as they are.",
+        "operationId" : "updatePrompt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AiPromptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiPromptResponse"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiPromptResponse"
+                }
+              }
+            },
+            "description" : "No such prompt"
+          }
+        },
+        "summary" : "Change a prompt's text",
+        "tags" : [ "AI prompts" ]
       }
     },
     "/api/v1/admin/ai/topics/{topicId}" : {
@@ -7837,6 +8039,116 @@
         "tags" : [ "Items" ]
       }
     },
+    "/api/v1/topics/{topicId}/lesson" : {
+      "get" : {
+        "description" : "Never calls the AI.",
+        "operationId" : "getLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subtopicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonResponse"
+                }
+              }
+            },
+            "description" : "No such topic or subtopic, or no lesson is saved yet"
+          }
+        },
+        "summary" : "Get the saved lesson of a subtopic, or without subtopicId of the topic",
+        "tags" : [ "Lessons" ]
+      },
+      "post" : {
+        "description" : "The AI follows the prompt SUBTOPIC_LESSON, which an admin can change. The lesson is saved and shared by all users. With rewrite (admin only) it is written again; the saved one stays when that fails.",
+        "operationId" : "findOrCreateLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subtopicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "rewrite",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonResponse"
+                }
+              }
+            },
+            "description" : "rewrite, and the current user is not an admin"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonResponse"
+                }
+              }
+            },
+            "description" : "No such topic or subtopic"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonResponse"
+                }
+              }
+            },
+            "description" : "AI is turned off, or the provider's API key is not set on the server"
+          },
+          "424" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonResponse"
+                }
+              }
+            },
+            "description" : "The provider failed or gave no usable lesson"
+          }
+        },
+        "summary" : "Get the lesson, writing it with the AI if none is saved",
+        "tags" : [ "Lessons" ]
+      }
+    },
     "/api/v1/topics/{topicId}/remove" : {
       "post" : {
         "description" : "Progress is kept; restore brings it back.",
@@ -7972,6 +8284,9 @@
     "description" : "Questions, notes, examples and diagrams inside a subtopic",
     "name" : "Items"
   }, {
+    "description" : "Instructions to the AI, kept in the database (admin only)",
+    "name" : "AI prompts"
+  }, {
     "description" : "The user's own files, kept to read again",
     "name" : "Documents"
   }, {
@@ -8001,6 +8316,9 @@
   }, {
     "description" : "Service identity and database connectivity",
     "name" : "Status"
+  }, {
+    "description" : "AI-written explanation of a topic or subtopic, to study before its questions; shared by all users",
+    "name" : "Lessons"
   }, {
     "description" : "The user the app acts as",
     "name" : "Users"

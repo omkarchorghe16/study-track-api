@@ -3,6 +3,7 @@ package com.studytrack.api.ai;
 /** The parts of the app that call an AI provider; each can be switched off. */
 public enum AiFeature {
     EXPLANATIONS("AI explanations"),
+    LESSONS("AI subtopic explanations"),
     CHAT("AI chat"),
     GRADING("AI grading of typed answers"),
     DRAFTS("AI question drafts"),

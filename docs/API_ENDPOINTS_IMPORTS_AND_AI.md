@@ -1,4 +1,4 @@
-# StudyTrack API — Imports, LLM settings, catalog and explanations
+# StudyTrack API — Imports, LLM settings, catalog, explanations and lessons
 
 Continues [`API_ENDPOINTS.md`](API_ENDPOINTS.md), which lists every endpoint and the error format.
 
@@ -179,3 +179,29 @@ A pre-filled explanation is found by every user's copy of the question, because 
 name + question text) that opening the copy looks up. A user who renamed the topic, or edited the question, simply
 gets the AI call on first open. Environment variables: `EXPLANATION_PREFILL_PAUSE`, `EXPLANATION_PREFILL_FAILURE_PAUSE`,
 `EXPLANATION_MAX_CONSECUTIVE_FAILURES`.
+
+## 15. Lessons and prompts (AI, shared)
+
+A lesson explains a subtopic, or a topic as a whole, to study before its questions. Like an explanation it is written
+once, when a learner asks, and shared by all users: it is found by the topic name and the subtopic names from the top
+down. A saved lesson is served even when AI is off. Table: `shared_lessons`.
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/v1/topics/{topicId}/lesson?subtopicId=` | The saved lesson `{topicId, subtopicId, content, provider, model, updatedAt}`; `404` when none is saved. Without `subtopicId`: the topic's. Never calls the AI |
+| `POST /api/v1/topics/{topicId}/lesson?subtopicId=&rewrite=` | The saved lesson, or one written now. `rewrite=true` (admin only, `403` otherwise) writes it again; the saved one stays if that fails. `409` AI off or no key, `424` the provider failed, `429` the daily limit |
+
+`content.sections` is a list in reading order; each has a `title`, a `kind` (`TEXT`, `LIST`, `STEPS`, `TABLE`, `CODE`,
+`DIAGRAM`), a `text` and the parts its kind uses. All of it is plain text. A diagram is a list of arrows between boxes
+named by their text; the app places the boxes.
+
+What the AI is told comes from two places. The prompt `SUBTOPIC_LESSON` in `ai_prompts` says what to cover and how, and an
+admin changes it in the app. The answer's format (`LessonPrompt`) is added by the code and cannot be changed there, so no
+prompt can break the page. A changed prompt is used from the next call on; saved lessons stay until they are rewritten.
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/v1/admin/ai/prompts` | Admin only: every prompt `{key, name, description, content, updatedAt}` |
+| `PUT /api/v1/admin/ai/prompts/{key}` | Admin only: `{content}`, 20 to 8000 characters; `404` for an unknown key |
+
+A new prompt is a row added by a migration and a constant in `AiPromptService`.

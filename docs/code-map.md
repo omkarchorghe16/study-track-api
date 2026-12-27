@@ -18,6 +18,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `CatalogWritingController` | `catalog` | `/admin/catalog/writing` | catalog_* |
 | `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/pending`, `/drafts/approve-all`, `/catalog/sync` | catalog_* |
 | `AiControlController` | `ai` | `/admin/ai` | app_settings, ai_usage, topics |
+| `AiPromptController` | `ai` | `/admin/ai/prompts` | ai_prompts |
 | `GradingController` | `grading` | `/items/{id}/grade` | none |
 | `ReportController` | `report` | `/items/{id}/reports`, `/admin/reports` | question_reports |
 | `PracticeController` | `practice` | `/practice`, `/practice/{id}`, `/answers/{itemId}`, `/finish` | practice_attempts, practice_answers |
@@ -25,6 +26,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `CatalogController` | `catalog` | `/catalog/*` | catalog_*, topics, subtopics, questions |
 | `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
+| `LessonController` | `lesson` | `/topics/{id}/lesson` | shared_lessons, ai_prompts |
 | `ImportController` | `importer` | `/imports/*` | import_jobs, import_drafts, media_files |
 | `ItemController` | `item` | `/items`, `/subtopics/{id}/items`, `/topics/{id}/items` | questions, tags, question_tags |
 | `LlmSettingsController` | `llm` | `/settings/llm`, `/settings/llm/providers`, `/settings/llm/usage` | llm_settings, llm_provider_switches, ai_provider_usage |
@@ -85,4 +87,5 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V39__add_catalog_question_source.sql` | The document's wording of a question saved in a clearer one, to spot repeats |
 | `V40__create_ai_provider_usage.sql` | Today's use and daily limit of each AI provider, one row each |
 | `V42__add_note_kind.sql` | A user's own notes are notes or to-do lists |
+| `V43__create_ai_prompts_and_lessons.sql` | Prompts an admin can change, and the AI's explanation of topics and subtopics |
 | `V41__add_ai_provider_last_failure.sql` | Why each AI provider last failed today: daily limit, busy or settings |

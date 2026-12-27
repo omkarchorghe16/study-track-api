@@ -60,6 +60,9 @@ and `content`, which many features use. There are no cycles, and `ArchitectureTe
 flowchart TD
   document --> catalog
   explanation --> catalog
+  lesson --> item
+  lesson --> llm
+  lesson --> ai
   catalog --> importer
   importer --> item
   importer --> llm
@@ -104,7 +107,9 @@ erDiagram
 
 The main tables only. The catalog is shared; everything else has a `user_id`, directly or through its parent. A role is
 a row in `catalog_tracks`, and each role has its own topics even when names repeat. Explanations (`shared_explanations`)
-are found by topic name and question text, so all copies of a question share one.
+are found by topic name and question text, so all copies of a question share one. Lessons (`shared_lessons`), the AI's
+explanation of a topic or subtopic, are shared the same way, by topic and subtopic names. Prompts an admin can change are
+in `ai_prompts`, one row per use; the answer's format stays in the code, because the app has to draw it.
 
 ## How content reaches a learner
 

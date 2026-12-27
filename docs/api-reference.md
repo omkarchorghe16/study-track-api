@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 144 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 148 endpoints. `*` marks a required parameter.
 
 ## AI controls
 
@@ -12,6 +12,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/v1/admin/ai/daily-limit` | Set the most AI calls allowed per day |  | DailyLimitRequest | 204 |
 | PUT | `/api/v1/admin/ai/features/{feature}` | Switch an AI feature on or off | feature* (path) | EnabledRequest | 204 |
 | PUT | `/api/v1/admin/ai/topics/{topicId}` | Switch AI on or off for one topic | topicId* (path) | EnabledRequest | 204 |
+
+## AI prompts
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/ai/prompts` | Every prompt an admin can change |  |  | 403 |
+| PUT | `/api/v1/admin/ai/prompts/{key}` | Change a prompt's text | key* (path) | AiPromptRequest | 403, 404 |
 
 ## Catalog
 
@@ -171,6 +178,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/v1/settings/llm/providers` | Switch AI providers on or off (admin) |  | LlmProviderSwitchesRequest | 200 |
 | POST | `/api/v1/settings/llm/test` | Test the LLM connection |  | LlmSettingsRequest | 200 |
 | GET | `/api/v1/settings/llm/usage` | Today's use of each AI provider (admin) |  |  | 403 |
+
+## Lessons
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/topics/{topicId}/lesson` | Get the saved lesson of a subtopic, or without subtopicId of the topic | topicId* (path), subtopicId (query) |  | 404 |
+| POST | `/api/v1/topics/{topicId}/lesson` | Get the lesson, writing it with the AI if none is saved | topicId* (path), subtopicId (query), rewrite (query) |  | 403, 404, 409, 424 |
 
 ## Media
 
