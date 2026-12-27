@@ -4,6 +4,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.llm.FakeLlmClientFactory;
 import com.studytrack.api.llm.LlmException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +64,12 @@ class CatalogExplanationPrefillIntegrationTest {
                         .file(new MockMultipartFile("file", "c.csv", "text/csv", CATALOG_CSV.getBytes(StandardCharsets.UTF_8))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.questionsAdded").value(3));
+    }
+
+    /** All test classes share one database, and they run in any order. */
+    @AfterEach
+    void makeTheUserAdminAgain() {
+        jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
     }
 
     @Test

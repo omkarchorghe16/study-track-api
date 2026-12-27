@@ -3,6 +3,7 @@ package com.studytrack.api.catalog;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.studytrack.api.catalog.CatalogDtos.CatalogImportResponse;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +61,12 @@ class CatalogIntegrationTest {
         jdbcTemplate.update("DELETE FROM study_track.catalog_tracks");
         jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
         jdbcTemplate.update("DELETE FROM study_track.users WHERE id <> 1");
+    }
+
+    /** All test classes share one database, and they run in any order. */
+    @AfterEach
+    void makeTheUserAdminAgain() {
+        jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.studytrack.api.catalog;
 
 import com.studytrack.api.llm.FakeLlmClientFactory;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,12 @@ class QuestionBankIntegrationTest {
                 + "VALUES (?, 'Collections', 1)", topicId);
         jdbc.update("INSERT INTO study_track.catalog_subtopics (catalog_topic_id, parent_id, name, sort_order) "
                 + "SELECT catalog_topic_id, id, 'Maps', 1 FROM study_track.catalog_subtopics");
+    }
+
+    /** All test classes share one database, and they run in any order. */
+    @AfterEach
+    void makeTheUserAdminAgain() {
+        jdbc.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
     }
 
     private ResultActions send(String json) throws Exception {

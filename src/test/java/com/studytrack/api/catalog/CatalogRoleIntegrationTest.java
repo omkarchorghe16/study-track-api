@@ -2,6 +2,7 @@ package com.studytrack.api.catalog;
 
 import com.studytrack.api.llm.FakeLlmClientFactory;
 import com.studytrack.api.llm.LlmException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,12 @@ class CatalogRoleIntegrationTest {
         jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
         jdbcTemplate.update("INSERT INTO study_track.catalog_tracks (name) VALUES ('Java Developer')");
         fakeLlm.reset();
+    }
+
+    /** All test classes share one database, and they run in any order. */
+    @AfterEach
+    void makeTheUserAdminAgain() {
+        jdbcTemplate.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
     }
 
     @Test
