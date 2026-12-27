@@ -49,7 +49,7 @@ public class LlmSettingsController {
     }
 
     @GetMapping("/usage")
-    @Operation(summary = "Today's use of each AI provider (admin)",
+    @Operation(summary = "Today's use of each AI model (admin)",
             description = "Counted by this app; each day replaces the one before. The daily limit and what is left "
                     + "are only known where the provider tells: Groq with every answer, Gemini once its limit is reached.")
     @ApiResponse(responseCode = "403", description = "The current user is not an admin")

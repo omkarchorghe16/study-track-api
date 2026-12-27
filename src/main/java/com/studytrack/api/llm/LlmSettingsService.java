@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The LLM each user imports with: their saved row in {@code llm_settings}, or the {@code app.llm}
@@ -61,17 +62,20 @@ public class LlmSettingsService {
         LlmConnectionSettings shown = findUsable(settings.connection());
         return new LlmSettingsResponse(shown.provider(), shown.model(), shown.baseUrl(), settings.enabled(),
                 saved.isPresent(), listProviders(),
-                listChain(settings.connection()).stream().map(LlmConnectionSettings::provider).toList());
+                listChain(settings.connection()).stream().map(LlmConnectionSettings::provider).distinct().toList());
     }
 
-    /** Admin only: what each provider was asked today, and its daily limit where the provider tells it. */
+    /** Admin only: what each model of each provider was asked today, and its daily limit where the provider tells it. */
     public List<LlmUsageResponse> listUsage() {
         currentUser.requireAdmin("see the AI usage");
-        return Arrays.stream(LlmProvider.values()).map(provider -> {
-            LlmUsage.Snapshot today = llmUsage.find(provider);
-            return new LlmUsageResponse(provider, today.requests(), today.failedRequests(), today.tokens(),
+        LlmConnectionSettings saved =
+                toImportSettings(llmSettingsRepository.findByUserId(currentUser.getUserId())).connection();
+        return Arrays.stream(LlmProvider.values()).flatMap(provider -> listModels(provider, saved)).map(connection -> {
+            LlmModel model = LlmModel.of(connection);
+            LlmUsage.Snapshot today = llmUsage.find(model);
+            return new LlmUsageResponse(model.provider(), model.name(), today.requests(), today.failedRequests(), today.tokens(),
                     today.dailyLimit(), today.remaining(), today.toldAt(),
-                    today.lastFailure(), today.lastFailedAt(), pauses.findPausedUntil(provider));
+                    today.lastFailure(), today.lastFailedAt(), pauses.findPausedUntil(model));
         }).toList();
     }
 
@@ -170,15 +174,15 @@ public class LlmSettingsService {
 
     /** Largest chunk for the provider a call would ask first now, leaving out paused ones. */
     public int nextMaxChunkTokens(LlmConnectionSettings connection) {
-        return listChain(connection).stream().map(LlmConnectionSettings::provider)
-                .filter(provider -> !pauses.isPaused(provider)).findFirst()
-                .map(llmProperties::maxChunkTokens)
+        return listChain(connection).stream()
+                .filter(each -> !pauses.isPaused(LlmModel.of(each))).findFirst()
+                .map(each -> llmProperties.maxChunkTokens(each.provider()))
                 .orElseGet(() -> llmProperties.maxChunkTokens(connection.provider()));
     }
 
     /**
-     * The configured order, without providers that are switched off or have no key, using {@code saved} for its own
-     * provider. A saved provider outside the order comes last. With no usable provider it is {@code saved} alone, which
+     * The configured order, without providers that are switched off or have no key, with every model of a provider before
+     * the next provider and {@code saved} first of its own. A saved provider outside the order comes last. With no usable provider it is {@code saved} alone, which
      * then reports why. Empty when that one is switched off too.
      */
     private List<LlmConnectionSettings> listChain(LlmConnectionSettings saved) {
@@ -188,7 +192,7 @@ public class LlmSettingsService {
                 .distinct()
                 .filter(provider -> !off.contains(provider))
                 .filter(provider -> !provider.isApiKeyRequired() || llmProperties.apiKey(provider) != null)
-                .map(provider -> provider == saved.provider() ? saved : defaultConnection(provider))
+                .flatMap(provider -> listModels(provider, saved))
                 .toList());
         if (!off.contains(saved.provider()) && (chain.isEmpty() || !order.contains(saved.provider()))) {
             chain.add(saved);
@@ -204,9 +208,15 @@ public class LlmSettingsService {
         return listChain(saved).stream().findFirst().orElse(saved);
     }
 
-    private LlmConnectionSettings defaultConnection(LlmProvider provider) {
-        return new LlmConnectionSettings(provider, llmProperties.defaultModel(provider),
-                llmProperties.defaultBaseUrl(provider));
+    /** The provider's configured models, after {@code saved} when that is one of this provider. */
+    private Stream<LlmConnectionSettings> listModels(LlmProvider provider, LlmConnectionSettings saved) {
+        boolean isSaved = provider == saved.provider();
+        String baseUrl = isSaved ? saved.baseUrl() : llmProperties.defaultBaseUrl(provider);
+        // A saved model replaces the default one, unless the provider has several to fall back to.
+        List<String> configured = llmProperties.models(provider);
+        Stream<LlmConnectionSettings> models = configured.stream().skip(isSaved && configured.size() == 1 ? 1 : 0)
+                .map(model -> new LlmConnectionSettings(provider, model, baseUrl));
+        return isSaved ? Stream.concat(Stream.of(saved), models).distinct() : models;
     }
 
     private static String describeSwitchedOff(LlmProvider provider) {

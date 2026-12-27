@@ -23,7 +23,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/catalog/tracks`, `/catalog/tracks/{id}/topics`, `/catalog/topics/{id}/subtopics` | Browse the shared catalog: tracks, their topics, a topic's subtopic tree |
 | POST | `/api/v1/catalog/topics/{id}/enroll` | Copy a catalog topic, its subtopic tree and its starter questions into the user's own topics |
 | GET | `/api/v1/catalog/template.csv` | Sample catalog CSV (`track,topic,subtopic_path`) |
-| GET, POST | `/api/v1/notes` | My notes (`kind` `NOTE`) and to-do lists (`TODO`); add one. `body` has one item per line, a finished one starts with `[x] ` |
+| GET, POST | `/api/v1/notes` | My notes (`kind` `NOTE`) and to-do lists (`TODO`); add one. `body` is plain text, `done` means the whole of it is completed |
 | PUT, DELETE | `/api/v1/notes/{id}` | Change (kind, title, body, done) or delete a note |
 | GET, POST | `/api/v1/documents` | My files with their topics; upload one (.docx, .pdf, .md, .txt, or .doc, which is converted to .docx by LibreOffice) |
 | GET, DELETE | `/api/v1/documents/{id}` | Read or delete a file |
@@ -136,7 +136,7 @@ Java class names are older than the V10 table names; the Entity column maps them
 | `subtopic_progress` | Old manual "mark complete"; no longer read (completion follows the done questions) | `id`, `user_id`, `subtopic_id` → `subtopics` ON DELETE CASCADE, `completed`, `completed_at`; UNIQUE(`user_id`,`subtopic_id`) | — |
 | `user_notes` | A user's own notes and to-do lists (V34, V42) | `user_id`, `kind` (`NOTE`, `TODO`), `title` ≤200, `body` ≤20000, `done` | `NoteEntity` |
 | `previewed_documents`, `previewed_questions` | Question files an admin had read and their questions (V37) | `user_id`, `file_name`, `content_hash` UNIQUE per user | `PreviewedDocumentService` |
-| `ai_provider_usage` | Today's requests, failures and tokens per AI provider and its daily limit (V40), and why it last failed (V41); overwritten each day | `provider` PK, `usage_date` | `LlmUsage` |
+| `ai_provider_usage` | Today's requests, failures and tokens per AI model and its daily limit (V40, per model since V44), and why it last failed (V41); overwritten each day | `provider` + `model` PK, `usage_date` | `LlmUsage` |
 | `documents`, `document_contents`, `document_topics` | A user's own files, their bytes (gzip when it saves a tenth) and topics (V33) | `user_id`, `file_name`, `file_type`, `size_bytes`, `stored_bytes`, `content_hash` UNIQUE per user | `DocumentEntity`, `DocumentContentEntity` |
 | `catalog_tracks` | Shared study tracks, e.g. "Full-Stack Java Developer" (V14) | `id`, `name` ≤120 UNIQUE, `description`, `sort_order`, `created_at` | `CatalogTrackEntity` |
 | `catalog_topics` | Shared topics of a track | `id`, `track_id` → `catalog_tracks` ON DELETE CASCADE, `name` ≤120 UNIQUE per track, `description`, `icon`, `sort_order` | `CatalogTopicEntity` |

@@ -57,7 +57,9 @@ class LlmProviderSwitchIntegrationTest {
     void everyProvidersUseIsListed() throws Exception {
         mvc.perform(get("/api/v1/settings/llm/usage"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(LlmProvider.values().length))
+                .andExpect(jsonPath("$.length()").value(LlmProvider.values().length + 3))
+                .andExpect(jsonPath("$[?(@.provider == 'GEMINI')].model").value(org.hamcrest.Matchers.contains(
+                        "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")))
                 .andExpect(jsonPath("$[0].requests").value(0))
                 .andExpect(jsonPath("$[0].dailyLimit").doesNotExist());
     }

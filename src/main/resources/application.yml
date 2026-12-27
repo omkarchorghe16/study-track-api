@@ -80,7 +80,8 @@ app:
     provider: ${LLM_PROVIDER:ANTHROPIC}
     # Every AI call tries these in turn, skipping any without a key; empty turns fallback off.
     fallback-order: ${LLM_FALLBACK_ORDER:GEMINI,GROQ,ANTHROPIC,OPENAI}
-    # A busy provider is not called for a minute, one at its daily limit until tomorrow (or a restart).
+    # A busy model is not called for a minute, one that did not answer in time for five, one at its daily limit until
+    # tomorrow (or a restart).
     pause-failed-providers: ${LLM_PAUSE_FAILED_PROVIDERS:true}
     # Read timeout of one LLM call; a 6,000-token chunk can take a few minutes on a large model.
     timeout: ${LLM_TIMEOUT:PT5M}
@@ -111,6 +112,11 @@ app:
     gemini:
       base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
       model: ${GEMINI_MODEL:gemini-3.6-flash}
+      # Asked one after another when the model above fails or is at its limit, before the next provider. Every model
+      # has its own free limit. Comma-separated; empty for none.
+      fallback-models: ${GEMINI_FALLBACK_MODELS:gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite}
+      # Shorter than app.llm.timeout: a model that hangs must leave time for the next one.
+      timeout: ${GEMINI_TIMEOUT:PT2M}
       # From the environment or .env only; never commit a real key.
       api-key: ${GEMINI_API_KEY:}
     ollama:

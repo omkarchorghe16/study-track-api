@@ -14,7 +14,7 @@ import java.time.Duration;
 
 /**
  * Creates provider clients on Spring's {@code RestClient} with bounded timeouts (10 s connect,
- * {@code app.llm.timeout} read). The API key is attached as a default header and never logged.
+ * {@code app.llm.timeout} read, {@code app.llm.gemini.timeout} for Gemini). The API key is attached as a default header and never logged.
  */
 @Component
 public class RestLlmClientFactory implements LlmClientFactory {
@@ -40,8 +40,8 @@ public class RestLlmClientFactory implements LlmClientFactory {
         }
         RestClient.Builder builder = restClientBuilder.clone()
                 .baseUrl(settings.baseUrl())
-                .requestFactory(createRequestFactory())
-                .requestInterceptor(new LlmUsageInterceptor(provider, llmUsage));
+                .requestFactory(createRequestFactory(llmProperties.timeout(provider)))
+                .requestInterceptor(new LlmUsageInterceptor(LlmModel.of(settings), llmUsage));
         return switch (provider) {
             case ANTHROPIC -> new AnthropicLlmClient(builder.defaultHeader("x-api-key", apiKey).build(),
                     settings.model(), llmProperties.anthropic().effort(), llmProperties.maxOutputTokens());
@@ -69,13 +69,13 @@ public class RestLlmClientFactory implements LlmClientFactory {
     }
 
     /** Buffered so requests carry Content-Length; some servers and proxies reject chunked JSON bodies. */
-    private ClientHttpRequestFactory createRequestFactory() {
+    private ClientHttpRequestFactory createRequestFactory(Duration readTimeout) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(CONNECT_TIMEOUT)
                 .proxy(ProxySelector.getDefault())
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
-        requestFactory.setReadTimeout(llmProperties.timeout());
+        requestFactory.setReadTimeout(readTimeout);
         return new BufferingClientHttpRequestFactory(requestFactory);
     }
 }

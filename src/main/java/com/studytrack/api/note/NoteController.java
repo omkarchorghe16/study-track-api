@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/notes")
-@Tag(name = "My notes", description = "The user's own short notes (kind NOTE) and to-do lists (kind TODO), one item per line; a finished line starts with [x]")
+@Tag(name = "My notes", description = "The user's own short notes (kind NOTE) and to-do lists (kind TODO), as plain text; done means the whole of it is completed")
 public class NoteController {
     private final NoteService noteService;
 

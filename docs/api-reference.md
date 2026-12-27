@@ -177,7 +177,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/v1/settings/llm` | Replace LLM settings |  | LlmSettingsRequest | 200 |
 | PUT | `/api/v1/settings/llm/providers` | Switch AI providers on or off (admin) |  | LlmProviderSwitchesRequest | 200 |
 | POST | `/api/v1/settings/llm/test` | Test the LLM connection |  | LlmSettingsRequest | 200 |
-| GET | `/api/v1/settings/llm/usage` | Today's use of each AI provider (admin) |  |  | 403 |
+| GET | `/api/v1/settings/llm/usage` | Today's use of each AI model (admin) |  |  | 403 |
 
 ## Lessons
 

@@ -10,8 +10,8 @@ import org.springframework.http.client.ClientHttpResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Counts every question sent to one provider, repeats included, and reads what its answer says about the limit. */
-record LlmUsageInterceptor(LlmProvider provider, LlmUsage usage) implements ClientHttpRequestInterceptor {
+/** Counts every question sent to one model, repeats included, and reads what its answer says about the limit. */
+record LlmUsageInterceptor(LlmModel model, LlmUsage usage) implements ClientHttpRequestInterceptor {
 
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution)
@@ -24,14 +24,14 @@ record LlmUsageInterceptor(LlmProvider provider, LlmUsage usage) implements Clie
         try {
             response = execution.execute(request, body);
         } catch (IOException exception) {
-            usage.recordRequest(provider, true);
+            usage.recordRequest(model, true);
             throw exception;
         }
-        usage.recordRequest(provider, response.getStatusCode().isError());
-        usage.readHeaders(provider, response.getHeaders());
+        usage.recordRequest(model, response.getStatusCode().isError());
+        usage.readHeaders(model, response.getHeaders());
         if (response.getStatusCode().value() == HttpStatus.TOO_MANY_REQUESTS.value()) {
             // The factory buffers answers, so the client can read the body again.
-            usage.readLimitAnswer(provider, new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8));
+            usage.readLimitAnswer(model, new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8));
         }
         return response;
     }

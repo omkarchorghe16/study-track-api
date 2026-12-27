@@ -2065,6 +2065,9 @@
             "enum" : [ "DAY_LIMIT", "BUSY", "SETTINGS" ],
             "type" : "string"
           },
+          "model" : {
+            "type" : "string"
+          },
           "pausedUntil" : {
             "format" : "date-time",
             "type" : "string"
@@ -7203,7 +7206,7 @@
             "description" : "The current user is not an admin"
           }
         },
-        "summary" : "Today's use of each AI provider (admin)",
+        "summary" : "Today's use of each AI model (admin)",
         "tags" : [ "LLM settings" ]
       }
     },
@@ -8284,6 +8287,9 @@
     "description" : "Questions, notes, examples and diagrams inside a subtopic",
     "name" : "Items"
   }, {
+    "description" : "The user's own short notes (kind NOTE) and to-do lists (kind TODO), as plain text; done means the whole of it is completed",
+    "name" : "My notes"
+  }, {
     "description" : "Instructions to the AI, kept in the database (admin only)",
     "name" : "AI prompts"
   }, {
@@ -8322,9 +8328,6 @@
   }, {
     "description" : "The user the app acts as",
     "name" : "Users"
-  }, {
-    "description" : "The user's own short notes (kind NOTE) and to-do lists (kind TODO), one item per line; a finished line starts with [x]",
-    "name" : "My notes"
   }, {
     "description" : "Timed practice tests the user marks themself",
     "name" : "Practice"

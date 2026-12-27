@@ -10,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Settings under {@code app.llm.*}; defaults and environment variables are in {@code application.yml}.
@@ -69,7 +70,17 @@ public record LlmProperties(
     public record Ollama(@NotBlank String baseUrl, @NotBlank String model, @PositiveOrZero int contextTokens) {
     }
 
-    public record Gemini(@NotBlank String baseUrl, @NotBlank String model, String apiKey) {
+    /**
+     * @param fallbackModels asked one after another when {@code model} fails, before the next provider: every model
+     *                       has its own free limit
+     * @param timeout        replaces {@code app.llm.timeout}, so that a model that hangs leaves time for the next one
+     */
+    public record Gemini(@NotBlank String baseUrl, @NotBlank String model, String apiKey,
+                         List<String> fallbackModels, @NotNull Duration timeout) {
+        public Gemini {
+            fallbackModels = fallbackModels == null ? List.of()
+                    : fallbackModels.stream().map(String::strip).filter(each -> !each.isEmpty()).toList();
+        }
     }
 
     public String defaultModel(LlmProvider llmProvider) {
@@ -80,6 +91,17 @@ public record LlmProperties(
             case OLLAMA -> ollama.model();
             case GEMINI -> gemini.model();
         };
+    }
+
+    /** The provider's models in the order they are asked. */
+    public List<String> models(LlmProvider llmProvider) {
+        Stream<String> others = llmProvider == LlmProvider.GEMINI ? gemini.fallbackModels().stream() : Stream.empty();
+        return Stream.concat(Stream.of(defaultModel(llmProvider)), others).distinct().toList();
+    }
+
+    /** Read timeout of one call to this provider. */
+    public Duration timeout(LlmProvider llmProvider) {
+        return llmProvider == LlmProvider.GEMINI ? gemini.timeout() : timeout;
     }
 
     public String defaultBaseUrl(LlmProvider llmProvider) {

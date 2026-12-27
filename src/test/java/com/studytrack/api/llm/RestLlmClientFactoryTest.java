@@ -49,12 +49,13 @@ class RestLlmClientFactoryTest {
         return properties(anthropicKey, null);
     }
 
-    private static LlmProperties properties(String anthropicKey, String groqKey) {
+    static LlmProperties properties(String anthropicKey, String groqKey) {
         return new LlmProperties(LlmProvider.ANTHROPIC, Duration.ofMinutes(5), 6000, 200, 16000, Duration.ZERO,
                 new LlmProperties.Anthropic("https://api.anthropic.com", "claude-opus-5-5", anthropicKey, "medium"),
                 new LlmProperties.OpenAi("https://api.openai.com", "gpt-4o-mini", null),
                 new LlmProperties.Groq("https://api.groq.com/openai", "openai/gpt-oss-120b", groqKey, 1500, 4000),
                 new LlmProperties.Ollama("http://localhost:11434", "llama3.1", 16384),
-                new LlmProperties.Gemini("https://generativelanguage.googleapis.com/v1beta", "gemini-3.6-flash", null), java.util.List.of());
+                new LlmProperties.Gemini("https://generativelanguage.googleapis.com/v1beta", "gemini-3.6-flash", null,
+                        java.util.List.of("gemini-3.5-flash-lite"), Duration.ofMinutes(2)), java.util.List.of());
     }
 }

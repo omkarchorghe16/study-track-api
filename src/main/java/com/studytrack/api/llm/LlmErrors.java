@@ -7,6 +7,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.net.http.HttpTimeoutException;
 import java.util.regex.Pattern;
 
 /**
@@ -79,6 +80,11 @@ final class LlmErrors {
         }
         return new LlmException(LlmException.Reason.REJECTED,
                 providerName + " rejected the request (HTTP " + status + ")" + suffix, exception);
+    }
+
+    static boolean isTimeout(LlmException failure) {
+        return failure.getCause() instanceof ResourceAccessException noAnswer
+                && noAnswer.getCause() instanceof HttpTimeoutException;
     }
 
     /** The provider's HTTP status, or null when it did not answer or the answer itself was the problem. */

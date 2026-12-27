@@ -135,7 +135,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   (bounded timeouts); no vendor SDKs. Use `spring-boot-provider-integration`. Clients translate HTTP
   failures into `LlmException` with a short, safe message (`LlmErrors`).
 - Every AI feature gets its client from `LlmSettingsService.createClient`, which tries `app.llm.fallback-order`
-  (Gemini, Groq, Anthropic, OpenAI; no key means skipped) through `FallbackLlmClient`. Never call
+  (every model of `app.llm.gemini`, then Groq, Anthropic, OpenAI; no key means skipped) through `FallbackLlmClient`. Never call
   `LlmClientFactory` from a feature, and record what `LlmClient.answeredBy` returns as the model used.
 - A user's provider, model and base URL come from `llm_settings` (`LlmSettingsService`), falling back to
   `app.llm` (`LlmProperties`). API keys exist only in `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY`; never add a

@@ -88,4 +88,6 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V40__create_ai_provider_usage.sql` | Today's use and daily limit of each AI provider, one row each |
 | `V42__add_note_kind.sql` | A user's own notes are notes or to-do lists |
 | `V43__create_ai_prompts_and_lessons.sql` | Prompts an admin can change, and the AI's explanation of topics and subtopics |
+| `V44__count_ai_usage_per_model.sql` | AI use and limits per model instead of per provider |
+| `V45__describe_completed_notes.sql` | Column descriptions: one checkbox per note, not per line |
 | `V41__add_ai_provider_last_failure.sql` | Why each AI provider last failed today: daily limit, busy or settings |

@@ -156,7 +156,8 @@ ALTER TABLE study_track.catalog_questions ADD COLUMN answer_html VARCHAR(1000000
 ALTER TABLE study_track.catalog_questions ADD COLUMN source_question VARCHAR(1000000);
 
 CREATE TABLE study_track.ai_provider_usage (
-    provider VARCHAR(20) PRIMARY KEY,
+    provider VARCHAR(20) NOT NULL,
+    model VARCHAR(100) NOT NULL,
     usage_date DATE NOT NULL,
     requests INT NOT NULL DEFAULT 0,
     failed_requests INT NOT NULL DEFAULT 0,
@@ -166,7 +167,8 @@ CREATE TABLE study_track.ai_provider_usage (
     told_at TIMESTAMP WITH TIME ZONE,
     refilled_at TIMESTAMP WITH TIME ZONE,
     last_failure VARCHAR(20),
-    last_failed_at TIMESTAMP WITH TIME ZONE
+    last_failed_at TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (provider, model)
 );
 
 -- V43__create_ai_prompts_and_lessons.sql

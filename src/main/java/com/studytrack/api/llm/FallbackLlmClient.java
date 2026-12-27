@@ -12,8 +12,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Asks the providers one after another and returns the first answer. Any {@link LlmException} moves on to the next
- * one, and a provider paused by {@link LlmProviderPauses} is not asked at all. When all fail, the error names what happened with each.
+ * Asks the models one after another, all of one provider before the next provider, and returns the first answer. Any
+ * {@link LlmException} moves on, and a model paused by {@link LlmProviderPauses} is not asked at all. When all fail,
+ * the error names what happened with each.
  */
 class FallbackLlmClient implements LlmClient {
     private static final Logger log = LoggerFactory.getLogger(FallbackLlmClient.class);
@@ -37,26 +38,33 @@ class FallbackLlmClient implements LlmClient {
     @Override
     public LlmExtractionResult extract(LlmExtractionRequest request) {
         List<LlmException> failures = new ArrayList<>();
-        List<LlmProvider> skipped = new ArrayList<>();
+        List<String> skipped = new ArrayList<>();
+        LlmProvider leftOut = null;
         for (LlmConnectionSettings connection : chain) {
-            if (pauses.isPaused(connection.provider())) {
-                skipped.add(connection.provider());
+            LlmModel model = LlmModel.of(connection);
+            if (model.provider() == leftOut) {
+                continue;
+            }
+            if (pauses.isPaused(model)) {
+                skipped.add(model.name());
                 continue;
             }
             long startedAt = System.nanoTime();
             try {
                 LlmExtractionResult result = factory.createClient(connection).extract(request);
-                llmMetrics.recordSuccess(connection.provider(), startedAt);
-                llmUsage.recordAnswer(connection.provider(), result.inputTokens() + result.outputTokens());
+                llmMetrics.recordSuccess(model, startedAt);
+                llmUsage.recordAnswer(model, result.inputTokens() + result.outputTokens());
                 answered = connection;
                 return result;
             } catch (LlmException exception) {
-                log.warn("AI provider failed, trying the next one: provider={} reason={} httpStatus={}",
-                        connection.provider(), exception.getReason(), LlmErrors.findHttpStatus(exception));
-                llmMetrics.recordFailure(connection.provider(), exception.getReason(), startedAt);
-                pauses.record(connection.provider(), exception);
-                llmUsage.recordFailure(connection.provider(), exception);
+                log.warn("AI model failed, trying the next one: provider={} model={} reason={} httpStatus={}",
+                        model.provider(), model.name(), exception.getReason(), LlmErrors.findHttpStatus(exception));
+                llmMetrics.recordFailure(model, exception.getReason(), startedAt);
+                pauses.record(model, exception);
+                llmUsage.recordFailure(model, exception);
                 failures.add(exception);
+                // The provider's other models would do the same with this prompt.
+                leftOut = exception.isPromptSpecific() ? model.provider() : null;
             }
         }
         if (failures.isEmpty()) {
@@ -70,7 +78,7 @@ class FallbackLlmClient implements LlmClient {
      * Settings problems are left out unless there is nothing else. A failure that smaller pieces would solve decides
      * the reason, as the caller can act on it whatever happened with the others.
      */
-    private static LlmException summarize(List<LlmException> failures, List<LlmProvider> skipped) {
+    private static LlmException summarize(List<LlmException> failures, List<String> skipped) {
         List<LlmException> told = failures.stream()
                 .filter(each -> each.getReason() != LlmException.Reason.CONFIGURATION).toList();
         if (told.isEmpty()) {
@@ -82,7 +90,7 @@ class FallbackLlmClient implements LlmClient {
         }
         String message = told.stream().map(each -> each.getMessage().replaceAll("[.\\s]+$", "")).distinct().collect(Collectors.joining(". "));
         String paused = skipped.isEmpty() ? "" : ". Not asked, as it failed or reached its limit earlier: "
-                + skipped.stream().map(LlmProvider::name).collect(Collectors.joining(", "));
+                + String.join(", ", skipped);
         return new LlmException(main.getReason(), message + paused, main);
     }
 

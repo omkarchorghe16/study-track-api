@@ -135,7 +135,7 @@ flowchart TD
   on -->|no| e409[409, with a message]
   on -->|yes| left{Calls left today?}
   left -->|no| e429[429, with a message]
-  left -->|yes| next[Next provider: Gemini, Groq,<br/>Anthropic, OpenAI]
+  left -->|yes| next[Next model: every free Gemini<br/>model, then Groq, Anthropic, OpenAI]
   next --> usable{Has a key, switched on,<br/>not paused?}
   usable -->|no| more{Another one left?}
   usable -->|yes| asked[Ask it]
@@ -145,13 +145,15 @@ flowchart TD
   more -->|no| e424[Error, with a safe message]
 ```
 
-`AiGuard` does the first two checks and counts the call; `FallbackLlmClient` goes through the providers. A busy or
-unreachable provider is paused for a minute; one at its daily limit, or with a wrong key or model, for the day. This is
+`AiGuard` does the first two checks and counts the call; `FallbackLlmClient` goes through the models, all of
+Gemini's before Groq, as each has its own free limit. A busy or unreachable model is paused for a minute, one that did not
+answer in time for five; one at its daily limit, or with a wrong key or name, for the day. A prompt that a model refuses or
+cannot finish goes to the next provider. This is
 in memory, so a restart tries it again. A bad answer to one prompt does not pause it. When all fail, the error says what
 happened with each. Reading a document sends smaller pieces when Groq is next, and halves a piece whose answer was cut
 off or unusable (at most three times).
 
-`LlmUsage` counts what each provider was asked today for the Settings page, in one database row per provider that each new day overwrites. Groq sends its daily request limit
+`LlmUsage` counts what each model was asked today for the Settings page, in one database row per model that each new day overwrites. Groq sends its daily request limit
 and what is left with every answer; Gemini names its limit only in the answer that says it is reached.
 
 ## Metrics of our own
@@ -160,8 +162,8 @@ Read at `/actuator/prometheus` and drawn on the Grafana dashboard. No tag holds 
 
 | Metric | Tags | Says |
 |---|---|---|
-| `ai.calls` (timer) | `provider`, `result`: success or the reason it failed | Calls, failures, fallbacks and time per provider |
-| `ai.provider.paused` (gauge) | `provider` | 1 while the provider is paused |
+| `ai.calls` (timer) | `provider`, `model`, `result`: success or the reason it failed | Calls, failures, fallbacks and time per provider |
+| `ai.provider.paused` (gauge) | `provider` | 1 while all models of the provider are paused |
 | `study.jobs` (timer) | `kind`: import, role_writing, explanation_prefill; `result`: completed, failed, stopped | Background jobs and how long they take |
 
 ## Decisions
