@@ -17,7 +17,6 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `CatalogRoleController` | `catalog` | `/admin/catalog/roles` | catalog_* |
 | `CatalogWritingController` | `catalog` | `/admin/catalog/writing` | catalog_* |
 | `CatalogContentController` | `catalog` | `/admin/catalog/.../content`, `/subtopics`, `/questions`, `/drafts/pending`, `/drafts/approve-all`, `/catalog/sync` | catalog_* |
-| `AiControlController` | `ai` | `/admin/ai` | app_settings, ai_usage, topics |
 | `AiPromptController` | `ai` | `/admin/ai/prompts` | ai_prompts |
 | `GradingController` | `grading` | `/items/{id}/grade` | none |
 | `ReportController` | `report` | `/items/{id}/reports`, `/admin/reports` | question_reports |
@@ -90,4 +89,6 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V43__create_ai_prompts_and_lessons.sql` | Prompts an admin can change, and the AI's explanation of topics and subtopics |
 | `V44__count_ai_usage_per_model.sql` | AI use and limits per model instead of per provider |
 | `V45__describe_completed_notes.sql` | Column descriptions: one checkbox per note, not per line |
+| `V46__remove_ai_switches_and_daily_limit.sql` | Drops the AI switches, the shared daily limit and its counts |
+| `V47__explain_from_basics_to_architect_level.sql` | Deeper prompt for lessons, unless an admin has changed it |
 | `V41__add_ai_provider_last_failure.sql` | Why each AI provider last failed today: daily limit, busy or settings |

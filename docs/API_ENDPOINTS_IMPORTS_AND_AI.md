@@ -188,8 +188,11 @@ down. A saved lesson is served even when AI is off. Table: `shared_lessons`.
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/v1/topics/{topicId}/lesson?subtopicId=` | The saved lesson `{topicId, subtopicId, content, provider, model, updatedAt}`; `404` when none is saved. Without `subtopicId`: the topic's. Never calls the AI |
-| `POST /api/v1/topics/{topicId}/lesson?subtopicId=&rewrite=` | The saved lesson, or one written now. `rewrite=true` (admin only, `403` otherwise) writes it again; the saved one stays if that fails. `409` AI off or no key, `424` the provider failed, `429` the daily limit |
+| `GET /api/v1/topics/{topicId}/lesson?subtopicId=` | `{state, lesson, problem}`. `lesson` is the saved one, `{topicId, subtopicId, content, provider, model, updatedAt}`, or missing. Without `subtopicId`: the topic's. Never calls the AI |
+| `POST /api/v1/topics/{topicId}/lesson?subtopicId=&rewrite=` | Starts writing in the background and answers `202` with the state; `200` when one is saved already. `rewrite=true` (admin only, `403` otherwise) writes it again; the saved one stays until the new one is there. `409` AI off or no key, `503` too many are waiting |
+
+`state` is `NONE`, `WRITING` (ask again every few seconds), `READY` or `FAILED` (`problem` says why, for 30 minutes). The
+writing goes on whatever the caller does; two run at once. A restart of the API ends them, and the state is `NONE` again.
 
 `content.sections` is a list in reading order; each has a `title`, a `kind` (`TEXT`, `LIST`, `STEPS`, `TABLE`, `CODE`,
 `DIAGRAM`), a `text` and the parts its kind uses. All of it is plain text. A diagram is a list of arrows between boxes

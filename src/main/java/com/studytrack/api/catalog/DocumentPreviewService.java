@@ -1,7 +1,5 @@
 package com.studytrack.api.catalog;
 
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.catalog.DocumentPreviewDtos.DocumentPreviewResponse;
 import com.studytrack.api.catalog.DocumentPreviewDtos.PreviewItem;
 import com.studytrack.api.content.HtmlSanitizer;
@@ -66,14 +64,13 @@ public class DocumentPreviewService {
     private final LlmSettingsService llmSettingsService;
     private final CurrentUser currentUser;
     private final ObjectMapper objectMapper;
-    private final AiGuard aiGuard;
     private final PreferredRoleService preferredRoleService;
 
     public DocumentPreviewService(CatalogTrackRepository catalogTrackRepository,
                                   CatalogTopicRepository catalogTopicRepository,
                                   CatalogSubtopicRepository catalogSubtopicRepository, DocumentParser documentParser,
                                   HtmlSanitizer htmlSanitizer, LlmSettingsService llmSettingsService,
-                                  CurrentUser currentUser, ObjectMapper objectMapper, AiGuard aiGuard,
+                                  CurrentUser currentUser, ObjectMapper objectMapper,
                                   PreferredRoleService preferredRoleService) {
         this.preferredRoleService = preferredRoleService;
         this.catalogTrackRepository = catalogTrackRepository;
@@ -84,7 +81,6 @@ public class DocumentPreviewService {
         this.llmSettingsService = llmSettingsService;
         this.currentUser = currentUser;
         this.objectMapper = objectMapper;
-        this.aiGuard = aiGuard;
     }
 
     private record Found(List<FoundItem> items) {
@@ -183,7 +179,6 @@ public class DocumentPreviewService {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY,
                     "The AI is answering slowly. Wait a minute, then continue");
         }
-        aiGuard.use(AiFeature.DOCUMENT_IMPORT, null);
         StringBuilder numbered = new StringBuilder();
         for (int index = from; index < to; index++) {
             numbered.append(describe(index, reading.blocks().get(index))).append('\n');

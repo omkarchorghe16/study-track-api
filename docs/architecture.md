@@ -66,13 +66,10 @@ flowchart TD
   catalog --> importer
   importer --> item
   importer --> llm
-  importer --> ai
   discussion --> item
   discussion --> llm
-  discussion --> ai
   grading --> practice
   grading --> llm
-  grading --> ai
   practice --> item
   stats --> progress
   progress --> item
@@ -110,6 +107,8 @@ a row in `catalog_tracks`, and each role has its own topics even when names repe
 are found by topic name and question text, so all copies of a question share one. Lessons (`shared_lessons`), the AI's
 explanation of a topic or subtopic, are shared the same way, by topic and subtopic names. Prompts an admin can change are
 in `ai_prompts`, one row per use; the answer's format stays in the code, because the app has to draw it.
+A lesson is written in the background (`LessonService`, two at a time): the request only starts it and the app asks for its
+state, so a learner can leave the page. What is being written is kept in memory; a restart ends it.
 
 ## How content reaches a learner
 
@@ -131,11 +130,9 @@ Roles and topics wait by being hidden (`visible`), subtopics by a pending mark, 
 
 ```mermaid
 flowchart TD
-  ask[A feature needs the AI] --> on{Feature and topic<br/>switched on?}
+  ask[A feature needs the AI] --> on{Switched on<br/>in Settings?}
   on -->|no| e409[409, with a message]
-  on -->|yes| left{Calls left today?}
-  left -->|no| e429[429, with a message]
-  left -->|yes| next[Next model: every free Gemini<br/>model, then Groq, Anthropic, OpenAI]
+  on -->|yes| next[Next model: every free Gemini<br/>model, then Groq, Anthropic, OpenAI]
   next --> usable{Has a key, switched on,<br/>not paused?}
   usable -->|no| more{Another one left?}
   usable -->|yes| asked[Ask it]
@@ -145,7 +142,7 @@ flowchart TD
   more -->|no| e424[Error, with a safe message]
 ```
 
-`AiGuard` does the first two checks and counts the call; `FallbackLlmClient` goes through the models, all of
+`FallbackLlmClient` goes through the models, all of
 Gemini's before Groq, as each has its own free limit. A busy or unreachable model is paused for a minute, one that did not
 answer in time for five; one at its daily limit, or with a wrong key or name, for the day. A prompt that a model refuses or
 cannot finish goes to the next provider. This is
@@ -164,7 +161,7 @@ Read at `/actuator/prometheus` and drawn on the Grafana dashboard. No tag holds 
 |---|---|---|
 | `ai.calls` (timer) | `provider`, `model`, `result`: success or the reason it failed | Calls, failures, fallbacks and time per provider |
 | `ai.provider.paused` (gauge) | `provider` | 1 while all models of the provider are paused |
-| `study.jobs` (timer) | `kind`: import, role_writing, explanation_prefill; `result`: completed, failed, stopped | Background jobs and how long they take |
+| `study.jobs` (timer) | `kind`: import, role_writing, explanation_prefill, lesson; `result`: completed, failed, stopped | Background jobs and how long they take |
 
 ## Decisions
 

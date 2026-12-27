@@ -48,6 +48,12 @@ class PostgresMigrationTest {
     }
 
     @Test
+    void theShippedLessonPromptIsReplacedByTheDeeperOne() {
+        assertThat(jdbc.queryForObject("SELECT content FROM study_track.ai_prompts WHERE prompt_key = 'SUBTOPIC_LESSON'",
+                String.class)).contains("Level 4: Architect");
+    }
+
+    @Test
     void theH2TestSchemaHasTheSameColumnsAsTheMigrations() throws Exception {
         DriverManagerDataSource h2 = new DriverManagerDataSource(
                 "jdbc:h2:mem:schema-parity;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");

@@ -40,7 +40,7 @@ class ContentAndLearningIntegrationTest {
     @BeforeEach
     void setUp() {
         llm.reset();
-        for (String table : new String[] {"topics", "catalog_tracks", "app_settings", "ai_usage", "tags"}) {
+        for (String table : new String[] {"topics", "catalog_tracks", "tags"}) {
             jdbc.update("DELETE FROM study_track." + table);
         }
         jdbc.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
@@ -109,24 +109,12 @@ class ContentAndLearningIntegrationTest {
     }
 
     @Test
-    void gradingObeysTheSwitchesAndTheDailyLimit() throws Exception {
+    void gradingSaysHowGoodATypedAnswerIs() throws Exception {
         long item = enroll();
         llm.answerWith(request -> "{\"result\":\"PARTLY\",\"feedback\":\"Mention keys.\"}");
-        send(put("/api/v1/admin/ai/daily-limit"), "{\"dailyLimit\":1}").andExpect(status().isNoContent());
 
-        send(post("/api/v1/items/" + item + "/grade"), "{\"answer\":\"a thing\"}")
+        send(post("/api/v1/items/" + item + "/grade"), "{\"answer\":\"a thing\"}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.result").value("PARTLY"));
-        send(post("/api/v1/items/" + item + "/grade"), "{\"answer\":\"again\"}").andExpect(status().isTooManyRequests());
-
-        send(put("/api/v1/admin/ai/daily-limit"), "{\"dailyLimit\":50}");
-        send(put("/api/v1/admin/ai/features/GRADING"), "{\"enabled\":false}");
-        send(post("/api/v1/items/" + item + "/grade"), "{\"answer\":\"x\"}").andExpect(status().isConflict());
-        send(put("/api/v1/admin/ai/features/GRADING"), "{\"enabled\":true}");
-        long topic = id("SELECT id FROM study_track.topics");
-        send(put("/api/v1/admin/ai/topics/" + topic), "{\"enabled\":false}").andExpect(status().isNoContent());
-        send(post("/api/v1/items/" + item + "/grade"), "{\"answer\":\"x\"}").andExpect(status().isConflict());
-        mvc.perform(get("/api/v1/admin/ai")).andExpect(jsonPath("$.usedToday").value(1))
-                .andExpect(jsonPath("$.topics[0].aiEnabled").value(false));
     }
 
     @Test

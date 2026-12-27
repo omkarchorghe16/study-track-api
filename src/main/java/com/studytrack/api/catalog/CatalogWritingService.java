@@ -192,9 +192,8 @@ public class CatalogWritingService {
                 } catch (ResponseStatusException exception) {
                     messages.put(target.trackId(), leaf.getName() + ": " + exception.getReason());
                     failuresInARow++;
-                    // Switched off or out of calls: nothing else would work either.
+                    // Switched off in Settings: nothing else would work either.
                     if (exception.getStatusCode() == HttpStatus.CONFLICT
-                            || exception.getStatusCode() == HttpStatus.TOO_MANY_REQUESTS
                             || failuresInARow >= MAX_FAILURES_IN_A_ROW) {
                         return false;
                     }

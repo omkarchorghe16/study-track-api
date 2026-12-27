@@ -11,7 +11,7 @@ import java.util.Locale;
 public class JobMetrics {
     private static final String JOBS = "study.jobs";
 
-    public enum Job { IMPORT, ROLE_WRITING, EXPLANATION_PREFILL }
+    public enum Job { IMPORT, ROLE_WRITING, EXPLANATION_PREFILL, LESSON }
 
     public enum Result { COMPLETED, FAILED, STOPPED }
 

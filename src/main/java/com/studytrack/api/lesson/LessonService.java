@@ -1,10 +1,13 @@
 package com.studytrack.api.lesson;
 
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.studytrack.api.ai.AiPromptService;
+import com.studytrack.api.config.JobMetrics;
 import com.studytrack.api.item.ItemContent;
 import com.studytrack.api.lesson.LessonDtos.LessonResponse;
+import com.studytrack.api.lesson.LessonDtos.LessonState;
+import com.studytrack.api.lesson.LessonDtos.LessonStatusResponse;
 import com.studytrack.api.llm.LlmClient;
 import com.studytrack.api.llm.LlmDtos.LlmConnectionSettings;
 import com.studytrack.api.llm.LlmException;
@@ -14,45 +17,63 @@ import com.studytrack.api.subtopic.SubtopicEntity;
 import com.studytrack.api.subtopic.SubtopicService;
 import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.user.CurrentUser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What a learner reads about a topic or subtopic before its questions. The AI writes it once, as the admin's prompt
- * says; it is saved for all users under the topic's and subtopic's names, so the AI is not asked again. Calls run one
- * at a time and outside any database transaction. Problems the user can act on are 4xx with a message to show: 409
- * when AI is off or has no API key, 424 when the provider failed or gave no usable answer.
+ * says; it is saved for all users under the topic's and subtopic's names, so the AI is not asked again. It is written in
+ * the background, outside any request and database transaction, so the learner can go elsewhere meanwhile. What is being
+ * written and what failed is kept in memory: a restart ends it, and the learner asks again.
  */
 @Service
 public class LessonService {
+    private static final Logger log = LoggerFactory.getLogger(LessonService.class);
+    private static final Duration PROBLEM_SHOWN_FOR = Duration.ofMinutes(30);
+    private static final int MOST_PROBLEMS = 1000;
+
     private final SharedLessonRepository sharedLessonRepository;
     private final LessonGenerator lessonGenerator;
     private final AiPromptService aiPromptService;
-    private final AiGuard aiGuard;
     private final LlmSettingsService llmSettingsService;
     private final TopicService topicService;
     private final SubtopicService subtopicService;
     private final CurrentUser currentUser;
-    private final ReentrantLock generationLock = new ReentrantLock();
+    private final JobMetrics jobMetrics;
+    private final TaskExecutor executor;
+
+    /** Keys of the lessons that are being written or wait for their turn. */
+    private final Set<String> writing = ConcurrentHashMap.newKeySet();
+    private final Cache<String, String> problemsByKey = Caffeine.newBuilder()
+            .maximumSize(MOST_PROBLEMS).expireAfterWrite(PROBLEM_SHOWN_FOR).build();
 
     public LessonService(SharedLessonRepository sharedLessonRepository, LessonGenerator lessonGenerator,
-                         AiPromptService aiPromptService, AiGuard aiGuard, LlmSettingsService llmSettingsService,
-                         TopicService topicService, SubtopicService subtopicService, CurrentUser currentUser) {
+                         AiPromptService aiPromptService, LlmSettingsService llmSettingsService,
+                         TopicService topicService, SubtopicService subtopicService, CurrentUser currentUser,
+                         JobMetrics jobMetrics, @Qualifier(LessonConfiguration.LESSON_EXECUTOR) TaskExecutor executor) {
         this.sharedLessonRepository = sharedLessonRepository;
         this.lessonGenerator = lessonGenerator;
         this.aiPromptService = aiPromptService;
-        this.aiGuard = aiGuard;
         this.llmSettingsService = llmSettingsService;
         this.topicService = topicService;
         this.subtopicService = subtopicService;
         this.currentUser = currentUser;
+        this.jobMetrics = jobMetrics;
+        this.executor = executor;
     }
 
     /** What a lesson is about; {@code subtopicNames} is empty for the topic as a whole. */
@@ -63,60 +84,100 @@ public class LessonService {
         }
     }
 
-    /** The saved lesson; never calls the AI. */
-    public LessonResponse getLesson(Long topicId, Long subtopicId) {
-        Subject subject = findSubject(topicId, subtopicId);
-        return sharedLessonRepository.findByLessonKey(subject.key()).map(lesson -> toResponse(subject, lesson))
-                .orElseThrow(() -> new NoSuchElementException("No explanation is saved yet"));
+    /** The saved lesson and whether one is being written; never calls the AI. */
+    public LessonStatusResponse getLesson(Long topicId, Long subtopicId) {
+        return readStatus(findSubject(topicId, subtopicId));
     }
 
     /**
-     * The saved lesson, or one written by the AI now. With {@code rewrite} (admin only) it is always written, and the
-     * saved one is replaced only once the new one is there.
+     * Starts writing the lesson, unless one is saved or already being written. With {@code rewrite} (admin only) it is
+     * written again, and the saved one is replaced only once the new one is there. Fails with 409 when AI is off or has
+     * no API key; what goes wrong later is the status's problem.
      */
-    public LessonResponse findOrCreateLesson(Long topicId, Long subtopicId, boolean rewrite) {
+    public LessonStatusResponse startLesson(Long topicId, Long subtopicId, boolean rewrite) {
         if (rewrite) {
             currentUser.requireAdmin("rewrite a saved explanation");
         }
         Subject subject = findSubject(topicId, subtopicId);
-        Optional<SharedLessonEntity> saved = sharedLessonRepository.findByLessonKey(subject.key());
-        if (saved.isPresent() && !rewrite) {
-            return toResponse(subject, saved.get());
+        String key = subject.key();
+        if (!rewrite && sharedLessonRepository.findByLessonKey(key).isPresent()) {
+            return readStatus(subject);
         }
         ImportLlmSettings settings = llmSettingsService.findImportSettings(currentUser.getUserId());
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is turned off in Settings");
         }
-        generationLock.lock();
-        try {
-            // Someone else may have had it written while this call waited.
-            Optional<SharedLessonEntity> current = sharedLessonRepository.findByLessonKey(subject.key());
-            if (current.isPresent() && !rewrite) {
-                return toResponse(subject, current.get());
+        LlmClient client = createClient(settings.connection());
+        if (writing.add(key)) {
+            problemsByKey.invalidate(key);
+            try {
+                executor.execute(() -> runWriting(subject, client, settings.connection(), rewrite));
+            } catch (TaskRejectedException exception) {
+                writing.remove(key);
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Too many explanations are waiting to be written. Try again in a few minutes", exception);
             }
-            aiGuard.use(AiFeature.LESSONS, topicId);
-            return toResponse(subject, writeLesson(subject, settings.connection(),
-                    current.orElseGet(() -> new SharedLessonEntity(subject.key()))));
-        } finally {
-            generationLock.unlock();
+        }
+        return readStatus(subject);
+    }
+
+    private LlmClient createClient(LlmConnectionSettings connection) {
+        try {
+            return llmSettingsService.createClient(connection);
+        } catch (LlmException exception) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, exception.getMessage(), exception);
         }
     }
 
-    private SharedLessonEntity writeLesson(Subject subject, LlmConnectionSettings connection, SharedLessonEntity lesson) {
-        String prompt = aiPromptService.readContent(AiPromptService.SUBTOPIC_LESSON);
+    private void runWriting(Subject subject, LlmClient client, LlmConnectionSettings connection, boolean rewrite) {
+        long startedAt = System.nanoTime();
+        String key = subject.key();
+        JobMetrics.Result result = JobMetrics.Result.FAILED;
         try {
-            LlmClient client = llmSettingsService.createClient(connection);
-            String content = lessonGenerator.generateLesson(client,
-                    LessonPrompt.buildRequest(prompt, subject.topicName(), subject.subtopicNames()));
-            LlmConnectionSettings by = client.answeredBy(connection);
-            lesson.write(content, by.provider(), by.model());
+            Optional<SharedLessonEntity> saved = sharedLessonRepository.findByLessonKey(key);
+            // An earlier job may have finished between the request's look at what is saved and this job's start.
+            if (saved.isEmpty() || rewrite) {
+                writeLesson(subject, client, connection, saved.orElseGet(() -> new SharedLessonEntity(key)));
+            }
+            result = JobMetrics.Result.COMPLETED;
         } catch (LlmException exception) {
-            HttpStatus status = exception.getReason() == LlmException.Reason.CONFIGURATION
-                    ? HttpStatus.CONFLICT
-                    : HttpStatus.FAILED_DEPENDENCY;
-            throw new ResponseStatusException(status, exception.getMessage());
+            log.warn("The AI wrote no lesson: topicId={} subtopicId={} reason={}", subject.topicId(), subject.subtopicId(),
+                    exception.getReason());
+            problemsByKey.put(key, exception.getMessage());
+        } catch (RuntimeException exception) {
+            log.error("Writing a lesson failed: topicId={} subtopicId={}", subject.topicId(), subject.subtopicId(), exception);
+            problemsByKey.put(key, "An unexpected error stopped it");
+        } finally {
+            // Last, so that whoever sees it is no longer being written also sees how it ended.
+            writing.remove(key);
+            jobMetrics.recordJob(JobMetrics.Job.LESSON, result, startedAt);
         }
-        return sharedLessonRepository.save(lesson);
+    }
+
+    private void writeLesson(Subject subject, LlmClient client, LlmConnectionSettings connection, SharedLessonEntity lesson) {
+        String prompt = aiPromptService.readContent(AiPromptService.SUBTOPIC_LESSON);
+        String content = lessonGenerator.generateLesson(client,
+                LessonPrompt.buildRequest(prompt, subject.topicName(), subject.subtopicNames()));
+        LlmConnectionSettings by = client.answeredBy(connection);
+        lesson.write(content, by.provider(), by.model());
+        sharedLessonRepository.save(lesson);
+    }
+
+    private LessonStatusResponse readStatus(Subject subject) {
+        String key = subject.key();
+        // Read before the lesson: a job that ends in between then looks unfinished, never as if nothing was written.
+        boolean isWriting = writing.contains(key);
+        String problem = isWriting ? null : problemsByKey.getIfPresent(key);
+        LessonResponse lesson = sharedLessonRepository.findByLessonKey(key).map(saved -> toResponse(subject, saved)).orElse(null);
+        LessonState state;
+        if (isWriting) {
+            state = LessonState.WRITING;
+        } else if (problem != null) {
+            state = LessonState.FAILED;
+        } else {
+            state = lesson == null ? LessonState.NONE : LessonState.READY;
+        }
+        return new LessonStatusResponse(state, lesson, problem);
     }
 
     private Subject findSubject(Long topicId, Long subtopicId) {

@@ -1,7 +1,5 @@
 package com.studytrack.api.catalog;
 
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.catalog.QuestionBankDtos.BankQuestion;
 import com.studytrack.api.catalog.QuestionBankDtos.ExtractResponse;
 import com.studytrack.api.importer.DocumentChunker;
@@ -42,13 +40,12 @@ public class QuestionExtractService {
     private final LlmSettingsService llmSettingsService;
     private final CurrentUser currentUser;
     private final ObjectMapper objectMapper;
-    private final AiGuard aiGuard;
 
     public QuestionExtractService(CatalogTrackRepository catalogTrackRepository,
                                   CatalogTopicRepository catalogTopicRepository,
                                   CatalogSubtopicRepository catalogSubtopicRepository, DocumentParser documentParser,
                                   DocumentChunker documentChunker, LlmSettingsService llmSettingsService,
-                                  CurrentUser currentUser, ObjectMapper objectMapper, AiGuard aiGuard) {
+                                  CurrentUser currentUser, ObjectMapper objectMapper) {
         this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
@@ -57,7 +54,6 @@ public class QuestionExtractService {
         this.llmSettingsService = llmSettingsService;
         this.currentUser = currentUser;
         this.objectMapper = objectMapper;
-        this.aiGuard = aiGuard;
     }
 
     private record Found(List<BankQuestion> questions) {
@@ -76,7 +72,6 @@ public class QuestionExtractService {
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
         }
-        aiGuard.use(AiFeature.DRAFTS, null);
         List<CatalogSubtopicEntity> subtopics = catalogSubtopicRepository
                 .findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId);
         Found found;

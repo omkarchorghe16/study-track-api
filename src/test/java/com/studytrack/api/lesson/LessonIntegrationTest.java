@@ -13,8 +13,11 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -72,16 +75,33 @@ class LessonIntegrationTest {
         return "/api/v1/topics/" + topicId + "/lesson" + (subtopic == null ? "" : "?subtopicId=" + subtopic);
     }
 
+    /** Reads the status until the background job has ended. */
+    private ResultActions finished(String url) throws Exception {
+        for (int tries = 0; tries < 200; tries++) {
+            ResultActions answer = mvc.perform(get(url)).andExpect(status().isOk());
+            if (!answer.andReturn().getResponse().getContentAsString().contains("\"WRITING\"")) {
+                return answer;
+            }
+            Thread.sleep(25);
+        }
+        throw new AssertionError("The lesson is still being written");
+    }
+
+    private ResultActions write(String url) throws Exception {
+        mvc.perform(post(url)).andExpect(status().is2xxSuccessful());
+        return finished(url.replaceAll("[?&]rewrite=true", ""));
+    }
+
     @Test
     void readingNeverAsksTheAiAndWritingAsksItOnce() throws Exception {
-        mvc.perform(get(url(subtopicId))).andExpect(status().isNotFound());
+        mvc.perform(get(url(subtopicId))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("NONE"))
+                .andExpect(jsonPath("$.lesson").doesNotExist());
         assertThat(fakeLlm.getRequests()).isEmpty();
 
-        mvc.perform(post(url(subtopicId))).andExpect(status().isOk())
-                .andExpect(jsonPath("$.subtopicId").value(subtopicId))
-                .andExpect(jsonPath("$.content.sections[0].text").value("Keys and values."));
-        mvc.perform(get(url(subtopicId))).andExpect(status().isOk());
-        mvc.perform(post(url(subtopicId))).andExpect(status().isOk());
+        write(url(subtopicId)).andExpect(jsonPath("$.state").value("READY"))
+                .andExpect(jsonPath("$.lesson.subtopicId").value(subtopicId))
+                .andExpect(jsonPath("$.lesson.content.sections[0].text").value("Keys and values."));
+        mvc.perform(post(url(subtopicId))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("READY"));
 
         assertThat(fakeLlm.getRequests()).hasSize(1);
         assertThat(fakeLlm.getRequests().getFirst().systemPrompt()).startsWith(firstPrompt);
@@ -90,11 +110,35 @@ class LessonIntegrationTest {
     }
 
     @Test
-    void theTopicAsAWholeHasItsOwnLesson() throws Exception {
-        mvc.perform(post(url(null))).andExpect(status().isOk()).andExpect(jsonPath("$.subtopicId").doesNotExist());
+    void writingGoesOnWithoutTheCallerAndIsStartedOnlyOnce() throws Exception {
+        CountDownLatch answer = new CountDownLatch(1);
+        fakeLlm.answerWith(request -> {
+            try {
+                assertThat(answer.await(10, TimeUnit.SECONDS)).isTrue();
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
+            return lesson("Written meanwhile.");
+        });
+        try {
+            mvc.perform(post(url(subtopicId))).andExpect(status().isAccepted()).andExpect(jsonPath("$.state").value("WRITING"));
+            mvc.perform(post(url(subtopicId))).andExpect(status().isAccepted());
+            mvc.perform(get(url(subtopicId))).andExpect(jsonPath("$.state").value("WRITING"));
+            mvc.perform(get(url(null))).andExpect(jsonPath("$.state").value("NONE"));
+        } finally {
+            answer.countDown();
+        }
 
-        mvc.perform(get(url(null))).andExpect(status().isOk());
-        mvc.perform(get(url(subtopicId))).andExpect(status().isNotFound());
+        finished(url(subtopicId)).andExpect(jsonPath("$.lesson.content.sections[0].text").value("Written meanwhile."));
+        assertThat(fakeLlm.getRequests()).hasSize(1);
+    }
+
+    @Test
+    void theTopicAsAWholeHasItsOwnLesson() throws Exception {
+        write(url(null)).andExpect(jsonPath("$.state").value("READY"))
+                .andExpect(jsonPath("$.lesson.subtopicId").doesNotExist());
+
+        mvc.perform(get(url(subtopicId))).andExpect(jsonPath("$.state").value("NONE"));
         assertThat(fakeLlm.getRequests().getFirst().userPrompt()).doesNotContain("<subtopic>");
     }
 
@@ -108,7 +152,7 @@ class LessonIntegrationTest {
 
     @Test
     void anAdminChangesThePromptAndHasASavedLessonRewrittenWithIt() throws Exception {
-        mvc.perform(post(url(subtopicId))).andExpect(status().isOk());
+        write(url(subtopicId));
         mvc.perform(get(PROMPTS)).andExpect(status().isOk()).andExpect(jsonPath("$[0].key").value("SUBTOPIC_LESSON"));
         mvc.perform(put(PROMPTS + "/SUBTOPIC_LESSON").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"  Explain it with one table and one diagram.  \"}"))
@@ -116,8 +160,8 @@ class LessonIntegrationTest {
                 .andExpect(jsonPath("$.content").value("Explain it with one table and one diagram."));
 
         fakeLlm.answerWith(request -> lesson("Better."));
-        mvc.perform(post(url(subtopicId) + "&rewrite=true")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.sections[0].text").value("Better."));
+        write(url(subtopicId) + "&rewrite=true")
+                .andExpect(jsonPath("$.lesson.content.sections[0].text").value("Better."));
         assertThat(fakeLlm.getRequests().getLast().systemPrompt()).startsWith("Explain it with one table and one diagram.")
                 .contains("Answer format");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM study_track.shared_lessons", Integer.class)).isEqualTo(1);
@@ -125,13 +169,17 @@ class LessonIntegrationTest {
 
     @Test
     void aFailedRewriteKeepsTheSavedLesson() throws Exception {
-        mvc.perform(post(url(subtopicId))).andExpect(status().isOk());
+        write(url(subtopicId));
         fakeLlm.answerWith(request -> {
             throw new LlmException(LlmException.Reason.UNAVAILABLE, "Gemini is busy");
         });
-        mvc.perform(post(url(subtopicId) + "&rewrite=true")).andExpect(status().isFailedDependency())
-                .andExpect(jsonPath("$.message").value("Gemini is busy"));
-        mvc.perform(get(url(subtopicId))).andExpect(jsonPath("$.content.sections[0].text").value("Keys and values."));
+        write(url(subtopicId) + "&rewrite=true").andExpect(jsonPath("$.state").value("FAILED"))
+                .andExpect(jsonPath("$.problem").value("Gemini is busy"))
+                .andExpect(jsonPath("$.lesson.content.sections[0].text").value("Keys and values."));
+
+        fakeLlm.answerWith(request -> lesson("Better."));
+        write(url(subtopicId) + "&rewrite=true").andExpect(jsonPath("$.state").value("READY"))
+                .andExpect(jsonPath("$.problem").doesNotExist());
     }
 
     @Test
@@ -141,7 +189,7 @@ class LessonIntegrationTest {
         mvc.perform(put(PROMPTS + "/SUBTOPIC_LESSON").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"content\":\"Something else, long enough.\"}")).andExpect(status().isForbidden());
         mvc.perform(post(url(subtopicId) + "&rewrite=true")).andExpect(status().isForbidden());
-        mvc.perform(post(url(subtopicId))).andExpect(status().isOk());
+        write(url(subtopicId)).andExpect(jsonPath("$.state").value("READY"));
     }
 
     @Test
@@ -156,12 +204,14 @@ class LessonIntegrationTest {
     void asksOnceMoreAfterAnUnusableReplyAndSavesNothingAfterTwo() throws Exception {
         AtomicInteger calls = new AtomicInteger();
         fakeLlm.answerWith(request -> calls.incrementAndGet() == 1 ? "not json" : lesson("Fine."));
-        mvc.perform(post(url(subtopicId))).andExpect(status().isOk());
+        write(url(subtopicId)).andExpect(jsonPath("$.state").value("READY"));
         assertThat(fakeLlm.getRequests().get(1).isRetry()).isTrue();
 
         fakeLlm.answerWith(request -> "{\"sections\":[]}");
-        mvc.perform(post(url(null))).andExpect(status().isFailedDependency());
-        mvc.perform(get(url(null))).andExpect(status().isNotFound());
+        write(url(null)).andExpect(jsonPath("$.state").value("FAILED")).andExpect(jsonPath("$.lesson").doesNotExist());
+
+        fakeLlm.answerWith(request -> lesson("Fine now."));
+        write(url(null)).andExpect(jsonPath("$.state").value("READY")).andExpect(jsonPath("$.problem").doesNotExist());
     }
 
     @Test

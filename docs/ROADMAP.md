@@ -129,10 +129,10 @@ which today always answers user 1.
 
 Done: show or hide catalog tracks and topics.
 
-- [x] Feature switches for the AI features (M).
+- [x] Feature switches for the AI features (M). Removed on 2026-12-27 with the shared daily limit, as the user does not need them.
 - [ ] Switches for imports without AI, read-aloud and catalog (S).
 - [x] Hide single subtopics or questions (S).
-- [x] Per-topic switches, AI on or off (S).
+- [x] Per-topic switches, AI on or off (S). Removed on 2026-12-27.
 - [ ] User management and an audit log of admin changes (M, needs login).
 
 ## P1: quality and operations

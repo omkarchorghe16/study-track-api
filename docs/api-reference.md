@@ -2,16 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 148 endpoints. `*` marks a required parameter.
-
-## AI controls
-
-| Method | Path | Summary | Parameters | Body | Responses |
-|---|---|---|---|---|---|
-| GET | `/api/v1/admin/ai` | Switches, daily limit and today's use |  |  | 200 |
-| PUT | `/api/v1/admin/ai/daily-limit` | Set the most AI calls allowed per day |  | DailyLimitRequest | 204 |
-| PUT | `/api/v1/admin/ai/features/{feature}` | Switch an AI feature on or off | feature* (path) | EnabledRequest | 204 |
-| PUT | `/api/v1/admin/ai/topics/{topicId}` | Switch AI on or off for one topic | topicId* (path) | EnabledRequest | 204 |
+**StudyTrack API** (v1). 144 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -183,8 +174,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/topics/{topicId}/lesson` | Get the saved lesson of a subtopic, or without subtopicId of the topic | topicId* (path), subtopicId (query) |  | 404 |
-| POST | `/api/v1/topics/{topicId}/lesson` | Get the lesson, writing it with the AI if none is saved | topicId* (path), subtopicId (query), rewrite (query) |  | 403, 404, 409, 424 |
+| GET | `/api/v1/topics/{topicId}/lesson` | Get the lesson of a subtopic, or without subtopicId of the topic, and whether it is being written | topicId* (path), subtopicId (query) |  | 200, 404 |
+| POST | `/api/v1/topics/{topicId}/lesson` | Have the AI write the lesson in the background, if none is saved | topicId* (path), subtopicId (query), rewrite (query) |  | 200, 202, 403, 404, 409, 503 |
 
 ## Media
 

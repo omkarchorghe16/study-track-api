@@ -53,9 +53,6 @@ app:
     prefill-pause: ${EXPLANATION_PREFILL_PAUSE:PT4S}
     prefill-failure-pause: ${EXPLANATION_PREFILL_FAILURE_PAUSE:PT30S}
     max-consecutive-failures: ${EXPLANATION_MAX_CONSECUTIVE_FAILURES:5}
-  ai:
-    # AI calls a day, all features together. The Admin page can change it.
-    daily-limit: ${AI_DAILY_LIMIT:300}
   discussion:
     # AI chat messages a user may send in any 24 hours.
     daily-limit: ${DISCUSSION_DAILY_LIMIT:30}

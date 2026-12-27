@@ -2,8 +2,6 @@ package com.studytrack.api.catalog;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.llm.LlmDtos.LlmExtractionRequest;
 import com.studytrack.api.llm.LlmException;
 import com.studytrack.api.llm.LlmSettingsService;
@@ -24,14 +22,11 @@ class CatalogRoleAi {
     private final CurrentUser currentUser;
     private final LlmSettingsService llmSettingsService;
     private final ObjectMapper objectMapper;
-    private final AiGuard aiGuard;
 
-    CatalogRoleAi(CurrentUser currentUser, LlmSettingsService llmSettingsService, ObjectMapper objectMapper,
-                  AiGuard aiGuard) {
+    CatalogRoleAi(CurrentUser currentUser, LlmSettingsService llmSettingsService, ObjectMapper objectMapper) {
         this.currentUser = currentUser;
         this.llmSettingsService = llmSettingsService;
         this.objectMapper = objectMapper;
-        this.aiGuard = aiGuard;
     }
 
     /** One AI call, outside any transaction. */
@@ -40,7 +35,6 @@ class CatalogRoleAi {
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
         }
-        aiGuard.use(AiFeature.ROLES, null);
         try {
             return objectMapper.readValue(
                     llmSettingsService.createClient(settings.connection()).extract(request).text(), type);

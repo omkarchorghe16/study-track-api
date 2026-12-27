@@ -2,8 +2,6 @@ package com.studytrack.api.grading;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.grading.GradingDtos.GradeResponse;
 import com.studytrack.api.item.ItemContent;
 import com.studytrack.api.item.ItemService;
@@ -33,15 +31,13 @@ public class GradingService {
 
     private final ItemService itemService;
     private final LlmSettingsService llmSettingsService;
-    private final AiGuard aiGuard;
     private final CurrentUser currentUser;
     private final ObjectMapper objectMapper;
 
-    public GradingService(ItemService itemService, LlmSettingsService llmSettingsService, AiGuard aiGuard,
+    public GradingService(ItemService itemService, LlmSettingsService llmSettingsService,
                           CurrentUser currentUser, ObjectMapper objectMapper) {
         this.itemService = itemService;
         this.llmSettingsService = llmSettingsService;
-        this.aiGuard = aiGuard;
         this.currentUser = currentUser;
         this.objectMapper = objectMapper;
     }
@@ -52,7 +48,6 @@ public class GradingService {
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is turned off in Settings");
         }
-        aiGuard.use(AiFeature.GRADING, item.getTopicId());
         String question = ItemContent.toPlainText(item.getQuestionHtml());
         String prompt = "Question: " + (question == null ? item.getTitle() : question) + "\n\nModel answer: "
                 + (item.getAnswerPlain() == null ? "(none stored)" : item.getAnswerPlain())

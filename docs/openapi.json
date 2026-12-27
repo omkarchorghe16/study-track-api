@@ -101,31 +101,6 @@
         },
         "type" : "object"
       },
-      "AiControlsResponse" : {
-        "properties" : {
-          "dailyLimit" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "features" : {
-            "items" : {
-              "$ref" : "#/components/schemas/FeatureResponse"
-            },
-            "type" : "array"
-          },
-          "topics" : {
-            "items" : {
-              "$ref" : "#/components/schemas/TopicAiResponse"
-            },
-            "type" : "array"
-          },
-          "usedToday" : {
-            "format" : "int32",
-            "type" : "integer"
-          }
-        },
-        "type" : "object"
-      },
       "AiPromptRequest" : {
         "properties" : {
           "content" : {
@@ -841,18 +816,6 @@
         },
         "type" : "object"
       },
-      "DailyLimitRequest" : {
-        "properties" : {
-          "dailyLimit" : {
-            "format" : "int32",
-            "maximum" : 100000,
-            "minimum" : 0,
-            "type" : "integer"
-          }
-        },
-        "required" : [ "dailyLimit" ],
-        "type" : "object"
-      },
       "DailyReviewCount" : {
         "properties" : {
           "date" : {
@@ -1260,15 +1223,6 @@
         },
         "type" : "object"
       },
-      "EnabledRequest" : {
-        "properties" : {
-          "enabled" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "enabled" ],
-        "type" : "object"
-      },
       "ExplanationContent" : {
         "properties" : {
           "analogy" : {
@@ -1355,21 +1309,6 @@
               "$ref" : "#/components/schemas/BankQuestion"
             },
             "type" : "array"
-          }
-        },
-        "type" : "object"
-      },
-      "FeatureResponse" : {
-        "properties" : {
-          "enabled" : {
-            "type" : "boolean"
-          },
-          "feature" : {
-            "enum" : [ "EXPLANATIONS", "LESSONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT", "ROLES" ],
-            "type" : "string"
-          },
-          "label" : {
-            "type" : "string"
           }
         },
         "type" : "object"
@@ -1929,6 +1868,21 @@
             "type" : "string"
           },
           "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LessonStatusResponse" : {
+        "properties" : {
+          "lesson" : {
+            "$ref" : "#/components/schemas/LessonResponse"
+          },
+          "problem" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "NONE", "WRITING", "READY", "FAILED" ],
             "type" : "string"
           }
         },
@@ -3239,21 +3193,6 @@
         },
         "type" : "object"
       },
-      "TopicAiResponse" : {
-        "properties" : {
-          "aiEnabled" : {
-            "type" : "boolean"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "topicId" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        },
-        "type" : "object"
-      },
       "TopicProgressResponse" : {
         "properties" : {
           "archived" : {
@@ -3475,78 +3414,6 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
-    "/api/v1/admin/ai" : {
-      "get" : {
-        "operationId" : "readControls",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AiControlsResponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Switches, daily limit and today's use",
-        "tags" : [ "AI controls" ]
-      }
-    },
-    "/api/v1/admin/ai/daily-limit" : {
-      "put" : {
-        "operationId" : "setDailyLimit",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DailyLimitRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "204" : {
-            "description" : "No Content"
-          }
-        },
-        "summary" : "Set the most AI calls allowed per day",
-        "tags" : [ "AI controls" ]
-      }
-    },
-    "/api/v1/admin/ai/features/{feature}" : {
-      "put" : {
-        "operationId" : "setFeature",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "feature",
-          "required" : true,
-          "schema" : {
-            "enum" : [ "EXPLANATIONS", "LESSONS", "CHAT", "GRADING", "DRAFTS", "DOCUMENT_IMPORT", "ROLES" ],
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/EnabledRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "204" : {
-            "description" : "No Content"
-          }
-        },
-        "summary" : "Switch an AI feature on or off",
-        "tags" : [ "AI controls" ]
-      }
-    },
     "/api/v1/admin/ai/prompts" : {
       "get" : {
         "operationId" : "listPrompts",
@@ -3615,37 +3482,6 @@
         },
         "summary" : "Change a prompt's text",
         "tags" : [ "AI prompts" ]
-      }
-    },
-    "/api/v1/admin/ai/topics/{topicId}" : {
-      "put" : {
-        "operationId" : "setTopic",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "topicId",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/EnabledRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "204" : {
-            "description" : "No Content"
-          }
-        },
-        "summary" : "Switch AI on or off for one topic",
-        "tags" : [ "AI controls" ]
       }
     },
     "/api/v1/admin/catalog/documents/preview" : {
@@ -8044,7 +7880,7 @@
     },
     "/api/v1/topics/{topicId}/lesson" : {
       "get" : {
-        "description" : "Never calls the AI.",
+        "description" : "Never calls the AI. Ask again every few seconds while the state is WRITING.",
         "operationId" : "getLesson",
         "parameters" : [ {
           "in" : "path",
@@ -8064,23 +7900,33 @@
           }
         } ],
         "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
+                }
+              }
+            },
+            "description" : "The state, with the saved lesson if there is one"
+          },
           "404" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/LessonResponse"
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
                 }
               }
             },
-            "description" : "No such topic or subtopic, or no lesson is saved yet"
+            "description" : "No such topic or subtopic"
           }
         },
-        "summary" : "Get the saved lesson of a subtopic, or without subtopicId of the topic",
+        "summary" : "Get the lesson of a subtopic, or without subtopicId of the topic, and whether it is being written",
         "tags" : [ "Lessons" ]
       },
       "post" : {
-        "description" : "The AI follows the prompt SUBTOPIC_LESSON, which an admin can change. The lesson is saved and shared by all users. With rewrite (admin only) it is written again; the saved one stays when that fails.",
-        "operationId" : "findOrCreateLesson",
+        "description" : "Answers at once; the writing goes on whatever the caller does next. The AI follows the prompt SUBTOPIC_LESSON, which an admin can change. The lesson is saved and shared by all users. With rewrite (admin only) it is written again; the saved one stays when that fails.",
+        "operationId" : "startLesson",
         "parameters" : [ {
           "in" : "path",
           "name" : "topicId",
@@ -8107,11 +7953,31 @@
           }
         } ],
         "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
+                }
+              }
+            },
+            "description" : "A lesson is saved already, so nothing was started"
+          },
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
+                }
+              }
+            },
+            "description" : "It is being written"
+          },
           "403" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/LessonResponse"
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
                 }
               }
             },
@@ -8121,7 +7987,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/LessonResponse"
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
                 }
               }
             },
@@ -8131,24 +7997,24 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/LessonResponse"
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
                 }
               }
             },
             "description" : "AI is turned off, or the provider's API key is not set on the server"
           },
-          "424" : {
+          "503" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/LessonResponse"
+                  "$ref" : "#/components/schemas/LessonStatusResponse"
                 }
               }
             },
-            "description" : "The provider failed or gave no usable lesson"
+            "description" : "Too many lessons are waiting to be written"
           }
         },
-        "summary" : "Get the lesson, writing it with the AI if none is saved",
+        "summary" : "Have the AI write the lesson in the background, if none is saved",
         "tags" : [ "Lessons" ]
       }
     },
@@ -8280,9 +8146,6 @@
   }, {
     "description" : "The subtopic tree inside a topic",
     "name" : "Subtopics"
-  }, {
-    "description" : "Switch AI features off and limit calls per day (admin only)",
-    "name" : "AI controls"
   }, {
     "description" : "Questions, notes, examples and diagrams inside a subtopic",
     "name" : "Items"

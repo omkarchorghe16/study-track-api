@@ -1,7 +1,5 @@
 package com.studytrack.api.discussion;
 
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
 import com.studytrack.api.discussion.DiscussionDtos.DiscussionResponse;
 import com.studytrack.api.discussion.DiscussionDtos.MessageResponse;
 import com.studytrack.api.discussion.DiscussionDtos.SendMessageRequest;
@@ -38,13 +36,11 @@ public class DiscussionService {
     private final LlmSettingsService llmSettingsService;
     private final CurrentUser currentUser;
     private final long dailyLimit;
-    private final AiGuard aiGuard;
 
     public DiscussionService(DiscussionMessageRepository messageRepository, ItemService itemService,
                              SubtopicService subtopicService, TopicService topicService,
                              LlmSettingsService llmSettingsService, CurrentUser currentUser,
-                             @Value("${app.discussion.daily-limit:30}") long dailyLimit, AiGuard aiGuard) {
-        this.aiGuard = aiGuard;
+                             @Value("${app.discussion.daily-limit:30}") long dailyLimit) {
         this.messageRepository = messageRepository;
         this.itemService = itemService;
         this.subtopicService = subtopicService;
@@ -72,7 +68,6 @@ public class DiscussionService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "You have used all " + dailyLimit + " AI messages of the last 24 hours");
         }
-        aiGuard.use(AiFeature.CHAT, topicOf(request.itemId(), request.subtopicId()));
         List<DiscussionMessageEntity> history = findHistory(request.itemId(), request.subtopicId());
         String message = request.message().strip();
         // Saved before the call so that messages sent at the same moment also count; removed if the call fails.
@@ -128,11 +123,6 @@ public class DiscussionService {
         }
         SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(subtopicId);
         return "Topic: " + topicService.findOwnedTopic(subtopic.getTopicId()).getName() + "\nSubtopic: " + subtopic.getName();
-    }
-
-    private Long topicOf(Long itemId, Long subtopicId) {
-        return itemId != null ? itemService.findOwnedItem(itemId).getTopicId()
-                : subtopicService.findOwnedSubtopic(subtopicId).getTopicId();
     }
 
     private List<DiscussionMessageEntity> findHistory(Long itemId, Long subtopicId) {

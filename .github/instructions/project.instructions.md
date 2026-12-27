@@ -33,7 +33,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   numbers with their own read-only queries over `question_progress`/`subtopic_progress`, and `ItemStatus` lives
   in `item`. `importer` uses `llm`, `media`, `item`, `subtopic` and `topic`; `llm` uses none of them.
   `document` uses `catalog` (`CatalogTopicIndexService`), `topic`, `importer` (parsing only), `media` (image types), `content` and `user`; nothing uses it.
-  `search` uses `item` and `topic`; nothing uses `search`. `catalog` uses `topic`, `subtopic`, `item`, `importer`, `llm`, `ai`, `media`, `content` and `user`; none of them import `catalog`
+  `search` uses `item` and `topic`; nothing uses `search`. `catalog` uses `topic`, `subtopic`, `item`, `importer`, `llm`, `media`, `content` and `user`; none of them import `catalog`
   (`topics.catalog_topic_id` is a plain column of `TopicEntity`). `content` holds the shared CSV splitter (`CsvRecordSplitter`).
   Keep it that way to avoid circular dependencies.
 - `progress/ReviewScheduler` holds the spaced-repetition rule (unit-tested in `ReviewSchedulerTest`);

@@ -39,4 +39,13 @@ public final class LessonDtos {
     public record LessonResponse(Long topicId, Long subtopicId, LessonContent content, LlmProvider provider, String model,
                                  Instant updatedAt) {
     }
+
+    /** NONE: not written yet. FAILED: the last try failed; an earlier lesson may still be there. */
+    public enum LessonState {
+        NONE, WRITING, READY, FAILED
+    }
+
+    /** {@code lesson} is the saved one, also while it is being written again. {@code problem} says why it FAILED. */
+    public record LessonStatusResponse(LessonState state, LessonResponse lesson, String problem) {
+    }
 }

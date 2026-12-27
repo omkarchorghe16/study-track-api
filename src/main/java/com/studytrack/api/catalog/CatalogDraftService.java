@@ -1,7 +1,5 @@
 package com.studytrack.api.catalog;
 
-import com.studytrack.api.ai.AiFeature;
-import com.studytrack.api.ai.AiGuard;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -48,15 +46,13 @@ public class CatalogDraftService {
     private final CurrentUser currentUser;
     private final ObjectMapper objectMapper;
     private final TransactionTemplate transaction;
-    private final AiGuard aiGuard;
 
     public CatalogDraftService(CatalogTrackRepository catalogTrackRepository,
                                CatalogTopicRepository catalogTopicRepository,
                                CatalogSubtopicRepository catalogSubtopicRepository,
                                CatalogQuestionRepository catalogQuestionRepository, CatalogPublisher catalogPublisher,
                                LlmSettingsService llmSettingsService, CurrentUser currentUser,
-                               ObjectMapper objectMapper, TransactionTemplate transaction, AiGuard aiGuard) {
-        this.aiGuard = aiGuard;
+                               ObjectMapper objectMapper, TransactionTemplate transaction) {
         this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
         this.catalogSubtopicRepository = catalogSubtopicRepository;
@@ -104,7 +100,6 @@ public class CatalogDraftService {
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
         }
-        aiGuard.use(AiFeature.DRAFTS, null);
         Generated generated;
         String answeredModel;
         try {
@@ -150,7 +145,6 @@ public class CatalogDraftService {
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
         }
-        aiGuard.use(AiFeature.DRAFTS, null);
         Missing missing;
         try {
             LlmClient client = llmSettingsService.createClient(settings.connection());
