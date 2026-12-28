@@ -51,3 +51,18 @@ for id in $ids; do
     fi
   done
 done
+
+# Compose keeps its container when a rebuilt image holds the same app, so the new ":local" was unused and is gone now.
+# The name goes back to the image that runs, which then needs no ":previous" beside it.
+image_id() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null || true; }
+if [[ "$dry_run" != "--dry-run" && -z "$(image_id "${repository}:local")" ]]; then
+  running="$(docker ps --quiet --filter label=com.docker.compose.project=study-track \
+    | while read -r container; do docker inspect --format '{{.Config.Image}} {{.Image}}' "$container" 2>/dev/null || true; done \
+    | awk -v name="${repository}:local" '$1 == name { print $2; exit }')"
+  if [[ -n "$running" ]] && docker tag "$running" "${repository}:local"; then
+    printf 'Named the running image %s again\n' "${repository}:local"
+    if [[ "$(image_id "${repository}:previous")" == "$running" ]]; then
+      docker rmi "${repository}:previous" >/dev/null
+    fi
+  fi
+fi

@@ -138,7 +138,6 @@ start_k8s() {
   wait_for_url "${url}/api/v1/status" 120 || fail "The app did not answer on ${url}. See: kubectl logs -n ${namespace} deployment/study-track-api"
   copy_media
   say "StudyTrack is running: ${url}"
-  open_in_browser "$url"
 }
 
 start_docker() {
@@ -165,7 +164,6 @@ start_docker() {
   local url="http://localhost:${ui_port}"
   wait_for_url "${url}/api/v1/status" 240 || fail "The app did not become ready. See: docker compose -f compose.stack.yaml logs study-track-api"
   say "StudyTrack is running: ${url}"
-  open_in_browser "$url"
 }
 
 port_in_use() {
