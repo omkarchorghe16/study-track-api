@@ -56,6 +56,11 @@ public class LessonGenerator {
         } catch (Exception exception) {
             throw new InvalidLessonException("not valid JSON");
         }
+        return toStored(raw);
+    }
+
+    /** Cleans the lesson and writes it as the JSON that is stored. */
+    static String toStored(LessonContent raw) {
         if (raw == null || raw.sections() == null) {
             throw new InvalidLessonException("there are no sections");
         }

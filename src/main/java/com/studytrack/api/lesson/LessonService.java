@@ -4,7 +4,6 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.studytrack.api.ai.AiPromptService;
 import com.studytrack.api.config.JobMetrics;
-import com.studytrack.api.item.ItemContent;
 import com.studytrack.api.lesson.LessonDtos.LessonResponse;
 import com.studytrack.api.lesson.LessonDtos.LessonState;
 import com.studytrack.api.lesson.LessonDtos.LessonStatusResponse;
@@ -15,6 +14,7 @@ import com.studytrack.api.llm.LlmSettingsService;
 import com.studytrack.api.llm.LlmSettingsService.ImportLlmSettings;
 import com.studytrack.api.subtopic.SubtopicEntity;
 import com.studytrack.api.subtopic.SubtopicService;
+import com.studytrack.api.topic.TopicEntity;
 import com.studytrack.api.topic.TopicService;
 import com.studytrack.api.user.CurrentUser;
 import org.slf4j.Logger;
@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What a learner reads about a topic or subtopic before its questions. The AI writes it once, as the admin's prompt
- * says; it is saved for all users under the topic's and subtopic's names, so the AI is not asked again. It is written in
+ * says; it is saved for all users ({@link LessonKeys}), so the AI is not asked again. It is written in
  * the background, outside any request and database transaction, so the learner can go elsewhere meanwhile. What is being
  * written and what failed is kept in memory: a restart ends it, and the learner asks again.
  */
@@ -77,10 +77,10 @@ public class LessonService {
     }
 
     /** What a lesson is about; {@code subtopicNames} is empty for the topic as a whole. */
-    private record Subject(Long topicId, Long subtopicId, String topicName, List<String> subtopicNames) {
-        /** The same names, ignoring case and spacing, mean the same lesson. */
+    private record Subject(Long topicId, Long subtopicId, Long catalogTopicId, String topicName,
+                           List<String> subtopicNames) {
         String key() {
-            return ItemContent.computeContentHash(topicName + " > " + String.join(" > ", subtopicNames), null);
+            return LessonKeys.of(catalogTopicId, topicName, subtopicNames);
         }
     }
 
@@ -181,7 +181,7 @@ public class LessonService {
     }
 
     private Subject findSubject(Long topicId, Long subtopicId) {
-        String topicName = topicService.findOwnedTopic(topicId).getName();
+        TopicEntity topic = topicService.findOwnedTopic(topicId);
         LinkedList<String> names = new LinkedList<>();
         for (Long id = subtopicId; id != null; ) {
             SubtopicEntity subtopic = subtopicService.findOwnedSubtopic(id);
@@ -191,7 +191,7 @@ public class LessonService {
             names.addFirst(subtopic.getName());
             id = subtopic.getParentId();
         }
-        return new Subject(topicId, subtopicId, topicName, List.copyOf(names));
+        return new Subject(topicId, subtopicId, topic.getCatalogTopicId(), topic.getName(), List.copyOf(names));
     }
 
     private static LessonResponse toResponse(Subject subject, SharedLessonEntity lesson) {

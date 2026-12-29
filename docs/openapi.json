@@ -577,6 +577,28 @@
         },
         "type" : "object"
       },
+      "CatalogLessonResponse" : {
+        "properties" : {
+          "model" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "saved" : {
+            "type" : "boolean"
+          },
+          "subtopicId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "CatalogRoleSummary" : {
         "properties" : {
           "id" : {
@@ -2587,6 +2609,24 @@
         },
         "type" : "object"
       },
+      "SaveLessonRequest" : {
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/LessonContent"
+          },
+          "model" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "ANTHROPIC", "OPENAI", "GROQ", "OLLAMA", "GEMINI" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "model", "provider" ],
+        "type" : "object"
+      },
       "SaveRequest" : {
         "properties" : {
           "questions" : {
@@ -3948,8 +3988,17 @@
     },
     "/api/v1/admin/catalog/questions/import" : {
       "post" : {
-        "description" : "A JSON array of up to 500 questions.",
+        "description" : "A JSON array of up to 500 questions. With awaitApproval they stay hidden until approved, and a topic or subtopic the role lacks is added, hidden too.",
         "operationId" : "importQuestions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "awaitApproval",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4571,6 +4620,125 @@
         },
         "summary" : "Prompt asking an AI chat for a topic's missing questions",
         "tags" : [ "Question bank" ]
+      }
+    },
+    "/api/v1/admin/catalog/topics/{catalogTopicId}/lessons" : {
+      "get" : {
+        "operationId" : "listLessons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogLessonResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogLessonResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "No such catalog topic"
+          }
+        },
+        "summary" : "The topic and its subtopics, hidden ones included, with whether each has a lesson",
+        "tags" : [ "Catalog lessons" ]
+      },
+      "put" : {
+        "description" : "Replaces the saved one. Shared by all users, and shown as soon as its topic and subtopic are approved. Never calls the AI. subtopicId is the catalog's.",
+        "operationId" : "replaceLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "catalogTopicId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "subtopicId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogLessonResponse"
+                }
+              }
+            },
+            "description" : "Saved"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson has no usable section"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogLessonResponse"
+                }
+              }
+            },
+            "description" : "The current user is not an admin"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogLessonResponse"
+                }
+              }
+            },
+            "description" : "No such catalog topic or subtopic"
+          }
+        },
+        "summary" : "Save a lesson for a catalog subtopic, or without subtopicId for the topic",
+        "tags" : [ "Catalog lessons" ]
       }
     },
     "/api/v1/admin/catalog/topics/{catalogTopicId}/questions/extract" : {
@@ -8188,6 +8356,9 @@
   }, {
     "description" : "AI-written explanation of a topic or subtopic, to study before its questions; shared by all users",
     "name" : "Lessons"
+  }, {
+    "description" : "Explanations of catalog topics that were written outside the app (admin only)",
+    "name" : "Catalog lessons"
   }, {
     "description" : "The user the app acts as",
     "name" : "Users"

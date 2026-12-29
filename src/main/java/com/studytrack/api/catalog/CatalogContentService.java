@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -70,6 +71,30 @@ public class CatalogContentService {
             return new ContentSubtopic(subtopic.getId(), path, subtopic.isVisible(), subtopic.isPending(),
                     questions.getOrDefault(subtopic.getId(), List.of()).stream()
                             .map(CatalogContentService::toResponse).toList());
+        }).toList();
+    }
+
+    /** A subtopic with the names from the top one down to its own. */
+    public record SubtopicNames(Long subtopicId, List<String> names) {
+    }
+
+    /** Every subtopic of the topic, hidden ones included. */
+    @Transactional(readOnly = true)
+    public List<SubtopicNames> listSubtopicNames(Long catalogTopicId) {
+        currentUser.requireAdmin();
+        if (!catalogTopicRepository.existsById(catalogTopicId)) {
+            throw new NoSuchElementException("Catalog topic " + catalogTopicId + " not found");
+        }
+        List<CatalogSubtopicEntity> all = catalogSubtopicRepository
+                .findByCatalogTopicIdOrderBySortOrderAscIdAsc(catalogTopicId);
+        Map<Long, CatalogSubtopicEntity> byId = all.stream()
+                .collect(Collectors.toMap(CatalogSubtopicEntity::getId, each -> each));
+        return all.stream().map(subtopic -> {
+            LinkedList<String> names = new LinkedList<>();
+            for (CatalogSubtopicEntity each = subtopic; each != null; each = byId.get(each.getParentId())) {
+                names.addFirst(each.getName());
+            }
+            return new SubtopicNames(subtopic.getId(), List.copyOf(names));
         }).toList();
     }
 

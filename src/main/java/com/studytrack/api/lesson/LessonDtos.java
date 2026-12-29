@@ -3,6 +3,10 @@ package com.studytrack.api.lesson;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.studytrack.api.llm.LlmProvider;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 import java.time.Instant;
 import java.util.List;
 
@@ -38,6 +42,15 @@ public final class LessonDtos {
     /** {@code subtopicId} is null for the topic as a whole. */
     public record LessonResponse(Long topicId, Long subtopicId, LessonContent content, LlmProvider provider, String model,
                                  Instant updatedAt) {
+    }
+
+    /** A lesson written outside the app. {@code model} is what wrote it, shown with the lesson. */
+    public record SaveLessonRequest(@NotNull LessonContent content, @NotNull LlmProvider provider,
+                                    @NotBlank @Size(max = 100) String model) {
+    }
+
+    /** {@code subtopicId} (of the catalog) and {@code path} are null for the topic as a whole; {@code model} when none is saved. */
+    public record CatalogLessonResponse(Long subtopicId, String path, boolean saved, String model, Instant updatedAt) {
     }
 
     /** NONE: not written yet. FAILED: the last try failed; an earlier lesson may still be there. */

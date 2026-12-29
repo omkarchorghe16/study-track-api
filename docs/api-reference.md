@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 144 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 146 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -82,6 +82,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | POST | `/api/v1/admin/catalog/explanations/prefill` | Write the missing explanations of the catalog's questions with the AI |  |  | 202, 403 |
 | GET | `/api/v1/admin/catalog/explanations/status` | Progress of the catalog pre-fill |  |  | 403 |
+
+## Catalog lessons
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/lessons` | The topic and its subtopics, hidden ones included, with whether each has a lesson | catalogTopicId* (path) |  | 403, 404 |
+| PUT | `/api/v1/admin/catalog/topics/{catalogTopicId}/lessons` | Save a lesson for a catalog subtopic, or without subtopicId for the topic | catalogTopicId* (path), subtopicId (query) | SaveLessonRequest | 200, 400, 403, 404 |
 
 ## Catalog roles
 
@@ -221,7 +228,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| POST | `/api/v1/admin/catalog/questions/import` | Import and publish questions |  | BankQuestion[] | 200 |
+| POST | `/api/v1/admin/catalog/questions/import` | Import and publish questions | awaitApproval (query) | BankQuestion[] | 200 |
 | POST | `/api/v1/admin/catalog/questions/preview` | Say which questions an import would add |  | BankQuestion[] | 200 |
 | GET | `/api/v1/admin/catalog/topics/{catalogTopicId}/import-prompt` | Prompt asking an AI chat for a topic's missing questions | catalogTopicId* (path) |  | 200 |
 | POST | `/api/v1/admin/catalog/topics/{catalogTopicId}/questions/extract` | Read questions from a document with AI | catalogTopicId* (path), part (query) | object | 200 |

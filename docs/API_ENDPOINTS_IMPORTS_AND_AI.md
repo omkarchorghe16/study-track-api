@@ -183,8 +183,8 @@ gets the AI call on first open. Environment variables: `EXPLANATION_PREFILL_PAUS
 ## 15. Lessons and prompts (AI, shared)
 
 A lesson explains a subtopic, or a topic as a whole, to study before its questions. Like an explanation it is written
-once, when a learner asks, and shared by all users: it is found by the topic name and the subtopic names from the top
-down. A saved lesson is served even when AI is off. Table: `shared_lessons`.
+once, when a learner asks, and shared by all users: it is found by the catalog topic the learner's topic was copied from
+(the topic's name when it is their own) and the subtopic names from the top down. Two roles never share a lesson. A saved lesson is served even when AI is off. Table: `shared_lessons`.
 
 | Method and path | What it does |
 |---|---|
@@ -197,6 +197,15 @@ writing goes on whatever the caller does; two run at once. A restart of the API 
 `content.sections` is a list in reading order; each has a `title`, a `kind` (`TEXT`, `LIST`, `STEPS`, `TABLE`, `CODE`,
 `DIAGRAM`), a `text` and the parts its kind uses. All of it is plain text. A diagram is a list of arrows between boxes
 named by their text; the app places the boxes.
+
+An admin can save lessons written outside the app, for topics and subtopics that still wait for approval too:
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/v1/admin/catalog/topics/{catalogTopicId}/lessons` | Admin only. The topic (`subtopicId` missing), then each subtopic: `{subtopicId, path, saved, model, updatedAt}` |
+| `PUT /api/v1/admin/catalog/topics/{catalogTopicId}/lessons?subtopicId=` | Admin only. `{content: {sections}, provider, model}`: saves the lesson of the catalog subtopic, or of the topic, in place of the one there. `400` when no section is usable, `404` for an unknown topic or subtopic |
+
+`scripts/role-content.py` uses them to fill a whole role (skill `.claude/skills/role-content`).
 
 What the AI is told comes from two places. The prompt `SUBTOPIC_LESSON` in `ai_prompts` says what to cover and how, and an
 admin changes it in the app. The answer's format (`LessonPrompt`) is added by the code and cannot be changed there, so no

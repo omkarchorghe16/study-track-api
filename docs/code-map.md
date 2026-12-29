@@ -26,6 +26,7 @@ it here in the same commit (`scripts/check-docs.sh` checks controllers and migra
 | `CatalogExplanationController` | `explanation` | `/admin/catalog/explanations/*` | shared_explanations, catalog_questions |
 | `ExplanationController` | `explanation` | `/items/{id}/explanation` | shared_explanations |
 | `LessonController` | `lesson` | `/topics/{id}/lesson` | shared_lessons, ai_prompts |
+| `CatalogLessonController` | `lesson` | `/admin/catalog/topics/{id}/lessons` | shared_lessons, catalog_subtopics |
 | `ImportController` | `importer` | `/imports/*` | import_jobs, import_drafts, media_files |
 | `ItemController` | `item` | `/items`, `/subtopics/{id}/items`, `/topics/{id}/items` | questions, tags, question_tags |
 | `LlmSettingsController` | `llm` | `/settings/llm`, `/settings/llm/providers`, `/settings/llm/usage` | llm_settings, llm_provider_switches, ai_provider_usage |
@@ -91,4 +92,5 @@ clients, `content` the HTML sanitiser and CSV splitter, `config` and `exception`
 | `V45__describe_completed_notes.sql` | Column descriptions: one checkbox per note, not per line |
 | `V46__remove_ai_switches_and_daily_limit.sql` | Drops the AI switches, the shared daily limit and its counts |
 | `V47__explain_from_basics_to_architect_level.sql` | Deeper prompt for lessons, unless an admin has changed it |
+| `V48__find_lessons_by_catalog_topic.sql` | Copies saved lessons to keys that name the catalog topic, so roles never share one |
 | `V41__add_ai_provider_last_failure.sql` | Why each AI provider last failed today: daily limit, busy or settings |

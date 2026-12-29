@@ -77,6 +77,14 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - The LLM call runs outside any transaction. 409 means the user must fix settings (AI off, key missing), 424 means the
   provider failed or gave no usable answer; both carry a message that is safe to show. Never log prompts or answers.
 
+## Lessons
+
+- `lesson` uses `ai`, `catalog`, `item`, `llm`, `subtopic`, `topic` and `user`; none of them import it. The key of a lesson
+  comes from `LessonKeys` only: the catalog topic (or the name of a topic of the user's own) and the subtopic names.
+- The app's AI writes a lesson only when a learner asks or an admin rewrites it; no bulk run with it. Content for a whole
+  role is written outside the app and saved with `scripts/role-content.py` (skill `role-content`), which never calls an AI
+  provider. Its topics, subtopics and questions wait for approval (`awaitApproval=true`); lessons need none.
+
 ## Users
 
 - Every user-owned table has a `user_id` column from its first migration.

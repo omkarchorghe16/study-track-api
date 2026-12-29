@@ -35,9 +35,12 @@ public class QuestionBankController {
     }
 
     @PostMapping("/questions/import")
-    @Operation(summary = "Import and publish questions", description = "A JSON array of up to 500 questions.")
-    public BankImportResponse importQuestions(@RequestBody List<BankQuestion> questions) {
-        return questionBankService.importQuestions(questions);
+    @Operation(summary = "Import and publish questions", description = "A JSON array of up to 500 questions. With "
+            + "awaitApproval they stay hidden until approved, and a topic or subtopic the role lacks is added, hidden too.")
+    public BankImportResponse importQuestions(@RequestBody List<BankQuestion> questions,
+                                              @RequestParam(defaultValue = "false") boolean awaitApproval) {
+        return awaitApproval ? questionBankService.importQuestionsForApproval(questions)
+                : questionBankService.importQuestions(questions);
     }
 
     @PostMapping("/questions/preview")

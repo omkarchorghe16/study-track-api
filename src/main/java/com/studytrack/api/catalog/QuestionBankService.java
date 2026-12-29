@@ -5,8 +5,10 @@ import com.studytrack.api.catalog.QuestionBankDtos.BankQuestion;
 import com.studytrack.api.catalog.QuestionBankDtos.ImportPromptResponse;
 import com.studytrack.api.catalog.QuestionBankDtos.PreviewRow;
 import com.studytrack.api.catalog.QuestionBankDtos.Status;
+import com.studytrack.api.config.CacheConfig;
 import com.studytrack.api.item.Difficulty;
 import com.studytrack.api.user.CurrentUser;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +25,16 @@ import java.util.stream.Stream;
 
 /**
  * Takes questions written outside the app. Admin only. They are published at once, only under subtopics that exist (a
- * misspelt name must not create a track that cannot be deleted), and a question the topic already has is skipped.
+ * misspelt name must not create a track that cannot be deleted), or saved to await approval, with the topics and
+ * subtopics the role lacks. A question the topic already has is skipped.
  */
 @Service
 public class QuestionBankService {
     static final int MAX_QUESTIONS = 500;
     private static final int PROMPT_SUBTOPICS = 15;
     private static final int ENOUGH_QUESTIONS = 3;
+    private static final int LONGEST_TOPIC = 120;
+    private static final int LONGEST_SUBTOPIC = 200;
     private static final String SOURCE = "imported";
 
     private final CatalogTrackRepository catalogTrackRepository;
@@ -38,12 +43,14 @@ public class QuestionBankService {
     private final CatalogQuestionRepository catalogQuestionRepository;
     private final CurrentUser currentUser;
     private final CatalogPublisher catalogPublisher;
+    private final CatalogPlaceService catalogPlaceService;
 
     public QuestionBankService(CatalogTrackRepository catalogTrackRepository,
                                CatalogTopicRepository catalogTopicRepository,
                                CatalogSubtopicRepository catalogSubtopicRepository,
                                CatalogQuestionRepository catalogQuestionRepository, CurrentUser currentUser,
-                               CatalogPublisher catalogPublisher) {
+                               CatalogPublisher catalogPublisher, CatalogPlaceService catalogPlaceService) {
+        this.catalogPlaceService = catalogPlaceService;
         this.catalogPublisher = catalogPublisher;
         this.catalogTrackRepository = catalogTrackRepository;
         this.catalogTopicRepository = catalogTopicRepository;
@@ -54,10 +61,23 @@ public class QuestionBankService {
 
     @Transactional
     public BankImportResponse importQuestions(List<BankQuestion> questions) {
-        requireAllowed(questions);
-        Checker checker = new Checker();
-        List<String> rejected = new ArrayList<>();
         List<CatalogQuestionEntity> added = new ArrayList<>();
+        BankImportResponse response = saveDrafts(questions, new Checker(false), added);
+        added.forEach(CatalogQuestionEntity::publish);
+        catalogPublisher.addToOwnTopics(added);
+        return response;
+    }
+
+    /** Learners see nothing of it until an admin approves the questions, and the topics and subtopics it adds. */
+    @CacheEvict(cacheNames = {CacheConfig.CATALOG_TRACKS, CacheConfig.CATALOG_SUBTOPICS}, allEntries = true)
+    @Transactional
+    public BankImportResponse importQuestionsForApproval(List<BankQuestion> questions) {
+        return saveDrafts(questions, new Checker(true), new ArrayList<>());
+    }
+
+    private BankImportResponse saveDrafts(List<BankQuestion> questions, Checker checker, List<CatalogQuestionEntity> added) {
+        requireAllowed(questions);
+        List<String> rejected = new ArrayList<>();
         Map<Long, Integer> counts = new HashMap<>();
         int duplicates = 0;
         for (int i = 0; i < questions.size(); i++) {
@@ -71,12 +91,10 @@ public class QuestionBankService {
                 int sortOrder = counts.computeIfAbsent(checked.subtopicId(), id -> catalogQuestionRepository
                         .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(id).size());
                 CatalogQuestionEntity question = toDraft(checked.subtopicId(), each, questionText(each), sortOrder);
-                question.publish();
                 added.add(catalogQuestionRepository.save(question));
                 counts.put(checked.subtopicId(), sortOrder + 1);
             }
         }
-        catalogPublisher.addToOwnTopics(added);
         return new BankImportResponse(questions.size(), added.size(), duplicates, rejected);
     }
 
@@ -84,7 +102,7 @@ public class QuestionBankService {
     @Transactional(readOnly = true)
     public List<PreviewRow> preview(List<BankQuestion> questions) {
         requireAllowed(questions);
-        Checker checker = new Checker();
+        Checker checker = new Checker(false);
         return questions.stream().map(checker::check)
                 .map(checked -> new PreviewRow(checked.status(), checked.reason()))
                 .toList();
@@ -102,8 +120,14 @@ public class QuestionBankService {
 
     /** Checks entries one after another, so that a repeat within the same batch is a duplicate too. */
     private final class Checker {
+        /** Add the topic and subtopic a question names when the role lacks them. */
+        private final boolean addsPlaces;
         private final Map<String, Long> subtopics = new HashMap<>();
         private final Map<Long, QuestionDuplicates> topics = new HashMap<>();
+
+        Checker(boolean addsPlaces) {
+            this.addsPlaces = addsPlaces;
+        }
 
         Checked check(BankQuestion each) {
             String problem = each == null ? "is empty" : findProblem(each);
@@ -111,6 +135,9 @@ public class QuestionBankService {
                 return new Checked(Status.INVALID, problem, null);
             }
             Long subtopicId = findSubtopic(each, subtopics);
+            if (subtopicId == null && addsPlaces) {
+                subtopicId = addSubtopic(each, subtopics);
+            }
             if (subtopicId == null) {
                 return new Checked(Status.INVALID, "no such track, topic and subtopic: " + each.track() + " / "
                         + each.topic() + " / " + each.subtopic(), null);
@@ -186,6 +213,21 @@ public class QuestionBankService {
                             .forEach((id, path) -> found.put(key(each.track(), each.topic(), path), id)));
         }
         return found.get(wanted);
+    }
+
+    /** Null when there is no such role, or for a path of several levels: only top-level subtopics are added. */
+    private Long addSubtopic(BankQuestion each, Map<String, Long> found) {
+        String name = each.subtopic().strip();
+        if (name.matches(".*[>›].*") || name.length() > LONGEST_SUBTOPIC || each.topic().strip().length() > LONGEST_TOPIC) {
+            return null;
+        }
+        Long subtopicId = catalogTrackRepository.findAllByOrderBySortOrderAscNameAsc().stream()
+                .filter(track -> track.getName().equalsIgnoreCase(each.track().strip())).findFirst()
+                .map(track -> catalogPlaceService.findOrAddSubtopic(
+                        catalogPlaceService.findOrAddTopic(track.getId(), each.topic().strip()), name))
+                .orElse(null);
+        found.put(key(each.track(), each.topic(), name), subtopicId);
+        return subtopicId;
     }
 
     private static String key(String track, String topic, String path) {

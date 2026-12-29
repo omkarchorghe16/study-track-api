@@ -39,6 +39,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/admin/catalog/documents/questions` | Admin only: save questions read from a document, to await approval, leaving out catalog duplicates |
 | GET, POST, DELETE | `/api/v1/items/{id}/explanation` | The saved AI explanation of a question (GET never calls the AI); POST returns it or, only when none is saved, writes it with the AI once for all users; DELETE (admin) removes it so it is rewritten |
 | GET, POST | `/api/v1/topics/{id}/lesson?subtopicId=` | The AI explanation of a subtopic, or without `subtopicId` of the topic and whether it is being written (GET never calls the AI); POST starts writing it in the background when none is saved, and with `rewrite=true` (admin) again |
+| GET, PUT | `/api/v1/admin/catalog/topics/{id}/lessons?subtopicId=` | Admin only: which lessons of a catalog topic are saved, and saving one written outside the app (`{content, provider, model}`); never calls the AI |
 | GET, PUT | `/api/v1/admin/ai/prompts`, `.../{key}` | Admin only: the prompts kept in the database, and changing one (`{content}`, 20 to 8000 characters) |
 | POST, GET | `/api/v1/admin/catalog/explanations/prefill`, `.../status` | Admin only: one-off background run that writes the AI explanation of every catalog question that has none, paced for a free key, and its progress |
 | GET, PATCH | `/api/v1/admin/catalog/visibility`, `.../tracks/{id}`, `.../topics/{id}` | Admin only: show or hide catalog tracks and topics |
@@ -72,6 +73,7 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | GET | `/api/v1/admin/catalog/subtopics/pending` | Every subtopic waiting for approval, with its role, topic and question count |
 | POST | `/api/v1/admin/catalog/subtopics/approve` | `{ids}`; approves them and releases their questions |
 | POST | `/api/v1/admin/catalog/questions/preview` | Same body as the import; says per entry `NEW`, `DUPLICATE` or `INVALID`, saves nothing |
+| POST | `/api/v1/admin/catalog/questions/import?awaitApproval=` | Up to 500 questions written outside the app, published at once; with `awaitApproval=true` they wait for approval, and a topic or top-level subtopic the role lacks is added, waiting too |
 | POST | `/api/v1/admin/catalog/topics/{id}/questions/extract?part=0` | Multipart `file` (.pdf, .docx, .md, .txt, .csv): questions the AI reads in that part, and the number of parts |
 | POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing, hidden until approved (`PATCH .../subtopics/{id}` `{visible: true}`); returns their names |
 | GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Questions of the topic waiting for approval |

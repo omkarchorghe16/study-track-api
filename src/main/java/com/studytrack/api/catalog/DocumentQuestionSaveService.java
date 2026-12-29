@@ -32,8 +32,7 @@ public class DocumentQuestionSaveService {
     private static final String NO_SUBTOPIC = "General";
 
     private final CatalogTrackRepository catalogTrackRepository;
-    private final CatalogTopicRepository catalogTopicRepository;
-    private final CatalogSubtopicRepository catalogSubtopicRepository;
+    private final CatalogPlaceService catalogPlaceService;
     private final CatalogQuestionRepository catalogQuestionRepository;
     private final HtmlSanitizer htmlSanitizer;
     private final MediaService mediaService;
@@ -41,13 +40,11 @@ public class DocumentQuestionSaveService {
     private final JdbcTemplate jdbcTemplate;
 
     public DocumentQuestionSaveService(CatalogTrackRepository catalogTrackRepository,
-                                       CatalogTopicRepository catalogTopicRepository,
-                                       CatalogSubtopicRepository catalogSubtopicRepository,
+                                       CatalogPlaceService catalogPlaceService,
                                        CatalogQuestionRepository catalogQuestionRepository, HtmlSanitizer htmlSanitizer,
                                        MediaService mediaService, CurrentUser currentUser, JdbcTemplate jdbcTemplate) {
         this.catalogTrackRepository = catalogTrackRepository;
-        this.catalogTopicRepository = catalogTopicRepository;
-        this.catalogSubtopicRepository = catalogSubtopicRepository;
+        this.catalogPlaceService = catalogPlaceService;
         this.catalogQuestionRepository = catalogQuestionRepository;
         this.htmlSanitizer = htmlSanitizer;
         this.mediaService = mediaService;
@@ -84,7 +81,9 @@ public class DocumentQuestionSaveService {
     }
 
     private void save(Long trackId, ImportedQuestion each, String text, String original) {
-        Long subtopicId = findOrAddSubtopic(findOrAddTopic(trackId, each.topic().strip()), each.subtopic());
+        String subtopic = each.subtopic() == null || each.subtopic().isBlank() ? NO_SUBTOPIC : each.subtopic().strip();
+        Long subtopicId = catalogPlaceService.findOrAddSubtopic(
+                catalogPlaceService.findOrAddTopic(trackId, each.topic().strip()), subtopic);
         String questionHtml = store(each.questionHtml());
         String answerHtml = store(each.answerHtml());
         String answer = HtmlText.of(answerHtml);
@@ -95,32 +94,6 @@ public class DocumentQuestionSaveService {
         question.keepFormatting(questionHtml, answerHtml);
         question.keepSourceWording(original);
         catalogQuestionRepository.save(question);
-    }
-
-    private Long findOrAddTopic(Long trackId, String name) {
-        List<CatalogTopicEntity> topics = catalogTopicRepository.findByTrackIdOrderBySortOrderAscNameAsc(trackId);
-        return topics.stream().filter(each -> each.getName().equalsIgnoreCase(name)).findFirst()
-                .map(CatalogTopicEntity::getId)
-                .orElseGet(() -> {
-                    int order = topics.stream().mapToInt(CatalogTopicEntity::getSortOrder).max().orElse(-1) + 1;
-                    CatalogTopicEntity topic = new CatalogTopicEntity(trackId, name, order);
-                    topic.setVisible(false);
-                    return catalogTopicRepository.save(topic).getId();
-                });
-    }
-
-    private Long findOrAddSubtopic(Long topicId, String wanted) {
-        String name = wanted == null || wanted.isBlank() ? NO_SUBTOPIC : wanted.strip();
-        List<CatalogSubtopicEntity> subtopics = catalogSubtopicRepository
-                .findByCatalogTopicIdOrderBySortOrderAscIdAsc(topicId);
-        return subtopics.stream().filter(each -> each.getName().equalsIgnoreCase(name)).findFirst()
-                .map(CatalogSubtopicEntity::getId)
-                .orElseGet(() -> {
-                    int order = subtopics.stream().mapToInt(CatalogSubtopicEntity::getSortOrder).max().orElse(-1) + 1;
-                    CatalogSubtopicEntity subtopic = new CatalogSubtopicEntity(topicId, null, name, order);
-                    subtopic.awaitApproval();
-                    return catalogSubtopicRepository.save(subtopic).getId();
-                });
     }
 
     /** Puts each picture carried in the HTML into the media store and cleans the rest. */

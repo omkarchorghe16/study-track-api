@@ -86,6 +86,28 @@ class QuestionBankIntegrationTest {
     }
 
     @Test
+    void questionsForApprovalStayHiddenWithTheTopicsAndSubtopicsTheyAdd() throws Exception {
+        String known = entry("Collections > Maps", "THEORY", "What is a map?", "");
+        String added = entry("Streams", "THEORY", "What is a stream?", "").replace("Core", "Functional Java");
+        String tooDeep = entry("Streams > Collectors", "THEORY", "What is a collector?", "");
+        String noRole = entry("Streams", "THEORY", "Which role?", "").replace("java", "Cobol");
+
+        mvc.perform(post("/api/v1/admin/catalog/questions/import?awaitApproval=true").contentType(MediaType.APPLICATION_JSON)
+                        .content("[" + known + "," + added + "," + tooDeep + "," + noRole + "]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.added").value(2))
+                .andExpect(jsonPath("$.rejected.length()").value(2));
+
+        assertThat(jdbc.queryForList("SELECT question FROM study_track.catalog_questions WHERE status = 'DRAFT'",
+                String.class)).containsExactlyInAnyOrder("What is a map?", "What is a stream?");
+        assertThat(jdbc.queryForObject("SELECT visible FROM study_track.catalog_topics WHERE name = 'Functional Java'",
+                Boolean.class)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT pending FROM study_track.catalog_subtopics WHERE name = 'Streams'",
+                Boolean.class)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM study_track.catalog_tracks", Long.class)).isEqualTo(1);
+    }
+
+    @Test
     void thePromptNamesTheSubtopicsThatNeedQuestionsAndWhatIsAlreadyAsked() throws Exception {
         send("[" + entry("Collections > Maps", "THEORY", "What is a map?", "") + "]").andExpect(status().isOk());
 

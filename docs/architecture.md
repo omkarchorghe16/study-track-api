@@ -60,6 +60,7 @@ and `content`, which many features use. There are no cycles, and `ArchitectureTe
 flowchart TD
   document --> catalog
   explanation --> catalog
+  lesson --> catalog
   lesson --> item
   lesson --> llm
   lesson --> ai
@@ -105,10 +106,13 @@ erDiagram
 The main tables only. The catalog is shared; everything else has a `user_id`, directly or through its parent. A role is
 a row in `catalog_tracks`, and each role has its own topics even when names repeat. Explanations (`shared_explanations`)
 are found by topic name and question text, so all copies of a question share one. Lessons (`shared_lessons`), the AI's
-explanation of a topic or subtopic, are shared the same way, by topic and subtopic names. Prompts an admin can change are
+explanation of a topic or subtopic, are shared by the catalog topic a topic was copied from and the subtopic names, so two roles never share one; a topic
+of the user's own goes by its name (`LessonKeys`). Prompts an admin can change are
 in `ai_prompts`, one row per use; the answer's format stays in the code, because the app has to draw it.
 A lesson is written in the background (`LessonService`, two at a time): the request only starts it and the app asks for its
 state, so a learner can leave the page. What is being written is kept in memory; a restart ends it.
+An admin can also save a lesson written outside the app (`CatalogLessonService`); `scripts/role-content.py` does that for a
+whole role, with its questions.
 
 ## How content reaches a learner
 

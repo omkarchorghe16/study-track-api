@@ -2348,6 +2348,48 @@
               "raw": "{\"visible\": true}"
             }
           }
+        },
+        {
+          "name": "Import questions to await approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[]"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/catalog/questions/import?awaitApproval=true"
+          }
+        },
+        {
+          "name": "List lessons of a catalog topic",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1/lessons"
+          }
+        },
+        {
+          "name": "Save a lesson of a catalog topic",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"provider\": \"ANTHROPIC\", \"model\": \"written-outside\", \"content\": {\"sections\": [{\"title\": \"Big picture\", \"kind\": \"TEXT\", \"text\": \"What it is.\"}]}}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/catalog/topics/1/lessons"
+          }
         }
       ]
     },
