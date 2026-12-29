@@ -11,6 +11,7 @@ topics and subtopics the role lacks, wait for approval. Saving again skips quest
 --replace-lessons writes the lessons again. The file format is in .claude/skills/role-content/SKILL.md.
 """
 import argparse
+import http.client
 import json
 import re
 import sys
@@ -46,7 +47,7 @@ class Api:
                 return json.loads(response.read() or "null")
         except urllib.error.HTTPError as error:
             raise ContentError(f"{method} {path}: {error.code} {error.read().decode()[:300]}")
-        except (urllib.error.URLError, json.JSONDecodeError) as error:
+        except (OSError, http.client.HTTPException, json.JSONDecodeError) as error:
             raise ContentError(f"{method} {path}: {error}. Is the API running at {self.base}?")
 
     def role_topics(self, role):
