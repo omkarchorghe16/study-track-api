@@ -668,9 +668,9 @@ WHY: The consequences must include disadvantages. A record with only advantages 
 ## MULTIPLE_CHOICE EASY
 An accepted record says "use MySQL". A year later the team decides to move to PostgreSQL. What should happen to the record?
 OPTIONS:
+(*) Keep it, mark it as superseded, and write a new record that refers to it
 ( ) Delete it, because it is wrong now
 ( ) Change its text to PostgreSQL and update the date
-(*) Keep it, mark it as superseded, and write a new record that refers to it
 ( ) Leave it as it is; the code shows the new database
 ANSWER: The old record stays with its reasons and gets the status "superseded by" with the number of the new one. The new record explains which facts changed.
 WHY: The value is in the history: why the first choice was right then, and what changed. Editing the text removes exactly that.

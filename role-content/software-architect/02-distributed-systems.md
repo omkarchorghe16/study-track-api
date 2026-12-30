@@ -223,8 +223,8 @@ WHY: The lag is normally small but grows under heavy writes or long queries on t
 ## MULTIPLE_CHOICE EASY
 Two data centres can no longer reach each other. A system keeps accepting writes in both. What has it given up?
 OPTIONS:
-( ) Availability
 (*) Consistency
+( ) Availability
 ( ) Partition tolerance
 ( ) Durability
 ANSWER: Both sides keep answering, so the system stays available, but their data can now differ. It has given up consistency for the time of the partition and must merge the changes later.
@@ -643,8 +643,8 @@ WHY: A timeout alone is not enough. With 200 threads and a timeout of 2 seconds,
 ## MULTIPLE_CHOICE MEDIUM
 Which failed call may be retried automatically without further measures?
 OPTIONS:
-( ) A POST that creates a payment and ended with a timeout
 (*) A GET that ended with status 503
+( ) A POST that creates a payment and ended with a timeout
 ( ) A POST that ended with status 400
 ( ) A GET that ended with status 404
 ANSWER: A GET does not change anything, and 503 means that the service is unavailable for the moment, so another attempt after a short pause is safe and may succeed.
