@@ -782,10 +782,10 @@ get does the same up to step 4 and returns the value or null.
 ## DIAGRAM Way of a key
 Key -> hashCode() : a number
 hashCode() -> Mixing : upper bits included
-Mixing -> Bucket 5 : lowest bits
-Bucket 5 -> Entry B-1 : first in the chain
-Entry B-1 -> Entry B-17 : collision, next
-Entry B-17 -> Value found : equals is true
+Mixing -> Bucket 6 : lowest bits
+Bucket 6 -> Entry B-1 : first in the chain
+Entry B-1 -> Entry B-30 : collision, next
+Entry B-30 -> Value found : equals is true
 
 ## TEXT Level 3: Advanced
 The number of buckets is always a power of two. So the remainder can be calculated with a bit operation, and when doubling, each entry either stays in its place or moves up by exactly the old size. Nothing has to be calculated anew, since the hash value is stored in the entry.
