@@ -264,7 +264,15 @@ def bank_questions(role, topics):
             for topic in topics for place in topic["places"] for question in place["questions"]]
 
 
-def print_check(topics):
+def nested_paths(api, role, topics):
+    """The lower-case "topic > parent › child" of every subtopic the role has in these topics."""
+    existing = api.role_topics(role)
+    names = {topic["topic"].lower() for topic in topics} & set(existing)
+    return {f"{name} > {(each.get('path') or '').lower()}" for name in names
+            for each in api.call("GET", f"/admin/catalog/topics/{existing[name]['id']}/lessons")}
+
+
+def print_check(topics, known_paths):
     """Print one line per place and every problem; returns the number of problems."""
     count, asked = 0, set()
     for topic in topics:
@@ -273,8 +281,9 @@ def print_check(topics):
             problems = list(lesson_problems(place["lesson"], place["subtopic"] is None)) if place["lesson"] else []
             if place["subtopic"] is None and place["questions"]:
                 problems.append("questions belong under a subtopic")
-            if place["subtopic"] and (">" in place["subtopic"] or "›" in place["subtopic"]):
-                problems.append("only top-level subtopics can be added")
+            nested = place["subtopic"] and (">" in place["subtopic"] or "›" in place["subtopic"])
+            if nested and name.lower() not in known_paths:
+                problems.append("no such nested subtopic (only top-level subtopics can be added)")
             for question in place["questions"]:
                 start = question["question"][:60].replace("\n", " ")
                 problems += [f"question '{start}': {each}" for each in question_problems(question)]
@@ -312,7 +321,7 @@ def rules(api):
 
 def check(api, folder):
     role, topics = read_folder(folder)
-    problems = print_check(topics)
+    problems = print_check(topics, nested_paths(api, role, topics))
     # The API's preview knows the questions already there, but only subtopics that exist.
     existing = api.role_topics(role)
     known = [question for question in bank_questions(role, topics) if question["topic"].lower() in existing]
@@ -330,7 +339,7 @@ def check(api, folder):
 
 def save(api, folder, model, replace_lessons):
     role, topics = read_folder(folder)
-    if print_check(topics):
+    if print_check(topics, nested_paths(api, role, topics)):
         raise ContentError("nothing saved: fix the problems first")
     questions = bank_questions(role, topics)
     for start in range(0, len(questions), BATCH):

@@ -46,6 +46,12 @@ Do one role at a time, and let the user check the first before starting the next
   of the right one, and do not make it the longest every time.
 - `code` in backticks is allowed in questions and answers. In lessons everything outside a CODE section is plain text.
 
+## Nested subtopics and large topics
+
+- Name an existing nested subtopic by its path as `show` prints it: `# Subtopic: Language basics › Arrays and strings`. New
+  nested subtopics cannot be added.
+- A large topic may be split over several files that start with the same `# Topic:` line.
+
 ## File format
 
 ````
