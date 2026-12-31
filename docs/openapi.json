@@ -740,6 +740,10 @@
           "codeExample" : {
             "type" : "string"
           },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "difficulty" : {
             "enum" : [ "EASY", "MEDIUM", "HARD" ],
             "type" : "string"
@@ -753,6 +757,12 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "options" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "question" : {
             "type" : "string"
@@ -1067,6 +1077,10 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "correctOption" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "difficulty" : {
             "enum" : [ "EASY", "MEDIUM", "HARD" ],
             "type" : "string"
@@ -1075,6 +1089,16 @@
             "maxLength" : 20000,
             "minLength" : 0,
             "type" : "string"
+          },
+          "options" : {
+            "items" : {
+              "maxLength" : 500,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 6,
+            "minItems" : 0,
+            "type" : "array"
           },
           "question" : {
             "maxLength" : 4000,
@@ -4084,6 +4108,32 @@
         "summary" : "Delete a question from the catalog",
         "tags" : [ "Catalog content" ]
       },
+      "get" : {
+        "operationId" : "getQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContentQuestion"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One catalog question with its options",
+        "tags" : [ "Catalog content" ]
+      },
       "patch" : {
         "operationId" : "setQuestionVisible",
         "parameters" : [ {
@@ -4114,6 +4164,7 @@
         "tags" : [ "Catalog content" ]
       },
       "put" : {
+        "description" : "For multiple choice, options (2 to 6) with correctOption (from 0) replace the old ones; without options they stay. Copies people already have are not changed.",
         "operationId" : "updateQuestion",
         "parameters" : [ {
           "in" : "path",

@@ -21,9 +21,15 @@ public final class CatalogDraftDtos {
                                 List<String> options, Integer correctOption, String aiModel) {
     }
 
+    /**
+     * @param options       the options of a multiple-choice question; null leaves them and the right one as they are
+     * @param correctOption position of the right option, from 0; needed with {@code options}
+     */
     public record DraftUpdateRequest(@NotNull Difficulty difficulty, @NotBlank @Size(max = 4000) String question,
                                      @NotBlank @Size(max = 20000) String answer, @Size(max = 20000) String explanation,
-                                     @Size(max = 20000) String codeExample) {
+                                     @Size(max = 20000) String codeExample,
+                                     @Size(max = 6) List<@NotBlank @Size(max = 500) String> options,
+                                     Integer correctOption) {
     }
 
     public record ApproveRequest(@NotEmpty List<Long> ids) {

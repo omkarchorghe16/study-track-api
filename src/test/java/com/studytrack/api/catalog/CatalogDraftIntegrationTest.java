@@ -124,6 +124,41 @@ class CatalogDraftIntegrationTest {
     }
 
     @Test
+    void theOptionsOfAMultipleChoiceQuestionCanBeCorrected() throws Exception {
+        String csv = "track,topic,subtopic_path\nJava,Core Java,Maps\n";
+        mvc.perform(multipart("/api/v1/admin/catalog/import")
+                .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/v1/admin/catalog/subtopics/" + id("SELECT id FROM study_track.catalog_subtopics") + "/drafts"))
+                .andExpect(status().isOk());
+        String question = "/api/v1/admin/catalog/questions/" + id("SELECT id FROM study_track.catalog_questions");
+        String text = "\"difficulty\":\"EASY\",\"question\":\"Which is a map?\",\"answer\":\"TreeMap.\"";
+
+        mvc.perform(put(question).contentType(MediaType.APPLICATION_JSON)
+                .content("{" + text + ",\"options\":[\"TreeMap\",\"A  linked\\nlist\",\"Set\"],\"correctOption\":0}"))
+                .andExpect(status().isNoContent());
+        // Without options, the ones there stay.
+        mvc.perform(put(question).contentType(MediaType.APPLICATION_JSON).content("{" + text + "}"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get(question))
+                .andExpect(jsonPath("$.options.length()").value(3))
+                .andExpect(jsonPath("$.options[1]").value("A linked list"))
+                .andExpect(jsonPath("$.correctOption").value(0));
+        for (String wrong : new String[]{"\"options\":[\"A\",\"B\"],\"correctOption\":2", "\"options\":[\"A\",\"B\"]",
+                "\"options\":[\"A\"],\"correctOption\":0", "\"options\":[\"A\",\" A\"],\"correctOption\":0",
+                "\"options\":[\"A\",\" \"],\"correctOption\":0", "\"correctOption\":1"}) {
+            mvc.perform(put(question).contentType(MediaType.APPLICATION_JSON).content("{" + text + "," + wrong + "}"))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(get(question)).andExpect(jsonPath("$.options[0]").value("TreeMap"));
+
+        jdbcTemplate.update("UPDATE study_track.catalog_questions SET question_type = 'THEORY', options = NULL, correct_option = NULL");
+        mvc.perform(put(question).contentType(MediaType.APPLICATION_JSON)
+                .content("{" + text + ",\"options\":[\"A\",\"B\"],\"correctOption\":0}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void theAiIsToldTheRoleAndTheLanguageOfTheCode() throws Exception {
         String csv = "track,topic,subtopic_path\nFull-Stack Java Developer,Data Structures,Trees\n";
         mvc.perform(multipart("/api/v1/admin/catalog/import")

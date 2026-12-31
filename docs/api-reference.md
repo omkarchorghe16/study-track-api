@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**StudyTrack API** (v1). 146 endpoints. `*` marks a required parameter.
+**StudyTrack API** (v1). 147 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -52,6 +52,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/admin/catalog/drafts/count` | Drafts waiting across the catalog |  |  | 200 |
 | GET | `/api/v1/admin/catalog/drafts/pending` | Questions waiting for approval, by subtopic |  |  | 200 |
 | GET | `/api/v1/admin/catalog/questions` | Questions matching every word, in any order, one page at a time | search (query), page (query), size (query) |  | 200 |
+| GET | `/api/v1/admin/catalog/questions/{id}` | One catalog question with its options | id* (path) |  | 200 |
 | PUT | `/api/v1/admin/catalog/questions/{id}` | Correct a catalog question | id* (path) | DraftUpdateRequest | 204 |
 | PATCH | `/api/v1/admin/catalog/questions/{id}` | Show or hide a question | id* (path) | VisibilityRequest | 204 |
 | DELETE | `/api/v1/admin/catalog/questions/{id}` | Delete a question from the catalog | id* (path) |  | 204 |

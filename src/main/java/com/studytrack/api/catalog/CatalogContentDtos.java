@@ -9,8 +9,10 @@ public final class CatalogContentDtos {
     private CatalogContentDtos() {
     }
 
+    /** @param correctOption position in {@code options}, from 0; absent when the question has no options */
     public record ContentQuestion(Long id, String question, String answer, String explanation, String codeExample,
-                                  Difficulty difficulty, QuestionType type, boolean draft, boolean visible, String questionHtml, String answerHtml) {
+                                  Difficulty difficulty, QuestionType type, boolean draft, boolean visible,
+                                  String questionHtml, String answerHtml, List<String> options, Integer correctOption) {
     }
 
     public record ContentSubtopic(Long catalogSubtopicId, String path, boolean visible, boolean pending,

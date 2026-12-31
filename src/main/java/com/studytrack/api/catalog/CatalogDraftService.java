@@ -197,8 +197,12 @@ public class CatalogDraftService {
 
     public void update(Long id, DraftUpdateRequest request) {
         currentUser.requireAdmin();
-        transaction.executeWithoutResult(status -> findDraft(id).revise(request.difficulty(), request.question().strip(),
-                request.answer().strip(), blankToNull(request.explanation()), blankToNull(request.codeExample())));
+        transaction.executeWithoutResult(status -> {
+            CatalogQuestionEntity draft = findDraft(id);
+            draft.revise(request.difficulty(), request.question().strip(), request.answer().strip(),
+                    blankToNull(request.explanation()), blankToNull(request.codeExample()));
+            draft.reviseOptions(request.options(), request.correctOption());
+        });
     }
 
     public void delete(Long id) {

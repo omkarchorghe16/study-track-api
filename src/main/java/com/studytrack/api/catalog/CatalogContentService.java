@@ -216,8 +216,16 @@ public class CatalogContentService {
     @Transactional
     public void updateQuestion(Long id, DraftUpdateRequest request) {
         currentUser.requireAdmin();
-        findQuestion(id).revise(request.difficulty(), request.question().strip(), request.answer().strip(),
+        CatalogQuestionEntity question = findQuestion(id);
+        question.revise(request.difficulty(), request.question().strip(), request.answer().strip(),
                 blankToNull(request.explanation()), blankToNull(request.codeExample()));
+        question.reviseOptions(request.options(), request.correctOption());
+    }
+
+    @Transactional(readOnly = true)
+    public ContentQuestion getQuestion(Long id) {
+        currentUser.requireAdmin();
+        return toResponse(findQuestion(id));
     }
 
     @Transactional
@@ -254,7 +262,8 @@ public class CatalogContentService {
     private static ContentQuestion toResponse(CatalogQuestionEntity each) {
         return new ContentQuestion(each.getId(), each.getQuestion(), each.getAnswer(), each.getExplanation(),
                 each.getCodeExample(), each.getDifficulty(), each.getType(), each.getStatus() == QuestionStatus.DRAFT,
-                !each.isHidden(), each.getQuestionHtml(), each.getAnswerHtml());
+                !each.isHidden(), each.getQuestionHtml(), each.getAnswerHtml(), each.optionList(),
+                each.getCorrectOption());
     }
 
     private static String blankToNull(String text) {

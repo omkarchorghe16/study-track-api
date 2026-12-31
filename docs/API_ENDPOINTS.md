@@ -77,7 +77,8 @@ Only an admin may edit, move or delete topics, subtopics and questions (`403` ot
 | POST | `/api/v1/admin/catalog/topics/{id}/questions/extract?part=0` | Multipart `file` (.pdf, .docx, .md, .txt, .csv): questions the AI reads in that part, and the number of parts |
 | POST | `/api/v1/admin/catalog/topics/{id}/subtopics/missing` | Add up to 5 subtopics the AI finds missing, hidden until approved (`PATCH .../subtopics/{id}` `{visible: true}`); returns their names |
 | GET | `/api/v1/admin/catalog/topics/{id}/drafts` | Questions of the topic waiting for approval |
-| PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft |
+| PUT, DELETE | `/api/v1/admin/catalog/drafts/{id}` | Edit or discard a draft; the body is that of the next row |
+| GET, PUT | `/api/v1/admin/catalog/questions/{id}` | Admin only: one question, and correcting it: `{difficulty, question, answer, explanation?, codeExample?, options?, correctOption?}`. `options` (2 to 6, multiple choice only) come with `correctOption` (from 0) and replace the old ones; left out, they stay (`400` otherwise). Copies in people's topics are not changed |
 | GET | `/api/v1/admin/catalog/drafts/pending` | Admin only: every question waiting for approval, grouped by subtopic |
 | POST | `/api/v1/admin/catalog/drafts/approve` | `{ids}`; publishes and adds them to your own copy of the topic |
 | GET, POST | `/api/v1/topics` | List (with subtopic and item counts) or create topics |

@@ -175,6 +175,29 @@ public class CatalogQuestionEntity {
         this.codeExample = codeExample;
     }
 
+    /** Null options leave the options and the right one as they are. */
+    void reviseOptions(List<String> newOptions, Integer newCorrectOption) {
+        if (newOptions == null) {
+            if (newCorrectOption != null) {
+                throw new IllegalArgumentException("Send the options together with the right one");
+            }
+            return;
+        }
+        if (type != QuestionType.MULTIPLE_CHOICE) {
+            throw new IllegalArgumentException("Only a multiple-choice question has options");
+        }
+        // One option per line is how they are stored.
+        List<String> cleaned = newOptions.stream().map(option -> option.replaceAll("\\s+", " ").strip()).toList();
+        if (cleaned.size() < 2 || newCorrectOption == null || newCorrectOption < 0 || newCorrectOption >= cleaned.size()) {
+            throw new IllegalArgumentException("Multiple choice needs 2 to 6 options and which one is right");
+        }
+        if (cleaned.stream().distinct().count() < cleaned.size()) {
+            throw new IllegalArgumentException("Two options are the same");
+        }
+        this.options = String.join("\n", cleaned);
+        this.correctOption = newCorrectOption;
+    }
+
     public String getQuestionHtml() {
         return questionHtml;
     }

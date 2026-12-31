@@ -4,6 +4,7 @@ import com.studytrack.api.catalog.CatalogContentDtos.PendingSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.SubtopicRow;
 import com.studytrack.api.catalog.CatalogContentDtos.PendingQuestions;
 import com.studytrack.api.catalog.CatalogContentDtos.ApproveSubtopicsRequest;
+import com.studytrack.api.catalog.CatalogContentDtos.ContentQuestion;
 import com.studytrack.api.catalog.CatalogContentDtos.ContentSubtopic;
 import com.studytrack.api.catalog.CatalogContentDtos.DraftCountResponse;
 import com.studytrack.api.catalog.CatalogContentDtos.FoundQuestions;
@@ -104,9 +105,17 @@ public class CatalogContentController {
         contentService.setQuestionVisible(id, request.visible());
     }
 
+    @GetMapping("/admin/catalog/questions/{id}")
+    @Operation(summary = "One catalog question with its options")
+    public ContentQuestion getQuestion(@PathVariable Long id) {
+        return contentService.getQuestion(id);
+    }
+
     @PutMapping("/admin/catalog/questions/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Correct a catalog question")
+    @Operation(summary = "Correct a catalog question",
+            description = "For multiple choice, options (2 to 6) with correctOption (from 0) replace the old ones; "
+                    + "without options they stay. Copies people already have are not changed.")
     public void updateQuestion(@PathVariable Long id, @Valid @RequestBody DraftUpdateRequest request) {
         contentService.updateQuestion(id, request);
     }
