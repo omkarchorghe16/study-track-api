@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -31,6 +32,14 @@ public class CatalogTopicIndexService {
     }
 
     public record RoleTopic(String role, String topic, Set<String> subtopics) {
+    }
+
+    /** The role a catalog topic belongs to; empty when the topic is no longer there. */
+    @Transactional(readOnly = true)
+    public Optional<String> findRoleName(Long catalogTopicId) {
+        return catalogTopicRepository.findById(catalogTopicId)
+                .flatMap(topic -> catalogTrackRepository.findById(topic.getTrackId()))
+                .map(CatalogTrackEntity::getName);
     }
 
     /** Every visible topic of every visible role, each with its own subtopics. */

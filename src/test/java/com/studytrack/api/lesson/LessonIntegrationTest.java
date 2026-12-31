@@ -69,6 +69,7 @@ class LessonIntegrationTest {
     void restoreSharedRows() {
         jdbc.update("UPDATE study_track.users SET is_admin = TRUE WHERE id = 1");
         jdbc.update("UPDATE study_track.ai_prompts SET content = ? WHERE prompt_key = 'SUBTOPIC_LESSON'", firstPrompt);
+        jdbc.update("DELETE FROM study_track.catalog_tracks");
     }
 
     private String url(Long subtopic) {
@@ -107,6 +108,26 @@ class LessonIntegrationTest {
         assertThat(fakeLlm.getRequests().getFirst().systemPrompt()).startsWith(firstPrompt);
         assertThat(fakeLlm.getRequests().getFirst().userPrompt())
                 .contains("<topic>Java</topic>", "<subtopic>Collections > Maps</subtopic>");
+    }
+
+    @Test
+    void theAiIsToldTheRoleOfACatalogTopicButNoneForATopicOfTheUsersOwn() throws Exception {
+        write(url(subtopicId));
+        assertThat(fakeLlm.getRequests().getLast().userPrompt()).doesNotContain("<role>");
+        assertThat(fakeLlm.getRequests().getLast().systemPrompt()).doesNotContain("role's own programming language");
+
+        jdbc.update("INSERT INTO study_track.catalog_tracks (name, sort_order) VALUES ('Full-Stack Java Developer', 1)");
+        jdbc.update("INSERT INTO study_track.catalog_topics (track_id, name, sort_order) "
+                + "SELECT id, 'Java', 1 FROM study_track.catalog_tracks WHERE name = 'Full-Stack Java Developer'");
+        jdbc.update("UPDATE study_track.topics SET catalog_topic_id = (SELECT MAX(id) FROM study_track.catalog_topics) "
+                + "WHERE id = ?", topicId);
+        for (Long subtopic : new Long[]{subtopicId, null}) {
+            write(url(subtopic)).andExpect(jsonPath("$.state").value("READY"));
+            assertThat(fakeLlm.getRequests().getLast().userPrompt())
+                    .contains("<role>Full-Stack Java Developer</role>\n<topic>Java</topic>");
+            assertThat(fakeLlm.getRequests().getLast().systemPrompt()).startsWith(firstPrompt)
+                    .contains("role's own programming language", "Answer format");
+        }
     }
 
     @Test

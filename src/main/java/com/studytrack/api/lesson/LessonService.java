@@ -3,6 +3,7 @@ package com.studytrack.api.lesson;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.studytrack.api.ai.AiPromptService;
+import com.studytrack.api.catalog.CatalogTopicIndexService;
 import com.studytrack.api.config.JobMetrics;
 import com.studytrack.api.lesson.LessonDtos.LessonResponse;
 import com.studytrack.api.lesson.LessonDtos.LessonState;
@@ -52,6 +53,7 @@ public class LessonService {
     private final LlmSettingsService llmSettingsService;
     private final TopicService topicService;
     private final SubtopicService subtopicService;
+    private final CatalogTopicIndexService catalogTopicIndexService;
     private final CurrentUser currentUser;
     private final JobMetrics jobMetrics;
     private final TaskExecutor executor;
@@ -63,7 +65,8 @@ public class LessonService {
 
     public LessonService(SharedLessonRepository sharedLessonRepository, LessonGenerator lessonGenerator,
                          AiPromptService aiPromptService, LlmSettingsService llmSettingsService,
-                         TopicService topicService, SubtopicService subtopicService, CurrentUser currentUser,
+                         TopicService topicService, SubtopicService subtopicService,
+                         CatalogTopicIndexService catalogTopicIndexService, CurrentUser currentUser,
                          JobMetrics jobMetrics, @Qualifier(LessonConfiguration.LESSON_EXECUTOR) TaskExecutor executor) {
         this.sharedLessonRepository = sharedLessonRepository;
         this.lessonGenerator = lessonGenerator;
@@ -71,6 +74,7 @@ public class LessonService {
         this.llmSettingsService = llmSettingsService;
         this.topicService = topicService;
         this.subtopicService = subtopicService;
+        this.catalogTopicIndexService = catalogTopicIndexService;
         this.currentUser = currentUser;
         this.jobMetrics = jobMetrics;
         this.executor = executor;
@@ -156,8 +160,10 @@ public class LessonService {
 
     private void writeLesson(Subject subject, LlmClient client, LlmConnectionSettings connection, SharedLessonEntity lesson) {
         String prompt = aiPromptService.readContent(AiPromptService.SUBTOPIC_LESSON);
+        Optional<String> roleName = Optional.ofNullable(subject.catalogTopicId())
+                .flatMap(catalogTopicIndexService::findRoleName);
         String content = lessonGenerator.generateLesson(client,
-                LessonPrompt.buildRequest(prompt, subject.topicName(), subject.subtopicNames()));
+                LessonPrompt.buildRequest(prompt, roleName, subject.topicName(), subject.subtopicNames()));
         LlmConnectionSettings by = client.answeredBy(connection);
         lesson.write(content, by.provider(), by.model());
         sharedLessonRepository.save(lesson);

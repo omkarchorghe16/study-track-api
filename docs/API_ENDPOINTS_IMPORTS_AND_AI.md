@@ -209,7 +209,8 @@ An admin can save lessons written outside the app, for topics and subtopics that
 
 What the AI is told comes from two places. The prompt `SUBTOPIC_LESSON` in `ai_prompts` says what to cover and how, and an
 admin changes it in the app. The answer's format (`LessonPrompt`) is added by the code and cannot be changed there, so no
-prompt can break the page. A changed prompt is used from the next call on; saved lessons stay until they are rewritten.
+prompt can break the page. For a topic from the catalog the code also names its role and asks for code in that role's
+language; a topic of the user's own has no role. A changed prompt is used from the next call on; saved lessons stay until they are rewritten.
 
 | Method and path | What it does |
 |---|---|
