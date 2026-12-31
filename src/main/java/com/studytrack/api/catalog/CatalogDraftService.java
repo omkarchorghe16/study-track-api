@@ -93,6 +93,7 @@ public class CatalogDraftService {
         CatalogSubtopicEntity subtopic = catalogSubtopicRepository.findById(catalogSubtopicId)
                 .orElseThrow(() -> new NoSuchElementException("Catalog subtopic " + catalogSubtopicId + " not found"));
         CatalogTopicEntity topic = catalogTopicRepository.findById(subtopic.getCatalogTopicId()).orElseThrow();
+        String role = findRoleName(topic);
         String path = paths(topic.getId()).get(catalogSubtopicId);
         List<CatalogQuestionEntity> existing = catalogQuestionRepository
                 .findByCatalogSubtopicIdOrderBySortOrderAscIdAsc(catalogSubtopicId);
@@ -105,7 +106,7 @@ public class CatalogDraftService {
         try {
             LlmClient client = llmSettingsService.createClient(settings.connection());
             LlmExtractionResult result = client.extract(
-                    CatalogQuestionPrompt.buildRequest(topic.getName(), path,
+                    CatalogQuestionPrompt.buildRequest(role, topic.getName(), path,
                             topicQuestions(topic.getId(), catalogSubtopicId), count == null ? null : wanted));
             generated = objectMapper.readValue(result.text(), Generated.class);
             answeredModel = client.answeredBy(settings.connection()).model();
@@ -140,7 +141,7 @@ public class CatalogDraftService {
         currentUser.requireAdmin();
         CatalogTopicEntity topic = catalogTopicRepository.findById(catalogTopicId)
                 .orElseThrow(() -> new NoSuchElementException("Catalog topic " + catalogTopicId + " not found"));
-        String role = catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName();
+        String role = findRoleName(topic);
         ImportLlmSettings settings = llmSettingsService.findImportSettings(currentUser.getUserId());
         if (!settings.enabled()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "AI is switched off in Settings");
@@ -157,6 +158,10 @@ public class CatalogDraftService {
             throw new ResponseStatusException(HttpStatus.FAILED_DEPENDENCY, "The AI answer could not be read", exception);
         }
         return transaction.execute(status -> saveSubtopics(catalogTopicId, missing.subtopics()));
+    }
+
+    private String findRoleName(CatalogTopicEntity topic) {
+        return catalogTrackRepository.findById(topic.getTrackId()).orElseThrow().getName();
     }
 
     private List<String> saveSubtopics(Long catalogTopicId, List<String> names) {

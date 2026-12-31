@@ -13,6 +13,8 @@ final class CatalogQuestionPrompt {
             when unsure about a fact, leave that question out. Write between 10 and 20 new questions, fewer only when
             the subtopic has no more worth asking, mixing EASY, MEDIUM and HARD and the question types. None may
             ask the same thing as another, or as one already asked, even in other words. Ask what people are really asked at work or in interviews; no contrived exercises.
+            Code is in the role's own programming language, Java for a Java role. Use another language only when the topic or
+            subtopic is about that language, such as SQL or JavaScript. When behaviour depends on a version, name the version.
             Plain text only. A question that refers to code must contain that code, between ``` lines. SCENARIO
             describes a realistic problem at work and asks what you would do.
             shortAnswer: what to say in an interview, 1 to 3 sentences.
@@ -25,9 +27,9 @@ final class CatalogQuestionPrompt {
     private CatalogQuestionPrompt() {
     }
 
-    static LlmExtractionRequest buildRequest(String topicName, String subtopicPath, List<String> existingQuestions,
-                                             Integer count) {
-        String user = "Topic: " + topicName + "\nSubtopic: " + subtopicPath
+    static LlmExtractionRequest buildRequest(String roleName, String topicName, String subtopicPath,
+                                             List<String> existingQuestions, Integer count) {
+        String user = "Role: " + roleName + "\nTopic: " + topicName + "\nSubtopic: " + subtopicPath
                 + (count == null ? "" : "\nWrite exactly " + count + " new questions this time, not more.")
                 + (existingQuestions.isEmpty() ? "" : "\nAlready asked in this topic, do not repeat:\n- "
                 + String.join("\n- ", existingQuestions.stream().map(CatalogQuestionPrompt::shorten).toList()));

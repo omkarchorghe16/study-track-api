@@ -124,6 +124,23 @@ class CatalogDraftIntegrationTest {
     }
 
     @Test
+    void theAiIsToldTheRoleAndTheLanguageOfTheCode() throws Exception {
+        String csv = "track,topic,subtopic_path\nFull-Stack Java Developer,Data Structures,Trees\n";
+        mvc.perform(multipart("/api/v1/admin/catalog/import")
+                .file(new MockMultipartFile("file", "c.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isOk());
+
+        mvc.perform(post("/api/v1/admin/catalog/subtopics/" + id("SELECT id FROM study_track.catalog_subtopics") + "/drafts"))
+                .andExpect(status().isOk());
+
+        assertThat(fakeLlm.getRequests()).singleElement().satisfies(request -> {
+            assertThat(request.userPrompt())
+                    .startsWith("Role: Full-Stack Java Developer\nTopic: Data Structures\nSubtopic: Trees");
+            assertThat(request.systemPrompt()).contains("Code is in the role's own programming language");
+        });
+    }
+
+    @Test
     void generatingSavesNoMoreThanAskedFor() throws Exception {
         String csv = "track,topic,subtopic_path\nJava,Core Java,Collections\n";
         mvc.perform(multipart("/api/v1/admin/catalog/import")
