@@ -720,7 +720,7 @@ Writing good contracts:
 9. The error cases that the consumer deals with, for example 404.
 10. No business rules. "Discount is 10 percent" belongs in the tests of the provider.
 
-Alternative in the Spring world: Spring Cloud Contract. There, the contract is with the provider, and stubs for consumers are created from it.
+Alternative in the Spring world: Spring Cloud Contract, continued since 2026 outside Spring as Stubborn. There, the contract is with the provider, and stubs for consumers are created from it.
 
 ## DIAGRAM Contract between two pipelines
 Consumer test -> Contract file : generated
@@ -794,7 +794,7 @@ class ReleaseGate {
 ## TABLE This or that
 | Situation | Use | Reason |
 | Own services, several teams | Pact with a broker | Knows every consumer |
-| Provider leads, all in Spring | Spring Cloud Contract | Stubs from the provider |
+| Provider leads, all in Spring | Spring Cloud Contract, now Stubborn | Stubs from the provider |
 | Public interface | OpenAPI comparison | Consumers unknown |
 | Same team, same repository | Ordinary tests | Both change together |
 | Most important process | One test over everything | Meaning and configuration |
