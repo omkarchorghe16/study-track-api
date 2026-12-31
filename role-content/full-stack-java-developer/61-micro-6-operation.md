@@ -351,7 +351,7 @@ class RolloutController {
 | Service without its own data | Deployment | Any copy is replaceable |
 | Task at a certain time | CronJob | Ends by itself |
 | One on every machine | DaemonSet | Log collector |
-| Few services, small team | Cloud Run, ECS, App Runner | Less to operate |
+| Few services, small team | Cloud Run, ECS Express Mode | Less to operate |
 | One application on one server | Compose | Kubernetes would be too much |
 
 ## TEXT Level 4: Architect
