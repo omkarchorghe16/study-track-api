@@ -50,6 +50,7 @@ Cross-cutting code: `config` (`AppProperties`, `LoggingAspect`, `WebConfig`, Ope
 mvn test                                         # H2 in-memory; Flyway is off in tests
 bash scripts/check-docs.sh                       # docs match the code
 python3 scripts/role-content.py check <role-folder>   # role content written outside the app; skill role-content
+python3 scripts/check-code-answers.py            # runs the code of waiting "what is printed?" questions; shows wrong answers
 bash scripts/create-local-db.sh                  # once: create the study_track role and database
 mvn spring-boot:run                              # http://localhost:8084/swagger-ui.html
 docker compose up --build -d                     # API only (PostgreSQL on the host), reads .env
