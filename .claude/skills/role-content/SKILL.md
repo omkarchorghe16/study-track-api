@@ -31,8 +31,9 @@ show them each CHECK with both results. A wrong answer or option is corrected wi
 5. **Check facts.** Search the web for versions, dates, limits and names of standards. Leave out what you cannot confirm.
    Run every code example or CODE_OUTPUT question that can be run.
 6. **Check** until there are no problems: `python3 scripts/role-content.py check role-content/<role-slug>`.
-   Then `python3 scripts/check-code-answers.py --folder role-content/<role-slug>`: it runs the code of every "what is printed?"
-   question and shows each answer that does not match. Look at every CHECK, and run by hand what it lists as NOT RUN.
+   Then `python3 scripts/check-code-answers.py --folder role-content/<role-slug>`: it runs the code (Java, Python, JavaScript,
+   SQL on a throwaway PostgreSQL server) of every "what is printed?" or "what is returned?" question and shows each
+   answer that does not match. Look at every CHECK, and run by hand what it lists as NOT RUN.
 7. **Back up, then save**: `bash scripts/backup-db.sh`, then
    `python3 scripts/role-content.py save role-content/<role-slug> --model <your model id>`. Saving again is safe: it skips
    what is there. After changing a lesson add `--replace-lessons`. A changed question is a new question to the app; the old

@@ -6,11 +6,13 @@
     python3 scripts/check-code-answers.py --id 973 --id 1181                these questions
     python3 scripts/check-code-answers.py --folder role-content/<role>      files that are not saved yet
 
-It only reads from a running API (--api, default http://localhost:8088/api/v1) and changes nothing. It runs Java, Python and
-JavaScript; everything else is listed as not run. The code may come from an AI, so each program runs in macOS's sandbox: no
-network (so no database or API either), no reading of your files, writing only in its own temporary folder, a time limit.
+It only reads from a running API (--api, default http://localhost:8088/api/v1) and changes nothing. It runs Java, Python,
+JavaScript and SQL; everything else is listed as not run. The code may come from an AI, so each program runs in macOS's
+sandbox: no network (so no database or API either), no reading of your files, writing only in its own temporary folder, a time
+limit. SQL runs on a new, empty PostgreSQL server in that folder, which is gone afterwards; the study_track database cannot be
+reached from it.
 
-OK means that every printed line stands in the answer, in order. CHECK means that it does not, or that the program failed
+OK means that every printed line stands in the answer, in order; for SQL, every value of the results, and no other number. CHECK means that it does not, or that the program failed
 in a way the answer does not mention; the answer may still be right in other words, so a person decides. Exit code 1 when
 there is something to check.
 """
@@ -27,7 +29,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGUAGES = {"java": "java", "python": "python", "py": "python", "javascript": "javascript", "js": "javascript"}
+LANGUAGES = {"java": "java", "python": "python", "py": "python", "javascript": "javascript", "js": "javascript",
+             "sql": "sql", "postgresql": "sql"}
 ASKS_FOR_OUTPUT = re.compile(r"\b(prints?|printed|outputs?|logs?|logged|displays?|displayed)\b", re.IGNORECASE)
 TYPE_DECLARATION = re.compile(r"\b(?:class|record|interface|enum)\s+(\w+)")
 MAIN = re.compile(r"\bstatic\s+void\s+main\s*\(")
@@ -37,6 +40,25 @@ LOG_LINE = re.compile(r"^(\d{2}:\d{2}:\d{2}\.\d{3} \[|\d{4}-\d{2}-\d{2}T\S+\s+(T
 MISSING = re.compile(r"symbol:\s+(class|variable|method) (\w+)|error: package ([\w.]+) does not exist")
 BROWSER_ONLY = re.compile(r"ReferenceError: (document|window|localStorage|sessionStorage|navigator|location|alert) is not defined")
 NOT_INSTALLED = re.compile(r"ModuleNotFoundError: No module named '([\w.]+)'|Cannot find (?:module|package) '([^']+)'")
+OTHER_DATABASE = re.compile(r"\b(MySQL|MariaDB|Oracle|SQL Server|SQLite)\b", re.IGNORECASE)
+NO_ROWS = re.compile(r"\b(no rows?|zero rows|0 rows|nothing|empty|no results?)\b", re.IGNORECASE)
+TELLS_OF_ERROR = re.compile(r"error|fail|violat|refuse|reject|abort|not allowed|exception", re.IGNORECASE)
+BETWEEN_VALUES = "\x1f"
+# A new server for one script. It listens on a socket in the folder only, and psql goes on after an error.
+RUN_SQL = """
+"$BIN/initdb" -D db -U learner --auth=trust --encoding=UTF8 --no-sync >init.log 2>&1 || { cat init.log >&2; exit 90; }
+"$BIN/postgres" -D db -k "$PWD" -c listen_addresses= -c fsync=off -c shared_buffers=16MB >server.log 2>&1 &
+server=$!
+until "$BIN/pg_isready" -q -h "$PWD"; do
+  kill -0 $server 2>/dev/null || { cat server.log >&2; exit 91; }
+  sleep 0.1
+done
+PGOPTIONS="-c statement_timeout=5s" "$BIN/psql" -X -q -A -F "$1" -P null=NULL -h "$PWD" -U learner -d postgres -f script.sql
+status=$?
+kill -INT $server
+wait $server
+exit $status
+"""
 SECONDS, MOST_OUTPUT = 20, 4000
 
 
@@ -60,8 +82,10 @@ class NotRunnable(Exception):
 def is_candidate(question):
     if "```" not in question["question"]:
         return False
-    return question["type"] == "CODE_OUTPUT" or (
-        question["type"] == "MULTIPLE_CHOICE" and ASKS_FOR_OUTPUT.search(outside_code(question["question"])))
+    if question["type"] != "MULTIPLE_CHOICE":
+        return question["type"] == "CODE_OUTPUT"
+    asked = outside_code(question["question"])
+    return bool(ASKS_FOR_OUTPUT.search(asked) or "```sql" in question["question"] and re.search(r"\breturn", asked))
 
 
 def collect(api, options):
@@ -110,7 +134,7 @@ def expected_of(question):
 
 # ---- Running ----
 
-def sandbox_profile(folder):
+def sandbox_profile(folder, own_sockets):
     home = Path.home().resolve()
     return f"""(version 1)
 (allow default)
@@ -119,14 +143,19 @@ def sandbox_profile(folder):
 (allow file-write* (subpath "{folder}") (literal "/dev/null"))
 (deny file-read* (subpath "{home}"))
 (allow file-read-metadata (literal "{home}") (literal "{home}/.m2"))
-(allow file-read* (subpath "{home}/.m2/repository"))"""
+(allow file-read* (subpath "{home}/.m2/repository"))""" + (f"""
+(allow network-bind network-inbound (local unix-socket (subpath "{folder}")))
+(allow network-outbound (remote unix-socket (subpath "{folder}")))""" if own_sockets else "")
 
 
-def run(command, folder):
-    """(exit code, stdout, stderr); the whole process group is stopped when the time is up."""
+def run(command, folder, own_sockets=False, **variables):
+    """(exit code, stdout, stderr); the whole process group is stopped when the time is up.
+
+    With own_sockets the program may talk to itself over a socket file in its folder."""
     # A bare environment: nothing of this shell, such as keys, reaches the program.
-    environment = {"PATH": "/usr/bin:/bin", "HOME": str(folder), "TMPDIR": str(folder), "LANG": "en_US.UTF-8"}
-    process = subprocess.Popen(["/usr/bin/sandbox-exec", "-p", sandbox_profile(folder), *command], cwd=folder,
+    environment = {"PATH": "/usr/bin:/bin", "HOME": str(folder), "TMPDIR": str(folder), "LANG": "en_US.UTF-8",
+                   **variables}
+    process = subprocess.Popen(["/usr/bin/sandbox-exec", "-p", sandbox_profile(folder, own_sockets), *command], cwd=folder,
                                env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True)
     try:
@@ -223,11 +252,30 @@ def run_java(code, folder, class_path):
     return status, LOG_LINE.sub("", out) or out, err
 
 
+def run_sql(code, folder):
+    if re.search(r"/\*\s*B\s*\*/", code):
+        raise NotRunnable("two sessions at the same time")
+    (folder / "script.sql").write_text(code, encoding="utf-8")
+    status, out, err = run(["/bin/sh", "-c", RUN_SQL, "run-sql", BETWEEN_VALUES], folder, own_sockets=True,
+                           BIN=str(Path(program("postgres")).parent))
+    if status:
+        raise NotRunnable(f"PostgreSQL did not start: {err.strip()[-300:]}")
+    missing = {name for name in re.findall(r'relation "([^"]+)" does not exist', err)
+               if not re.search(rf'\b(table|view|into)\s+(if\s+not\s+exists\s+)?"?{re.escape(name)}\b', code, re.IGNORECASE)}
+    if missing:
+        raise NotRunnable("not shown: table " + ", ".join(sorted(missing)))
+    if not results_of(out) and not err:
+        raise NotRunnable("no query whose result could be compared")
+    return status, out, re.sub(r"psql:script\.sql:(\d+): ", r"line \1: ", err)
+
+
 def run_code(language, code, class_path):
     with tempfile.TemporaryDirectory(prefix="code-answer-") as name:
         folder = Path(name).resolve()
         if language == "java":
             return run_java(code, folder, class_path)
+        if language == "sql":
+            return run_sql(code, folder)
         if language == "javascript" and re.match(r"\s*db\.", code):
             raise NotRunnable("MongoDB shell")
         path = folder / ("snippet.py" if language == "python" else "snippet.js")
@@ -270,14 +318,64 @@ def agrees(status, out, err, expected):
     return bool(out.strip()) or bool(re.search(r"\b(nothing|no output|empty|blank)\b", said, re.IGNORECASE))
 
 
+def results_of(out):
+    """The rows of every query, each row a list of values; psql ends each result with "(2 rows)"."""
+    results, lines = [], []
+    for line in out.split("\n"):
+        if re.fullmatch(r"\(\d+ rows?\)", line):
+            # The first line holds the column names.
+            results.append([row.split(BETWEEN_VALUES) for row in lines[1:]])
+            lines = []
+        else:
+            lines.append(line)
+    return results
+
+
+def tells_results(results, said):
+    """Whether the text gives every value in order, says so when there are no rows, and holds no number besides them."""
+    if any(not rows for rows in results) and not NO_ROWS.search(said):
+        return False
+    rest, position = "", 0
+    for value in (value for rows in results for row in rows for value in row if value):
+        spoken = {"t": ["t", "true"], "f": ["f", "false"], "NULL": ["NULL", "null"]}.get(value, [plain(value)])
+        ends = [(end, len(each)) for each in spoken if (end := stands_in(each, said, position)) >= 0]
+        if not ends:
+            return False
+        end, length = min(ends)
+        rest += said[position:end - length] + " "
+        position = end
+    rest += said[position:]
+    return not re.search(r"(?<![\w.])\d", re.sub(r"\b0 rows\b", "", rest))
+
+
+def agrees_sql(out, err, question, expected):
+    """The result stands in the first sentence or two; what follows explains it."""
+    results = results_of(out)
+    if err and not TELLS_OF_ERROR.search(outside_code(question) + expected):
+        return False
+    if not results:
+        return bool(err)
+    sentences = re.split(r"(?<=[.:]) ", plain(expected))
+    last_only = re.search(r"\b(last|final)\b", outside_code(question), re.IGNORECASE)
+    wanted = [results] + ([results[-1:]] if last_only else [])
+    return any(tells_results(each, " ".join(sentences[:count])) for each in wanted for count in (1, 2, 3))
+
+
 def check(question, class_path):
     """(verdict, reason or real result)"""
     try:
         language, code = code_of(question["question"])
+        other = OTHER_DATABASE.search(outside_code(question["question"])) if language == "sql" else None
+        if other:
+            raise NotRunnable(f"written for {other.group(1)}")
         expected = expected_of(question)
         status, out, err = run_code(language, code, class_path)
     except NotRunnable as reason:
         return "NOT RUN", str(reason)
+    if language == "sql":
+        if agrees_sql(out, err, question["question"], expected):
+            return "OK", ""
+        return "CHECK", (out.replace(BETWEEN_VALUES, " | ").rstrip() + "\n" + err.strip()).strip()[:MOST_OUTPUT]
     if agrees(status, out, err, expected):
         return "OK", ""
     missing = NOT_INSTALLED.search(err) or BROWSER_ONLY.search(err)
